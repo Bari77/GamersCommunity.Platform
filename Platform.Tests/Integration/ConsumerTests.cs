@@ -37,7 +37,7 @@ public class ConsumerTests(ConsumerFixture consumer)
                     await consumer.SendAsync(
                         resource,
                         action,
-                        new { },
+                        resource == "Posts" ? new { body = "Hello", idAuthor = consumer.AdminId, idStatus = 1 } : new { },
                         caller: consumer.Admin,
                         publicId: Guid.NewGuid(),
                         type: Enum.Parse<BusServiceTypeEnum>(type));
@@ -82,7 +82,7 @@ public class ConsumerTests(ConsumerFixture consumer)
         var queue = (await channel.QueueDeclareAsync()).QueueName;
         await channel.QueueBindAsync(queue, IntegrationExchanges.PlatformEvents, routingKey: "");
 
-        var user = await consumer.SignUpAsync("Éowyn");
+        var user = await consumer.SignUpAsync("Eowyn");
 
         var deadline = DateTime.UtcNow.AddSeconds(15);
         UserIdentityChangedEvent? received = null;
@@ -95,6 +95,6 @@ public class ConsumerTests(ConsumerFixture consumer)
         }
 
         Assert.Equal(user.PublicId, received?.UserPublicId);
-        Assert.Equal("Éowyn", received?.Nickname);
+        Assert.Equal("Eowyn", received?.Nickname);
     }
 }

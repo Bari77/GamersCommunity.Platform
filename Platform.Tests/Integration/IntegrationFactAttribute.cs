@@ -9,6 +9,7 @@ public sealed class IntegrationFactAttribute : FactAttribute
 {
     public IntegrationFactAttribute()
     {
+        // A test that sets its own Skip keeps it: named properties are assigned after the constructor.
         if (!IsEnabled)
         {
             Skip = "Set SQL_TEST_CONNECTION and RABBITMQ_TEST_HOST to run the consumer on real infrastructure.";
