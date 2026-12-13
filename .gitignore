@@ -8,3 +8,7 @@
 **/node_modules/
 **/dist/
 **/.angular/
+
+# Test reports
+StrykerOutput/
+TestResults/
