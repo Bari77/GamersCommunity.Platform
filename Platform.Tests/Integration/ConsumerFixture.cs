@@ -28,8 +28,6 @@ public sealed class ConsumerFixture : IAsyncLifetime
     /// </summary>
     public Guid Admin { get; } = Guid.NewGuid();
 
-    public int AdminId { get; private set; }
-
     public RabbitMQSettings Broker { get; } = new()
     {
         Hostname = Environment.GetEnvironmentVariable("RABBITMQ_TEST_HOST") ?? "",
@@ -63,8 +61,7 @@ public sealed class ConsumerFixture : IAsyncLifetime
             await Task.Delay(250);
         }
 
-        var admin = await SendAsync("Users", "Load", new { idKeycloak = Admin, nickname = "Admin" }, Admin);
-        AdminId = admin.GetProperty("id").GetInt32();
+        await SendAsync("Users", "Load", new { idKeycloak = Admin, nickname = "Admin" }, Admin);
     }
 
     public async Task DisposeAsync()

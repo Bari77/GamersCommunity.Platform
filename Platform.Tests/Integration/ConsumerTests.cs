@@ -37,7 +37,7 @@ public class ConsumerTests(ConsumerFixture consumer)
                     await consumer.SendAsync(
                         resource,
                         action,
-                        resource == "Posts" ? new { body = "Hello", idAuthor = consumer.AdminId, idStatus = 1 } : new { },
+                        new { },
                         caller: consumer.Admin,
                         publicId: Guid.NewGuid(),
                         type: Enum.Parse<BusServiceTypeEnum>(type));

@@ -96,6 +96,20 @@ public class CommunityTests(ConsumerFixture consumer)
     }
 
     [IntegrationFact]
+    public async Task Only_the_author_writes_a_post()
+    {
+        var author = await consumer.SignUpAsync("Bilbo");
+        var thief = await consumer.SignUpAsync("Gollum");
+        var id = (await consumer.SendAsync("Posts", "Create", new { body = "There and back again", idStatus = 2 }, author.Caller)).GetInt32();
+        var post = Id(await consumer.SendAsync("Posts", "Get", id: id));
+
+        await AssertRefusedAsync("FORBIDDEN", () => consumer.SendAsync("Posts", "Delete", caller: thief.Caller, publicId: post));
+        await consumer.SendAsync("Posts", "Update", new { body = "The Hobbit", idStatus = 2 }, author.Caller, post);
+        Assert.Equal("The Hobbit", (await consumer.SendAsync("Posts", "Get", publicId: post)).GetProperty("body").GetString());
+        await consumer.SendAsync("Posts", "Delete", caller: author.Caller, publicId: post);
+    }
+
+    [IntegrationFact]
     public async Task Staff_handle_reports_roles_and_sanctions()
     {
         var troll = await consumer.SignUpAsync("Grishnakh");
@@ -148,7 +162,7 @@ public class CommunityTests(ConsumerFixture consumer)
     public async Task Failed_write_does_not_break_the_next_ones()
     {
         var user = await consumer.SignUpAsync("Saruman");
-        await Assert.ThrowsAsync<RpcException>(() => consumer.SendAsync("Posts", "Create", new { }, user.Caller));
+        await Assert.ThrowsAsync<RpcException>(() => consumer.SendAsync("Posts", "Create", new { body = "Hello", idStatus = 1, mediaKind = new string('x', 5000) }, user.Caller));
 
         await consumer.SendAsync("Users", "Touch", caller: user.Caller);
     }
