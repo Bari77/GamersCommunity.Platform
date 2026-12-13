@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, viewChild } from "@angular/core";
 import { environment } from "environments/environment";
 
-const VIDEO = `${environment.assetsBaseUrl}/Videos/world-of-warcraft_intro`;
+const VIDEO = `${environment.assetsBaseUrl}/Videos/home_intro`;
 
 @Component({
     standalone: true,
