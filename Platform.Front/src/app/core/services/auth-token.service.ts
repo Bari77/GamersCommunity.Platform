@@ -95,8 +95,9 @@ export class AuthTokenService {
         return token.getRefreshToken() !== this.rejectedRefreshToken;
     }
 
-    private currentToken(): Observable<NbAuthOAuth2JWTToken> {
-        return this.authService.getToken().pipe(map((token) => token as NbAuthOAuth2JWTToken));
+    /** Without a session, Nebular hands out an empty token of another class, which has no refresh token. */
+    private currentToken(): Observable<NbAuthOAuth2JWTToken | null> {
+        return this.authService.getToken().pipe(map((token) => (token instanceof NbAuthOAuth2JWTToken ? token : null)));
     }
 
     private validTokenValue(): Observable<string | null> {
