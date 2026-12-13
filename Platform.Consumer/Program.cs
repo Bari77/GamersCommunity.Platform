@@ -15,6 +15,7 @@ using Platform.Database.Context;
 using Platform.Database.Models;
 using Platform.Database.Seed;
 using Serilog;
+using Serilog.Extensions.Logging;
 
 namespace Platform.Consumer;
 
@@ -70,7 +71,9 @@ public class Program
             },
             afterMigrate: async (db, sp, _) =>
             {
-                var seedLogger = sp.GetRequiredService<ILoggerFactory>().CreateLogger("ReferenceDataSeed");
+                // The host has no logging provider (ClearProviders): only Serilog reaches the console.
+                using var loggerFactory = new SerilogLoggerFactory(Log.Logger);
+                var seedLogger = loggerFactory.CreateLogger("ReferenceDataSeed");
                 await ReferenceDataSeed.EnsureAsync(db, seedLogger);
                 await AdminAccountSeed.EnsureAsync(
                     db,
