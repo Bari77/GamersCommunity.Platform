@@ -20,29 +20,30 @@ describe("GameAvailabilityService", () => {
         http.verify();
     });
 
-    it("treats missing status as available", () => {
-        expect(GameAvailabilityService.isAvailable(new Map(), "/world-of-warcraft")).toBeTrue();
+    it("closes a game the Gateway does not list, but none when it has not answered", () => {
+        expect(GameAvailabilityService.isAvailable(new Map(), "/chess-arena")).toBeFalse();
+        expect(GameAvailabilityService.isAvailable(null, "/chess-arena")).toBeTrue();
     });
 
     it("maps gateway availability items by API segment", () => {
-        let statuses: Map<string, boolean> | undefined;
+        let statuses: Map<string, boolean> | null = null;
         service.list().subscribe((value) => (statuses = value));
 
         const req = http.expectOne(`${environment.apiUrl}/gateway/availability`);
         req.flush({
             items: [
-                { id: "worldofwarcraft", available: false },
-                { id: "LeagueOfLegends", available: true },
+                { id: "chessarena", available: false },
+                { id: "SomeNewGame", available: true },
             ],
         });
 
-        expect(statuses?.get("worldofwarcraft")).toBeFalse();
-        expect(statuses?.get("leagueoflegends")).toBeTrue();
-        expect(GameAvailabilityService.isAvailable(statuses!, "/world-of-warcraft")).toBeFalse();
+        expect(statuses!.get("chessarena")).toBeFalse();
+        expect(statuses!.get("somenewgame")).toBeTrue();
+        expect(GameAvailabilityService.isAvailable(statuses, "/chess-arena")).toBeFalse();
     });
 
-    it("returns an empty map when the gateway call fails", () => {
-        let statuses: Map<string, boolean> | undefined;
+    it("returns nothing when the gateway call fails", () => {
+        let statuses: Map<string, boolean> | null | undefined;
         service.list().subscribe((value) => (statuses = value));
 
         http.expectOne(`${environment.apiUrl}/gateway/availability`).flush("down", {
@@ -50,6 +51,6 @@ describe("GameAvailabilityService", () => {
             statusText: "Service Unavailable",
         });
 
-        expect(statuses?.size).toBe(0);
+        expect(statuses).toBeNull();
     });
 });

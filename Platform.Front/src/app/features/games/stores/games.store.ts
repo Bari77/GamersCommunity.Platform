@@ -1,8 +1,8 @@
 import { computed, inject, Injectable, resource } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { GameRoutesService } from "@core/federation/game-routes.service";
 import { Game } from "@features/games/models/game.model";
 import { ResourceUtils } from "@shared/utils/resource.utils";
-import { environment } from "environments/environment";
 import { firstValueFrom, interval, map, zip } from "rxjs";
 import { GameMenuGroup } from "../models/game-menu-group.model";
 import { GameType } from "../models/game-type.model";
@@ -17,6 +17,7 @@ export class GamesStore {
             firstValueFrom(
                 zip(this.gameTypesService.list(), this.gamesService.list()).pipe(
                     map(([types, games]) => {
+                        this.gameRoutes.register(games);
                         types.forEach((type) => {
                             type.games = games.filter((game) => game.idType === type.id);
                         });
@@ -29,7 +30,7 @@ export class GamesStore {
 
     public readonly availability = resource({
         loader: () => firstValueFrom(this.availabilityService.list()),
-        defaultValue: new Map<string, boolean>(),
+        defaultValue: null as Map<string, boolean> | null,
     });
 
     public readonly gameMenu = computed(() => this.buildMenu(this.gameTypes.value() ?? []));
@@ -45,6 +46,7 @@ export class GamesStore {
     );
     public readonly loading = computed(() => ResourceUtils.isPending(this.gameTypes));
 
+    private readonly gameRoutes = inject(GameRoutesService);
     private readonly gameTypesService = inject(GameTypesService);
     private readonly gamesService = inject(GamesService);
     private readonly availabilityService = inject(GameAvailabilityService);
@@ -69,7 +71,7 @@ export class GamesStore {
             title: type.entitled,
             children: type.games.map((game: Game) => ({
                 title: game.title,
-                icon: `${environment.assetsBaseUrl}/Icons/Games/${game.picture}.png`,
+                icon: game.logoUrl,
                 link: game.urlValue.startsWith("/") ? game.urlValue : `/${game.urlValue}`,
                 available: this.isAvailable(game.urlValue),
             })),

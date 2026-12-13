@@ -2,7 +2,9 @@
 
 The SQL Server schema is managed by **EF Core migrations** from models in `Models/` and configuration in `GamersCommunityDbContext`.
 
-Reference / AuthZ catalog data lives under `Seed/`: one **class per table** inheriting `ReferenceTableSeed` / `KeyTableSeed`. Classes are **auto-discovered** (no manual list). Override `Order` when FK dependencies require a sequence (e.g. GameTypes → Games → GameRoles). Applied at **runtime** after `MigrateAsync`.
+Reference / AuthZ catalog data lives under `Seed/`: one **class per table** inheriting `ReferenceTableSeed` / `KeyTableSeed`. Classes are **auto-discovered** (no manual list). Override `Order` when FK dependencies require a sequence (e.g. SiteRoles → UserSiteRoles). Applied at **runtime** after `MigrateAsync`.
+
+**Games are not reference data**: each game registers itself at runtime (Core `docs/GAME_REGISTRATION.md`), and its roles are created with it.
 
 **Display labels** shown raw in the UI (`Game.Title`, human `GameType.Entitled`, …) use readable casing (e.g. `World Of Warcraft`, `MMORPG`).
 

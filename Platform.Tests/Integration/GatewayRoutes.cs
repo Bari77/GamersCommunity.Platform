@@ -12,7 +12,7 @@ internal static class GatewayRoutes
         ("DATA", "Users", ["Load", "Search", "Get", "Update", "Touch", "StaffList", "StaffGet", "Sanctions"]),
         ("DATA", "Countries", ["List"]),
         ("DATA", "GameTypes", ["List"]),
-        ("DATA", "Games", ["List"]),
+        ("DATA", "Games", ["List", "StaffList", "Update"]),
         ("DATA", "Events", ["List", "Get"]),
         ("DATA", "Friends", ["List", "Get", "Create", "Update", "Delete", "ARE_FRIENDS"]),
         ("DATA", "Conversations",

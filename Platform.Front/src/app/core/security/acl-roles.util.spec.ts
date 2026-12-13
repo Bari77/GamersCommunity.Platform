@@ -1,12 +1,7 @@
 import { gameAclSuffix, toAclRoles } from "./acl-roles.util";
 
 describe("gameAclSuffix", () => {
-    it("maps known game paths to short ACL suffixes", () => {
-        expect(gameAclSuffix("/world-of-warcraft")).toBe("wow");
-        expect(gameAclSuffix("league-of-legends")).toBe("lol");
-    });
-
-    it("falls back to a slug for unknown games", () => {
+    it("turns the game slug into a suffix", () => {
         expect(gameAclSuffix("/some-new-game")).toBe("some_new_game");
     });
 });
@@ -21,13 +16,13 @@ describe("toAclRoles", () => {
     });
 
     it("maps game moderator codes onto per-game ACL roles", () => {
-        const roles = toAclRoles([], [{ gameUrlValue: "/world-of-warcraft", code: "moderator" }]);
-        expect(roles).toContain("moderator_wow");
-        expect(roles).not.toContain("admin_wow");
+        const roles = toAclRoles([], [{ gameUrlValue: "/chess-arena", code: "moderator" }]);
+        expect(roles).toContain("moderator_chess_arena");
+        expect(roles).not.toContain("admin_chess_arena");
     });
 
     it("expands game admin into admin + moderator for that game", () => {
-        const roles = toAclRoles([], [{ gameUrlValue: "/league-of-legends", code: "admin" }]);
-        expect(roles).toEqual(jasmine.arrayContaining(["admin_lol", "moderator_lol"]));
+        const roles = toAclRoles([], [{ gameUrlValue: "/some-new-game", code: "admin" }]);
+        expect(roles).toEqual(jasmine.arrayContaining(["admin_some_new_game", "moderator_some_new_game"]));
     });
 });

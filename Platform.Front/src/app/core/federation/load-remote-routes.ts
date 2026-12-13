@@ -1,21 +1,28 @@
 import { loadRemoteModule } from "@angular-architects/native-federation-v4";
 import { inject } from "@angular/core";
 import { Router, Routes } from "@angular/router";
+import { GameFrontDto } from "@features/games/dto/game-front.dto";
+import { toLocalizedFrontUrl } from "@features/games/utils/game-front-url.util";
 import { NbToastrService } from "@nebular/theme";
 
-export async function loadRemoteRoutes(remoteName: string, exposedModule: string, exportName: string): Promise<Routes> {
+/** Connects to the remote on first visit, so a game that is down never slows the shell. */
+export async function loadRemoteRoutes(front: GameFrontDto): Promise<Routes> {
     const toastr = inject(NbToastrService);
     const router = inject(Router);
 
     try {
-        const remote = (await loadRemoteModule(remoteName, exposedModule)) as Record<string, unknown>;
-        const routes = remote[exportName];
+        const remote = (await loadRemoteModule({
+            remoteName: front.remote,
+            remoteEntry: `${toLocalizedFrontUrl(front.url)}/remoteEntry.json`,
+            exposedModule: front.module,
+        })) as Record<string, unknown>;
+        const routes = remote[front.export];
         if (!Array.isArray(routes)) {
-            throw new Error(`Remote "${remoteName}" did not export routes as "${exportName}".`);
+            throw new Error(`Remote "${front.remote}" did not export routes as "${front.export}".`);
         }
         return routes as Routes;
     } catch (error) {
-        console.error(`[federation] Failed to load remote "${remoteName}"`, error);
+        console.error(`[federation] Failed to load remote "${front.remote}"`, error);
         toastr.danger(
             $localize`:@@core.federation.loadError:Could not load this game.`,
             $localize`:@@core.federation.loadErrorTitle:Game unavailable`,

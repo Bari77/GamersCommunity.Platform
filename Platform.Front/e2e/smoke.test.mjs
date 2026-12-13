@@ -10,7 +10,7 @@ import { chromium } from "playwright-core";
 const ROOT = join(import.meta.dirname, "../dist/Platform.Front/browser");
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css" };
 const GATEWAY = "http://localhost:5000";
-const GAME = "http://localhost:4201";
+const GAME = "http://localhost:4300";
 // SignalR ends each JSON frame with this character.
 const FRAME_END = "\u001e";
 const NOW = new Date().toISOString();
@@ -29,9 +29,18 @@ const ME = {
 };
 
 const API = {
-    "GET /api/gateway/availability": { items: [{ id: "worldofwarcraft", available: true }] },
+    "GET /api/gateway/availability": { items: [{ id: "middleearth", available: true }] },
     "GET /api/platform/games": [
-        { id: 1, title: "Middle-earth", urlValue: "/world-of-warcraft", picture: "", idType: 1 },
+        {
+            id: 1,
+            title: "Middle-earth",
+            urlValue: "/middle-earth",
+            logoUrl: `${GAME}/logo.png`,
+            idType: 1,
+            front: { url: GAME, remote: "middleEarth", module: "./Routes", export: "middleEarthRoutes" },
+            navigation: [{ path: "/sheet", label: { en: "My hobbit", fr: "Mon hobbit" } }],
+            search: { path: "/search", label: { en: "Search the Shire", fr: "Fouiller la Comté" } },
+        },
     ],
     "GET /api/platform/gametypes": [{ id: 1, entitled: "MMORPG" }],
     "GET /api/platform/events": [
@@ -128,7 +137,7 @@ async function open(t, path, { api = API, signedIn = false } = {}) {
         route.fulfill({ contentType: "text/css", body: "" }),
     );
     // Games answer nothing unless the test plays one.
-    await page.route(/^http:\/\/localhost:420[12]\//, (route) => route.abort());
+    await page.route(`${GAME}/**`, (route) => route.abort());
 
     if (signedIn) await signIn(page);
     page.start = () => page.goto(`${origin}/${path}`);
@@ -213,10 +222,10 @@ test("A page for members sends the visitor away", async (t) => {
 });
 
 test("A game loads in the shell and shares its Angular", async (t) => {
-    const shell = JSON.parse(await readFile(join(ROOT, "en-US/remoteEntry.json"), "utf8"));
+    const shell = JSON.parse(await readFile(join(ROOT, "fr-FR/remoteEntry.json"), "utf8"));
     const names = ["@angular/core", "@angular/router"];
     const remoteEntry = {
-        name: "worldOfWarcraft",
+        name: "middleEarth",
         exposes: [{ key: "./Routes", outFileName: "Routes.js" }],
         shared: shell.shared.filter((s) => names.includes(s.packageName)),
     };
@@ -232,16 +241,61 @@ test("A game loads in the shell and shares its Angular", async (t) => {
                 template: (mode, game) => { if (mode & 1) ɵɵtext(0, "Shared router at " + game.router.url); },
             });
         }
-        export const worldOfWarcraftRoutes = [{ path: "", component: Game }];`;
-    const page = await open(t, "en-US/world-of-warcraft");
+        export const middleEarthRoutes = [{ path: "", component: Game }];`;
+    const page = await open(t, "fr-FR/middle-earth");
     await page.route(`${GAME}/**`, (route) => {
         const headers = { "Access-Control-Allow-Origin": "*" };
-        return route.request().url().endsWith("/remoteEntry.json")
+        return route.request().url() === `${GAME}/fr-FR/remoteEntry.json`
             ? route.fulfill({ headers, json: remoteEntry })
             : route.fulfill({ headers, contentType: "text/javascript; charset=utf-8", body: routes });
     });
     await page.start();
 
     await page.getByText("Shared router at /").waitFor();
+    await page.getByRole("link", { name: "Mon hobbit" }).waitFor();
+    await page.getByPlaceholder("Fouiller la Comté").waitFor();
+    assert.deepEqual(page.errors, []);
+});
+
+test("The shell still opens when the front of a game is down", async (t) => {
+    const page = await open(t, "en-US/middle-earth");
+    await page.start();
+
+    await page.waitForURL((url) => url.pathname.endsWith("/home"));
+    await page.getByText("Game unavailable").waitFor();
+});
+
+test("An administrator closes a game and it leaves the site", async (t) => {
+    const row = {
+        id: 1,
+        title: "Middle-earth",
+        urlValue: "/middle-earth",
+        logoUrl: "",
+        frontUrl: GAME,
+        genre: "MMORPG",
+        lastSeenAt: NOW,
+        isDisabled: false,
+    };
+    const admin = { ...ME, siteRoles: ["admin"] };
+    const api = {
+        ...API,
+        "POST /api/platform/users/actions/Load": admin,
+        "POST /api/platform/users/actions/Touch": admin,
+        "POST /api/platform/reports/actions/Count": { openCount: 0 },
+        "POST /api/platform/games/actions/StaffList": [row],
+        "PUT /api/platform/games/1": { ...row, isDisabled: true },
+    };
+    const page = await open(t, "en-US/moderation/games", { api, signedIn: true });
+    await page.routeWebSocket(/hubs\/messenger/, () => {});
+    await page.start();
+
+    await page.getByText("Last announcement").waitFor();
+    api["GET /api/platform/games"] = [];
+    await page.getByRole("button", { name: "Disable" }).click();
+
+    await page.getByRole("button", { name: "Enable" }).waitFor();
+    await page.getByRole("link", { name: "Home" }).first().click();
+    await page.getByRole("heading", { name: "Games" }).waitFor();
+    assert.equal(await page.getByText("Middle-earth").count(), 0);
     assert.deepEqual(page.errors, []);
 });

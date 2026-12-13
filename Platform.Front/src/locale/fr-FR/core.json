@@ -5,9 +5,9 @@
             "events": "Événements",
             "friends": "Amis",
             "home": "Accueil",
-            "leagueOfLegends": "League of Legends",
             "login": "Connexion",
             "moderation": {
+                "games": "Jeux",
                 "label": "Modération",
                 "reports": "Signalements",
                 "user": "Utilisateur",
@@ -17,21 +17,9 @@
             "users": {
                 "profile": "Profil",
                 "search": "Recherche de joueurs"
-            },
-            "worldOfWarcraft": "World of Warcraft"
+            }
         },
         "contextBar": {
-            "nav": {
-                "characters": "Personnages",
-                "guilds": "Guildes",
-                "players": "Joueurs",
-                "sheet": "Ma fiche",
-                "teams": "Équipes"
-            },
-            "search": {
-                "leagueOfLegends": "Rechercher un joueur ou une équipe",
-                "worldOfWarcraft": "Rechercher un personnage ou une guilde"
-            },
             "sections": "Sections du jeu"
         },
         "copyright": "© {$INTERPOLATION}",

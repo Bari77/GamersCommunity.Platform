@@ -23,4 +23,16 @@
             <span class="moderation-nav__badge">{{ reportsBadge.openCount() }}</span>
         }
     </a>
+    @if (permissions.isAdmin()) {
+        <a
+            routerLink="/moderation/games"
+            nbButton
+            size="small"
+            [status]="active() === 'games' ? 'primary' : 'control'"
+            [ghost]="active() !== 'games'"
+            i18n="@@moderation.nav.games"
+        >
+            Games
+        </a>
+    }
 </nav>

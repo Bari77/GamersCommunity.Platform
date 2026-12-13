@@ -14,6 +14,7 @@ import { AuthGuard } from "@core/guards/auth.guard";
 import { UnauthGuard } from "@core/guards/unauth.guard";
 import { authTokenInterceptor } from "@core/interceptors/auth-token.interceptor";
 import { errorInterceptor } from "@core/interceptors/error.interceptor";
+import { GameRoutesService } from "@core/federation/game-routes.service";
 import { AuthTokenService } from "@core/services/auth-token.service";
 import { PermissionsService } from "@core/services/permissions.service";
 import { RoleService } from "@core/services/role.service";
@@ -146,6 +147,8 @@ export const appConfig: ApplicationConfig = {
         PermissionsService,
         AuthGuard,
         UnauthGuard,
+
+        provideAppInitializer(() => inject(GameRoutesService).load()),
 
         // An access token that expired while the app was closed is still renewable. Renewing it
         // before the first component renders keeps the header, the guards and the federated games on

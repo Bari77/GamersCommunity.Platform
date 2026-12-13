@@ -56,7 +56,7 @@ public class FakeDataset : IFakeDataset<GamersCommunityDbContext>
                 ModificationDate = DateTime.UtcNow,
                 IdType = 1,
                 Picture = string.Empty,
-                UrlValue = "/world-of-warcraft",
+                UrlValue = "/game-a",
             },
             new Game
             {

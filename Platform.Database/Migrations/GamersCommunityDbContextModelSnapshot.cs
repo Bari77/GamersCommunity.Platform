@@ -17,7 +17,7 @@ namespace Platform.Database.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.0")
+                .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -481,6 +481,15 @@ namespace Platform.Database.Migrations
                     b.Property<int>("IdType")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsDisabled")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastSeenAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Manifest")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("ModificationDate")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime")
@@ -504,6 +513,9 @@ namespace Platform.Database.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("IdType");
+
+                    b.HasIndex("UrlValue")
+                        .IsUnique();
 
                     b.ToTable("Games");
                 });

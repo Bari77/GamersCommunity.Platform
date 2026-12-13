@@ -1,0 +1,71 @@
+<section class="social-page gc-enter">
+    <header class="social-page__header">
+        <h1 class="gc-display" i18n="@@moderation.games.title">Registered games</h1>
+        <p i18n="@@moderation.games.lead">
+            Games register themselves when they start. Disabling one closes its pages and its API for everyone and keeps
+            its data.
+        </p>
+        <app-moderation-nav active="games" />
+    </header>
+
+    @if (store.loading()) {
+        <ul class="game-list" aria-busy="true">
+            @for (row of rowPlaceholders; track row) {
+                <li class="game-card">
+                    <gc-skeleton width="2.75rem" height="2.75rem" radius="0.5rem" />
+                    <div class="game-card__body"><gc-skeleton width="12rem" height="1rem" /></div>
+                    <gc-skeleton width="5.5rem" height="2rem" radius="0.375rem" />
+                </li>
+            }
+        </ul>
+    } @else if (store.rows().length === 0) {
+        <p class="social-section__empty" i18n="@@moderation.games.empty">No game has registered yet.</p>
+    } @else {
+        <ul class="game-list" [nbSpinner]="store.busy()">
+            @for (game of store.rows(); track game.id) {
+                <li class="game-card" [class.game-card--disabled]="game.isDisabled">
+                    <img class="game-card__logo" [src]="game.logoUrl" alt="" />
+                    <div class="game-card__body">
+                        <strong>{{ game.title }}</strong>
+                        @if (game.isDisabled) {
+                            <span class="game-card__status" i18n="@@moderation.games.disabled">Disabled</span>
+                        }
+                        <p class="game-card__meta">
+                            {{ game.genre }} · {{ game.urlValue }}
+                            @if (game.lastSeenAt) {
+                                ·
+                                <span i18n="@@moderation.games.lastSeen">Last announcement</span>
+                                {{ game.lastSeenAt | date: "medium" }}
+                            }
+                        </p>
+                    </div>
+                    @if (game.isDisabled) {
+                        <button
+                            type="button"
+                            nbButton
+                            size="small"
+                            status="primary"
+                            [disabled]="store.busy()"
+                            (click)="store.setDisabled(game, false)"
+                            i18n="@@moderation.games.enable"
+                        >
+                            Enable
+                        </button>
+                    } @else {
+                        <button
+                            type="button"
+                            nbButton
+                            size="small"
+                            status="danger"
+                            [disabled]="store.busy()"
+                            (click)="store.setDisabled(game, true)"
+                            i18n="@@moderation.games.disable"
+                        >
+                            Disable
+                        </button>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</section>

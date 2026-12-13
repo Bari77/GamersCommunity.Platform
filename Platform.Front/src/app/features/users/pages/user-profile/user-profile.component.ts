@@ -19,7 +19,6 @@ import { SkeletonComponent } from "@bari77/gc-ui";
 import { UserHandleComponent } from "@shared/components/user-handle/user-handle.component";
 import { ResourceUtils } from "@shared/utils/resource.utils";
 import { firstValueFrom } from "rxjs";
-import { environment } from "environments/environment";
 import { PublicUser } from "../../models/public-user.model";
 import { UserDirectoryStore } from "../../stores/user-directory.store";
 
@@ -86,10 +85,6 @@ export class UserProfileComponent {
 
     public isOnline(lastConnection: Date | null): boolean {
         return isUserOnline(lastConnection);
-    }
-
-    public assetsIcon(picture: string): string {
-        return `${environment.assetsBaseUrl}/Icons/Games/${picture}.png`;
     }
 
     public playersLink(game: Game): string {

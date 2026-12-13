@@ -5,7 +5,6 @@ import { GamesStore } from "@features/games/stores/games.store";
 import { UsersStore } from "@features/users/stores/users.store";
 import { NbButtonModule } from "@nebular/theme";
 import { GameTileComponent } from "@shared/components/game-tile/game-tile.component";
-import { environment } from "environments/environment";
 
 @Component({
     standalone: true,
@@ -28,9 +27,5 @@ export class HomeContainerComponent {
 
     public scrollToGames(): void {
         this.gamesSection()?.nativeElement.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
-    public assetsIcon(picture: string): string {
-        return `${environment.assetsBaseUrl}/Icons/Games/${picture}.png`;
     }
 }

@@ -1,6 +1,8 @@
 import { Routes } from "@angular/router";
+import { adminGuard } from "@core/guards/admin.guard";
 import { staffGuard } from "@core/guards/staff.guard";
 import { ReportsStore } from "./stores/reports.store";
+import { StaffGamesStore } from "./stores/staff-games.store";
 import { StaffUserDetailStore } from "./stores/staff-user-detail.store";
 import { StaffUsersStore } from "./stores/staff-users.store";
 
@@ -32,6 +34,14 @@ export const moderationRoutes: Routes = [
                 providers: [ReportsStore],
                 loadComponent: () =>
                     import("./pages/staff-reports/staff-reports.component").then((m) => m.StaffReportsComponent),
+            },
+            {
+                path: "games",
+                canActivate: [adminGuard],
+                data: { breadcrumb: $localize`:@@core.breadcrumb.moderation.games:Games` },
+                providers: [StaffGamesStore],
+                loadComponent: () =>
+                    import("./pages/staff-games/staff-games.component").then((m) => m.StaffGamesComponent),
             },
         ],
     },

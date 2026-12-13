@@ -27,11 +27,21 @@
             "any": "Tous les rôles",
             "anySanction": "Toutes les sanctions"
         },
+        "games": {
+            "disable": " Désactiver ",
+            "disabled": "Désactivé",
+            "empty": "Aucun jeu ne s'est encore enregistré.",
+            "enable": " Activer ",
+            "lastSeen": "Dernière annonce",
+            "lead": " Les jeux s'enregistrent d'eux-mêmes au démarrage. En désactiver un ferme ses pages et son API pour tout le monde, sans toucher à ses données. ",
+            "title": "Jeux enregistrés"
+        },
         "mute": {
             "bannerTitle": "Un modérateur vous a rendu muet",
             "until": "Jusqu'au {$INTERPOLATION}"
         },
         "nav": {
+            "games": " Jeux ",
             "reports": " Signalements {$START_BLOCK_IF}{$START_TAG_SPAN}{$INTERPOLATION}{$CLOSE_TAG_SPAN}{$CLOSE_BLOCK_IF}",
             "users": " Utilisateurs "
         },

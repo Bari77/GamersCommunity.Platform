@@ -32,40 +32,26 @@ The shell is the **host** application (port **4200**). It owns:
 - Authentication (Nebular OAuth2 / Keycloak)
 - Global interceptors and security ACL
 - Transverse features (`home`, `users`, `games` catalogue)
-- Federation manifest: `public/federation.manifest.json`
+- The list of games, read from the Platform at startup
 
-```typescript
-// app.routes.ts — lazy-load a game remote
-{
-    path: "world-of-warcraft",
-    loadChildren: () =>
-        loadRemoteModule("worldOfWarcraft", "./Routes").then((m) => m.worldOfWarcraftRoutes),
-}
-```
+The shell names **no game**. At startup, `GameRoutesService` reads `GET /api/platform/games` and adds one lazy route per
+registered game, with its sections, its search and its breadcrumb. The remote is only contacted on the first visit, so a
+game that is down never slows the shell. A game appears or disappears at the next page load, without a build.
+
+Administrators see every registered game and can close one entirely under `/moderation/games`.
 
 ### Remotes — one front per game
 
-Each game lives in its own repo folder, e.g.:
+Each game lives in its own repository and describes itself in `game.json` (Core `docs/GAME_REGISTRATION.md`): remote name,
+exposed module, export, logo, sections and API routes.
 
-```
-GamersCommunity.Games.WorldOfWarcraft/
-└── WorldOfWarcraft.Front/     ← remote (port 4201)
-GamersCommunity.Games.LeagueOfLegends/
-└── LeagueOfLegends.Front/     ← remote (port 4202)
-```
-
-The remote **exposes routes** via federation (`./Routes` → `worldOfWarcraftRoutes`).
+The remote **exposes routes** via federation (`./Routes`).
 
 ### Local development
 
 ```bash
-# Shell + WoW remote together
-npm run dev:federation
-
-# Or separately
 npm run dev                              # shell :4200
-npm run start:remote:wow                 # remote :4201
-npm run start:remote:lol                 # remote :4202
+# then `npm start` in the front of each game, with its consumer running so that it registers
 ```
 
 ---
@@ -79,7 +65,7 @@ src/
  │   │   ├── guards/
  │   │   ├── interceptors/
  │   │   ├── layout/
- │   │   ├── security/          # ACL per game (merged in app.config)
+ │   │   ├── security/          # Site and game roles of the session
  │   │   └── stores/            # LoadingStore (global loader)
  │   │
  │   ├── features/

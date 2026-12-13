@@ -12,13 +12,13 @@ describe("User.fromDto", () => {
             lastConnection: "2026-10-12T12:00:00",
             idKeycloak: "kc-7",
             siteRoles: ["admin"],
-            gameRoles: [{ gameUrlValue: "/world-of-warcraft", code: "moderator" }],
+            gameRoles: [{ gameUrlValue: "/chess-arena", code: "moderator" }],
             activeMute: { reason: "spam", endDate: "2026-10-13T00:00:00Z" },
         });
 
         expect(user.id).toBe(7);
         expect(user.siteRoles).toEqual(["admin"]);
-        expect(user.gameRoles).toEqual([{ gameUrlValue: "/world-of-warcraft", code: "moderator" }]);
+        expect(user.gameRoles).toEqual([{ gameUrlValue: "/chess-arena", code: "moderator" }]);
         expect(user.activeMute?.reason).toBe("spam");
         expect(user.activeMute?.endDate.toISOString()).toBe("2026-10-13T00:00:00.000Z");
         expect(user.lastConnection.toISOString()).toBe("2026-10-12T12:00:00.000Z");

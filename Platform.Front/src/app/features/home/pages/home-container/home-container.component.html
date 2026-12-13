@@ -56,7 +56,7 @@
                     <app-game-tile
                         [title]="entry.game.title"
                         [typeLabel]="type.entitled"
-                        [iconUrl]="assetsIcon(entry.game.picture)"
+                        [iconUrl]="entry.game.logoUrl"
                         [available]="entry.available"
                         (activated)="go(entry.game.urlValue)"
                     />

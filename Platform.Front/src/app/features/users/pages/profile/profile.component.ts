@@ -7,7 +7,6 @@ import { NbButtonModule, NbCardModule, NbSpinnerModule } from "@nebular/theme";
 import { GameTileComponent } from "@shared/components/game-tile/game-tile.component";
 import { SkeletonComponent } from "@bari77/gc-ui";
 import { UserHandleComponent } from "@shared/components/user-handle/user-handle.component";
-import { environment } from "environments/environment";
 
 @Component({
     standalone: true,
@@ -31,10 +30,6 @@ export class ProfileComponent {
         }
         return this.usersStore.user()?.avatarUrl ?? "";
     });
-
-    public assetsIcon(picture: string): string {
-        return `${environment.assetsBaseUrl}/Icons/Games/${picture}.png`;
-    }
 
     public playersLink(game: Game): string {
         return `${toGameRootPath(game.urlValue)}/players`;

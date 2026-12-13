@@ -35,19 +35,15 @@ describe("gameAvailableGuard", () => {
     });
 
     it("allows an available game remote", async () => {
-        list.and.returnValue(of(new Map([["worldofwarcraft", true]])));
-        const result = await TestBed.runInInjectionContext(() =>
-            gameAvailableGuard(route("world-of-warcraft"), {} as never),
-        );
+        list.and.returnValue(of(new Map([["chessarena", true]])));
+        const result = await TestBed.runInInjectionContext(() => gameAvailableGuard(route("chess-arena"), {} as never));
         expect(result).toBeTrue();
         expect(danger).not.toHaveBeenCalled();
     });
 
     it("blocks unavailable games and toast + redirect home", async () => {
-        list.and.returnValue(of(new Map([["worldofwarcraft", false]])));
-        const result = await TestBed.runInInjectionContext(() =>
-            gameAvailableGuard(route("world-of-warcraft"), {} as never),
-        );
+        list.and.returnValue(of(new Map([["chessarena", false]])));
+        const result = await TestBed.runInInjectionContext(() => gameAvailableGuard(route("chess-arena"), {} as never));
         expect(result).toEqual({} as UrlTree);
         expect(danger).toHaveBeenCalled();
         expect(parseUrl).toHaveBeenCalledWith("/home");

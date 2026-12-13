@@ -51,6 +51,10 @@ public class Program
                 services.AddRealtimeEventPublisher();
                 services.AddSingleton<IIntegrationEventPublisher, RabbitIntegrationEventPublisher>();
                 services.AddSingleton<IUserIdentityPublisher, UserIdentityPublisher>();
+                services.AddScoped<IGameCatalogPublisher, GameCatalogPublisher>();
+                services.AddScoped<GameRegistry>();
+                services.AddHostedService<GameAnnouncementsSubscriber>();
+                services.AddHostedService<GameCatalogWorker>();
                 services.AddScoped<Platform.Consumer.Notifications.INotificationWriter, Platform.Consumer.Notifications.NotificationWriter>();
                 // Catalog-only services (Cities, FriendStatuses, EventsUsersStatuses) carry [BusInternal]
                 // and stay off the bus — seed/FK helpers, not Gateway resources.

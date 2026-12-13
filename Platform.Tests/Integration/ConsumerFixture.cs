@@ -1,5 +1,7 @@
 using System.Text.Json;
 using GamersCommunity.Core.Enums;
+using GamersCommunity.Core.Events;
+using GamersCommunity.Core.Games;
 using GamersCommunity.Core.Rabbit;
 using GamersCommunity.Core.Serialization;
 using Microsoft.Extensions.DependencyInjection;
@@ -87,6 +89,40 @@ public sealed class ConsumerFixture : IAsyncLifetime
         var caller = Guid.NewGuid();
         var session = await SendAsync("Users", "Load", new { idKeycloak = caller, nickname }, caller);
         return new SignedUpUser(caller, session.GetProperty("id").GetInt32(), session.GetProperty("publicId").GetGuid());
+    }
+
+    /// <summary>
+    /// Announces a new game, as its microservice does, and returns its row of the public list.
+    /// </summary>
+    public async Task<JsonElement> AnnounceGameAsync()
+    {
+        var slug = $"game-{Guid.NewGuid():N}";
+        var announced = new GameAnnouncedEvent
+        {
+            Game = new GameManifest
+            {
+                Slug = slug,
+                Title = "Announced game",
+                Genre = $"Genre {slug}",
+                Front = new GameFrontManifest { Url = "https://game.example", Remote = "game", Export = "routes", Logo = "logo.png" },
+                Resources = [new GameResourceManifest { Name = "Health", Public = ["Check"] }],
+            },
+        };
+        await using var publisher = new RabbitIntegrationEventPublisher(Options.Create(Broker), Serilog.Core.Logger.None);
+
+        var deadline = DateTime.UtcNow.AddSeconds(15);
+        while (DateTime.UtcNow < deadline)
+        {
+            await publisher.PublishAsync(IntegrationExchanges.GameAnnouncements, announced);
+            await Task.Delay(200);
+            foreach (var game in (await SendAsync("Games", "List")).EnumerateArray())
+            {
+                if (game.GetProperty("urlValue").GetString() == $"/{slug}")
+                    return game;
+            }
+        }
+
+        throw new TimeoutException("The announced game was never registered.");
     }
 
     /// <summary>

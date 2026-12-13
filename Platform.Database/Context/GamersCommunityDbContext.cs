@@ -237,6 +237,7 @@ public partial class GamersCommunityDbContext : DbContext
             entity.Property(e => e.Picture).HasMaxLength(255);
             entity.Property(e => e.Title).HasMaxLength(255);
             entity.Property(e => e.UrlValue).HasMaxLength(255);
+            entity.HasIndex(e => e.UrlValue).IsUnique();
 
             entity.HasOne(d => d.IdTypeNavigation).WithMany(p => p.Games)
                 .HasForeignKey(d => d.IdType)

@@ -10,12 +10,6 @@ export interface GameRoleAssignment {
 
 export function gameAclSuffix(urlValue: string): string {
     const slug = urlValue.replace(/^\/+/, "").toLowerCase();
-    if (slug === "world-of-warcraft") {
-        return "wow";
-    }
-    if (slug === "league-of-legends") {
-        return "lol";
-    }
     return slug.replace(/-/g, "_");
 }
 

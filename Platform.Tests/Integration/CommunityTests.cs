@@ -144,7 +144,8 @@ public class CommunityTests(ConsumerFixture consumer)
             Assert.Equal(expected, Ids(muted).Contains(troll.PublicId));
         }
 
-        await consumer.SendAsync("UserGameRoles", "Update", new { targetPublicId = troll.PublicId, gameUrlValue = "world-of-warcraft", code = "member" }, consumer.Admin);
+        var game = (await consumer.AnnounceGameAsync()).GetProperty("urlValue").GetString();
+        await consumer.SendAsync("UserGameRoles", "Update", new { targetPublicId = troll.PublicId, gameUrlValue = game, code = "member" }, consumer.Admin);
         var detail = await consumer.SendAsync("Users", "StaffGet", caller: victim.Caller, publicId: troll.PublicId);
         Assert.Equal("member", Assert.Single(detail.GetProperty("gameRoles").EnumerateArray()).GetProperty("code").GetString());
         Assert.Equal([mute], Ids(await consumer.SendAsync("Banned", "List", caller: victim.Caller, publicId: troll.PublicId)));

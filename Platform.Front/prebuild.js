@@ -102,7 +102,7 @@ function parseLanguageFiles(languages) {
 
 /**
  * Kert assigns each file onto the root because every file owns a distinct top-level key.
- * Game catalogs repeat `lol` / `wow` across files, so objects merge and a repeated leaf fails.
+ * Two files may still share one, so objects merge and a repeated leaf fails.
  */
 function mergeContent(target, source, prefix) {
     prefix = prefix || "";
@@ -220,12 +220,7 @@ function writeLanguageFolder(languageCode, flat) {
 }
 
 function fileNameForKey(key) {
-    var parts = key.split(".");
-    if (parts[0] === "lol" || parts[0] === "wow") {
-        return (parts[1] || parts[0]) + ".json";
-    }
-
-    return parts[0] + ".json";
+    return key.split(".")[0] + ".json";
 }
 
 function nest(flat) {

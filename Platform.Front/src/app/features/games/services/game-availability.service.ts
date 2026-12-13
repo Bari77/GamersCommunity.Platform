@@ -13,12 +13,12 @@ import { GatewayAvailabilityDto } from "../dto/gateway-availability.dto";
 export class GameAvailabilityService {
     private readonly http = inject(HttpClient);
 
-    public static isAvailable(statuses: Map<string, boolean>, urlValue: string): boolean {
-        const status = statuses.get(toGameApiSegment(urlValue).toLowerCase());
-        return status !== false;
+    /** A game the Gateway does not list is closed. Without any answer (`null`), games stay open. */
+    public static isAvailable(statuses: Map<string, boolean> | null, urlValue: string): boolean {
+        return statuses === null || statuses.get(toGameApiSegment(urlValue).toLowerCase()) === true;
     }
 
-    public list(): Observable<Map<string, boolean>> {
+    public list(): Observable<Map<string, boolean> | null> {
         return this.http.get<GatewayAvailabilityDto>(`${environment.apiUrl}/gateway/availability`).pipe(
             map((dto) => {
                 const statuses = new Map<string, boolean>();
@@ -27,7 +27,7 @@ export class GameAvailabilityService {
                 }
                 return statuses;
             }),
-            catchError(() => of(new Map<string, boolean>())),
+            catchError(() => of(null)),
         );
     }
 }

@@ -9,6 +9,6 @@ export class GameType {
     ) {}
 
     public static fromDto(dto: GameTypeDto): GameType {
-        return new GameType(dto.id, dto.entitled, dto.games?.map((g) => Game.fromDto(g)) ?? []);
+        return new GameType(dto.id, dto.entitled, []);
     }
 }

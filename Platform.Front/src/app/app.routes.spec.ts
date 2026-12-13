@@ -19,11 +19,7 @@ describe("appRoutes", () => {
         expect(route("**")?.redirectTo).toBe("/home");
     });
 
-    it("gates game remotes behind availability", () => {
-        for (const path of ["world-of-warcraft", "league-of-legends"]) {
-            const game = route(path);
-            expect(game?.canActivate).toEqual([gameAvailableGuard]);
-            expect(game?.loadChildren).toBeTruthy();
-        }
+    it("names no game", () => {
+        expect(appRoutes.some((entry) => entry.canActivate?.includes(gameAvailableGuard))).toBeFalse();
     });
 });
