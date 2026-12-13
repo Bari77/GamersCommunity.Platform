@@ -1,0 +1,247 @@
+// Opens the production build in a real browser, with the Gateway, its hub and a game answered by the test.
+// A dependency that still compiles but no longer boots, signs in, federates or renders fails here.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { extname, join } from "node:path";
+import { after, before, test } from "node:test";
+import { chromium } from "playwright-core";
+
+const ROOT = join(import.meta.dirname, "../dist/Platform.Front/browser");
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css" };
+const GATEWAY = "http://localhost:5000";
+const GAME = "http://localhost:4201";
+// SignalR ends each JSON frame with this character.
+const FRAME_END = "\u001e";
+const NOW = new Date().toISOString();
+
+const ME = {
+    id: 1,
+    publicId: "11111111-1111-1111-1111-111111111111",
+    idKeycloak: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    nickname: "Frodo",
+    discriminator: "0001",
+    avatarUrl: "",
+    mail: "frodo@example.test",
+    lastConnection: NOW,
+    siteRoles: ["member"],
+    gameRoles: [],
+};
+
+const API = {
+    "GET /api/gateway/availability": { items: [{ id: "worldofwarcraft", available: true }] },
+    "GET /api/platform/games": [
+        { id: 1, title: "Middle-earth", urlValue: "/world-of-warcraft", picture: "", idType: 1 },
+    ],
+    "GET /api/platform/gametypes": [{ id: 1, entitled: "MMORPG" }],
+    "GET /api/platform/events": [
+        {
+            id: 1,
+            publicId: "22222222-2222-2222-2222-222222222222",
+            title: "Council of Elrond",
+            description: "<p>Bring the ring</p>",
+            idStatus: 1,
+            beginDate: NOW,
+            endDate: NOW,
+            creationDate: NOW,
+            modificationDate: NOW,
+        },
+    ],
+    "GET /api/platform/friends": [],
+    "GET /api/platform/conversations": [],
+    "GET /api/platform/notifications": [],
+    "POST /api/platform/users/actions/Load": ME,
+    "POST /api/platform/users/actions/Touch": ME,
+};
+
+let server, browser, origin;
+
+before(async () => {
+    server = createServer(async (request, response) => {
+        const path = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+        const file = extname(path) ? path : `${path.split("/")[1]}/index.html`;
+        try {
+            const body = await readFile(join(ROOT, file));
+            response.writeHead(200, { "Content-Type": MIME[extname(file)] ?? "application/octet-stream" }).end(body);
+        } catch {
+            response.writeHead(404).end();
+        }
+    });
+    await new Promise((resolve) => server.listen(0, "localhost", resolve));
+    origin = `http://localhost:${server.address().port}`;
+    browser = await chromium.launch({
+        executablePath: process.env.CHROME_BIN,
+        // Nothing but this test answers: avatars and fonts hosted elsewhere must not decide the result.
+        args: ["--no-sandbox", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost"],
+    });
+});
+
+after(async () => {
+    await browser?.close();
+    server?.close();
+});
+
+async function open(t, path, { api = API, signedIn = false } = {}) {
+    const page = await browser.newPage();
+    page.setDefaultTimeout(20_000);
+    t.after(() => page.close());
+    page.errors = [];
+    page.requests = [];
+    page.on("pageerror", (error) => page.errors.push(error.message));
+    page.on("console", (message) => {
+        if (message.type() === "error" && !message.text().startsWith("Failed to load resource")) {
+            page.errors.push(message.text());
+        }
+    });
+    page.on("response", (response) => {
+        if (response.url().startsWith(origin) && response.status() >= 400) {
+            page.errors.push(`${response.status()} ${response.url()}`);
+        }
+    });
+
+    await page.route(`${GATEWAY}/**`, async (route) => {
+        const request = route.request();
+        const headers = {
+            "Access-Control-Allow-Origin": origin,
+            "Access-Control-Allow-Credentials": "true",
+            "Access-Control-Allow-Headers": "authorization,content-type,x-requested-with,x-signalr-user-agent",
+        };
+        if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+
+        const key = `${request.method()} ${new URL(request.url()).pathname}`;
+        page.requests.push({ key, authorization: await request.headerValue("authorization") });
+        if (key === "POST /hubs/messenger/negotiate") {
+            const transports = [{ transport: "WebSockets", transferFormats: ["Text"] }];
+            const json = {
+                negotiateVersion: 1,
+                connectionId: "c",
+                connectionToken: "t",
+                availableTransports: transports,
+            };
+            return route.fulfill({ headers, json });
+        }
+        if (!(key in api)) page.errors.push(`Unexpected call: ${key}`);
+        return route.fulfill({ headers, json: api[key] ?? null });
+    });
+    // The stylesheet imports this font and stays off until it answers.
+    await page.route("https://fonts.googleapis.com/**", (route) =>
+        route.fulfill({ contentType: "text/css", body: "" }),
+    );
+    // Games answer nothing unless the test plays one.
+    await page.route(/^http:\/\/localhost:420[12]\//, (route) => route.abort());
+
+    if (signedIn) await signIn(page);
+    page.start = () => page.goto(`${origin}/${path}`);
+    return page;
+}
+
+/** Stores what Nebular keeps after the Authentik redirect. The signature is never checked by the front. */
+async function signIn(page) {
+    const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+    const exp = Math.floor(Date.now() / 1000) + 3600;
+    const access_token = `${encode({ alg: "none" })}.${encode({ sub: ME.idKeycloak, exp })}.unsigned`;
+    const token = {
+        name: "nb:auth:oauth2:jwt:token",
+        ownerStrategyName: "authentik",
+        createdAt: Date.now(),
+        value: JSON.stringify({ access_token, refresh_token: "refresh", expires_in: 3600 }),
+    };
+    page.bearer = `Bearer ${access_token}`;
+    await page.addInitScript((value) => localStorage.setItem("auth_app_token", value), JSON.stringify(token));
+}
+
+for (const locale of ["en-US", "fr-FR"]) {
+    for (const [path, text] of Object.entries({ home: "Middle-earth", events: "Council of Elrond" })) {
+        test(`${locale}/${path} renders for a visitor`, async (t) => {
+            const page = await open(t, `${locale}/${path}`);
+            await page.start();
+
+            await page.getByText(text).filter({ visible: true }).first().waitFor();
+
+            assert.deepEqual(page.errors, []);
+        });
+    }
+}
+
+test("A stored session signs the player in and follows the realtime hub", async (t) => {
+    const api = { ...API };
+    const page = await open(t, "en-US/social/friends", { api, signedIn: true });
+    let hub;
+    const connected = new Promise((resolve) => {
+        void page.routeWebSocket(/hubs\/messenger/, (socket) => {
+            hub = socket;
+            socket.onMessage((frame) => {
+                if (!String(frame).includes('"protocol"')) return;
+                socket.send(`{}${FRAME_END}`);
+                resolve();
+            });
+        });
+    });
+    await page.start();
+
+    await page.getByText("Frodo").first().waitFor();
+    await connected;
+    const load = page.requests.find((request) => request.key.endsWith("/Load"));
+    assert.equal(load.authorization, page.bearer);
+
+    api["GET /api/platform/friends"] = [
+        {
+            id: 7,
+            publicId: "33333333-3333-3333-3333-333333333333",
+            idFriendAsking: 2,
+            idFriendReceive: 1,
+            idFriendStatus: 2,
+            peerId: 2,
+            peerPublicId: "44444444-4444-4444-4444-444444444444",
+            peerNickname: "Samwise",
+            peerDiscriminator: "0002",
+            peerAvatarUrl: "",
+        },
+    ];
+    hub.send(JSON.stringify({ type: 1, target: "friend.updated", arguments: [{}] }) + FRAME_END);
+
+    await page.getByText("Samwise").first().waitFor();
+    assert.deepEqual(page.errors, []);
+});
+
+test("A page for members sends the visitor away", async (t) => {
+    const page = await open(t, "en-US/social/friends");
+    await page.start();
+
+    await page.waitForURL((url) => !url.pathname.includes("/social/"));
+    assert.ok(!page.requests.some((request) => request.key.includes("friends")));
+});
+
+test("A game loads in the shell and shares its Angular", async (t) => {
+    const shell = JSON.parse(await readFile(join(ROOT, "en-US/remoteEntry.json"), "utf8"));
+    const names = ["@angular/core", "@angular/router"];
+    const remoteEntry = {
+        name: "worldOfWarcraft",
+        exposes: [{ key: "./Routes", outFileName: "Routes.js" }],
+        shared: shell.shared.filter((s) => names.includes(s.packageName)),
+    };
+    // Injecting the shell's router only works when both sides run the same Angular instance.
+    const routes = `
+        import { inject, ɵɵdefineComponent, ɵɵtext } from "@angular/core";
+        import { Router } from "@angular/router";
+        class Game {
+            router = inject(Router);
+            static ɵfac = () => new Game();
+            static ɵcmp = ɵɵdefineComponent({
+                type: Game, selectors: [["game"]], decls: 1, vars: 0,
+                template: (mode, game) => { if (mode & 1) ɵɵtext(0, "Shared router at " + game.router.url); },
+            });
+        }
+        export const worldOfWarcraftRoutes = [{ path: "", component: Game }];`;
+    const page = await open(t, "en-US/world-of-warcraft");
+    await page.route(`${GAME}/**`, (route) => {
+        const headers = { "Access-Control-Allow-Origin": "*" };
+        return route.request().url().endsWith("/remoteEntry.json")
+            ? route.fulfill({ headers, json: remoteEntry })
+            : route.fulfill({ headers, contentType: "text/javascript; charset=utf-8", body: routes });
+    });
+    await page.start();
+
+    await page.getByText("Shared router at /").waitFor();
+    assert.deepEqual(page.errors, []);
+});
