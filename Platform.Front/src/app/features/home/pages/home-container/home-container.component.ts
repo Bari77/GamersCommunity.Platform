@@ -1,6 +1,6 @@
 import { Component, ElementRef, inject, viewChild } from "@angular/core";
 import { Router } from "@angular/router";
-import { GameVideoComponent } from "@core/layout/splash/components/game-video/game-video.component";
+import { HomeVideoComponent } from "@core/layout/splash/components/home-video/home-video.component";
 import { GamesStore } from "@features/games/stores/games.store";
 import { UsersStore } from "@features/users/stores/users.store";
 import { NbButtonModule } from "@nebular/theme";
@@ -9,7 +9,7 @@ import { GameTileComponent } from "@shared/components/game-tile/game-tile.compon
 @Component({
     standalone: true,
     selector: "app-home-container",
-    imports: [GameVideoComponent, NbButtonModule, GameTileComponent],
+    imports: [HomeVideoComponent, NbButtonModule, GameTileComponent],
     templateUrl: "./home-container.component.html",
     styleUrl: "./home-container.component.scss",
 })
