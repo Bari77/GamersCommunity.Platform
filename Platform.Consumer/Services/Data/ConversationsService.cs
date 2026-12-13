@@ -638,8 +638,9 @@ public class ConversationsService(
     private static bool IsManagedRosterChannel(string kind) =>
         kind is ConversationKind.Guild or ConversationKind.Team;
 
+    // Games write their keys as {game}:{guild|team}:{id}.
     private static string KindFromManagedKey(string key) =>
-        key.StartsWith("lol:team:", StringComparison.OrdinalIgnoreCase)
+        key.Contains(":team:", StringComparison.OrdinalIgnoreCase)
             ? ConversationKind.Team
             : ConversationKind.Guild;
 

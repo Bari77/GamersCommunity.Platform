@@ -11,7 +11,7 @@ public static class ConversationKind
     public const string Guild = "guild";
 
     /// <summary>
-    /// Group whose members follow a LoL team roster. Players cannot add or remove anyone.
+    /// Group whose members follow a team roster. Players cannot add or remove anyone.
     /// </summary>
     public const string Team = "team";
 }
