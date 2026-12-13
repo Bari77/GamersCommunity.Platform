@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Platform.Database.Context;
+using Platform.Database.Seed;
 
 namespace Platform.Tests.Integration;
 
@@ -18,6 +19,7 @@ namespace Platform.Tests.Integration;
 public sealed class ConsumerFixture : IAsyncLifetime
 {
     private const string Queue = "platform_queue";
+    private const string AdminPassword = "throwaway-admin";
     private static readonly TimeSpan StartTimeout = TimeSpan.FromSeconds(90);
     private ConsumerProcess? _process;
     private IHost? _host;
@@ -26,9 +28,9 @@ public sealed class ConsumerFixture : IAsyncLifetime
     public IServiceProvider Services => _host!.Services;
 
     /// <summary>
-    /// Caller the settings turn into the site administrator at their first sign-in.
+    /// Administrator seeded from <c>ADMIN_PASSWORD</c>.
     /// </summary>
-    public Guid Admin { get; } = Guid.NewGuid();
+    public Guid Admin { get; private set; }
 
     public RabbitMQSettings Broker { get; } = new()
     {
@@ -49,7 +51,7 @@ public sealed class ConsumerFixture : IAsyncLifetime
         (_process, _host) = await ConsumerProcess.StartAsync(
             stopOnceBuilt: false,
             $"--ConnectionStrings:Database={server};Initial Catalog=Platform_Tests_{Guid.NewGuid():N}",
-            $"--AuthZ:BootstrapAdminKeycloakId={Admin}",
+            $"--{AdminAccountSeed.PasswordVariable}={AdminPassword}",
             $"--RabbitMQ:Hostname={Broker.Hostname}",
             $"--RabbitMQ:Username={Broker.Username}",
             $"--RabbitMQ:Password={Broker.Password}");
@@ -63,7 +65,8 @@ public sealed class ConsumerFixture : IAsyncLifetime
             await Task.Delay(250);
         }
 
-        await SendAsync("Users", "Load", new { idKeycloak = Admin, nickname = "Admin" }, Admin);
+        var admin = await SendAsync("Accounts", "Login", new { email = AdminAccountSeed.Email, password = AdminPassword });
+        Admin = admin.GetProperty("accountId").GetGuid();
     }
 
     public async Task DisposeAsync()
@@ -87,7 +90,7 @@ public sealed class ConsumerFixture : IAsyncLifetime
     public async Task<SignedUpUser> SignUpAsync(string nickname)
     {
         var caller = Guid.NewGuid();
-        var session = await SendAsync("Users", "Load", new { idKeycloak = caller, nickname }, caller);
+        var session = await SendAsync("Users", "Load", new { nickname }, caller);
         return new SignedUpUser(caller, session.GetProperty("id").GetInt32(), session.GetProperty("publicId").GetGuid());
     }
 

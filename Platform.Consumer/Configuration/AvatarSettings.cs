@@ -25,4 +25,9 @@ public class AvatarSettings
     /// Max group picture id stored as g{id}.png
     /// </summary>
     public int MaxRangeGroupAvatarId { get; set; } = 18;
+
+    /// <summary>
+    /// Public url of a user avatar
+    /// </summary>
+    public string UrlOf(int avatarId) => $"{AvatarBaseUrl.TrimEnd('/')}/{avatarId}.png";
 }

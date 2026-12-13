@@ -10,7 +10,6 @@ describe("appRoutes", () => {
     it("keeps the shell entry points", () => {
         expect(route("")?.redirectTo).toBe("/home");
         expect(route("home")).toBeTruthy();
-        expect(route("auth")?.loadChildren).toBeTruthy();
         expect(route("users")?.loadChildren).toBeTruthy();
         expect(route("social")?.loadChildren).toBeTruthy();
         expect(route("events")?.loadChildren).toBeTruthy();

@@ -72,6 +72,29 @@ public class ConsumerTests(ConsumerFixture consumer)
     }
 
     [IntegrationFact]
+    public async Task Seeded_administrator_holds_the_admin_role()
+    {
+        var session = await consumer.SendAsync("Users", "Load", new { }, consumer.Admin);
+
+        Assert.Equal("admin", Assert.Single(session.GetProperty("siteRoles").EnumerateArray()).GetString());
+    }
+
+    [IntegrationFact]
+    public async Task Account_session_lasts_until_the_logout()
+    {
+        var credentials = new { email = "Arwen@example.test", password = "evenstar-1" };
+        var registered = await consumer.SendAsync("Accounts", "Register", credentials);
+        var session = new { refreshToken = registered.GetProperty("refreshToken").GetString() };
+
+        var refreshed = await consumer.SendAsync("Accounts", "Refresh", session);
+        Assert.Equal(registered.GetProperty("accountId").GetGuid(), refreshed.GetProperty("accountId").GetGuid());
+
+        await consumer.SendAsync("Accounts", "Logout", session);
+        var refused = await Assert.ThrowsAsync<RpcException>(() => consumer.SendAsync("Accounts", "Refresh", session));
+        Assert.Equal("SESSION_EXPIRED", refused.Code);
+    }
+
+    [IntegrationFact]
     public async Task Signup_tells_the_games_who_joined()
     {
         var broker = consumer.Broker;

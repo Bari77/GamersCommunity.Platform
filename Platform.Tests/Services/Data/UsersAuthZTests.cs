@@ -35,17 +35,22 @@ public class UsersAuthZTests : IClassFixture<FakeDataset>
     }
 
     [Fact]
-    public async Task Load_BootstrapAdmin_WhenConfiguredAndNoAdminExists()
+    public async Task Load_Signup_TakesTheMailOfTheToken()
     {
         var ctx = _dataset.CreateFakeContext();
-        var keycloak = Guid.NewGuid();
-        var service = CreateUsers(ctx, new AuthZSettings { BootstrapAdminKeycloakId = keycloak });
+        var message = LoadMessage(new CallerIdentity { Subject = Guid.NewGuid().ToString(), Email = "nova@example.test" }, "Nova");
 
-        var json = await service.HandleAsync(LoadMessage(keycloak, "AdminBoot"), CancellationToken.None);
-        var session = JsonConvert.DeserializeObject<SessionUserDto>(json);
+        var session = JsonConvert.DeserializeObject<SessionUserDto>(await CreateUsers(ctx).HandleAsync(message));
 
-        Assert.NotNull(session);
-        Assert.Contains(SiteRoleCodes.Admin, session!.SiteRoles);
+        Assert.Equal("nova@example.test", session!.Mail);
+    }
+
+    [Fact]
+    public async Task Load_WithoutCaller_IsRefused()
+    {
+        var ctx = _dataset.CreateFakeContext();
+
+        await Assert.ThrowsAsync<UnauthorizedException>(() => CreateUsers(ctx).HandleAsync(LoadMessage(caller: null, "Nova")));
     }
 
     [Fact]
@@ -114,7 +119,7 @@ public class UsersAuthZTests : IClassFixture<FakeDataset>
         Assert.NotEmpty(rows!);
     }
 
-    private static UsersService CreateUsers(GamersCommunityDbContext ctx, AuthZSettings? authZ = null) =>
+    private static UsersService CreateUsers(GamersCommunityDbContext ctx) =>
         new(
             ctx,
             Options.Create(new AppSettings
@@ -126,15 +131,17 @@ public class UsersAuthZTests : IClassFixture<FakeDataset>
                     MaxRangeAvatarId = 10,
                 },
             }),
-            Options.Create(authZ ?? new AuthZSettings()),
             new NoopUserIdentityPublisher());
 
-    private static BusMessage LoadMessage(Guid keycloak, string? nickname = null) => new()
+    private static BusMessage LoadMessage(Guid keycloak, string? nickname = null) =>
+        LoadMessage(new CallerIdentity { Subject = keycloak.ToString("D") }, nickname);
+
+    private static BusMessage LoadMessage(CallerIdentity? caller, string? nickname) => new()
     {
         Type = BusServiceTypeEnum.DATA,
         Resource = "Users",
         Action = "Load",
-        Data = JsonConvert.SerializeObject(new { IdKeycloak = keycloak, Nickname = nickname }),
-        Caller = new CallerIdentity { Subject = keycloak.ToString("D") },
+        Data = JsonConvert.SerializeObject(new { Nickname = nickname }),
+        Caller = caller,
     };
 }

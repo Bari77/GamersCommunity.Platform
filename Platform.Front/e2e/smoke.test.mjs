@@ -28,7 +28,11 @@ const ME = {
     gameRoles: [],
 };
 
+const SESSION = { accountId: ME.idKeycloak, accessToken: "access-token", expiresIn: 900 };
+
 const API = {
+    // A visitor has no session cookie.
+    "POST /api/auth/refresh": null,
     "GET /api/gateway/availability": { items: [{ id: "middleearth", available: true }] },
     "GET /api/platform/games": [
         {
@@ -90,12 +94,13 @@ after(async () => {
     server?.close();
 });
 
-async function open(t, path, { api = API, signedIn = false } = {}) {
+async function open(t, path, { api = { ...API }, signedIn = false } = {}) {
     const page = await browser.newPage();
     page.setDefaultTimeout(20_000);
     t.after(() => page.close());
     page.errors = [];
     page.requests = [];
+    if (signedIn) api["POST /api/auth/refresh"] = SESSION;
     page.on("pageerror", (error) => page.errors.push(error.message));
     page.on("console", (message) => {
         if (message.type() === "error" && !message.text().startsWith("Failed to load resource")) {
@@ -139,24 +144,8 @@ async function open(t, path, { api = API, signedIn = false } = {}) {
     // Games answer nothing unless the test plays one.
     await page.route(`${GAME}/**`, (route) => route.abort());
 
-    if (signedIn) await signIn(page);
     page.start = () => page.goto(`${origin}/${path}`);
     return page;
-}
-
-/** Stores what Nebular keeps after the Authentik redirect. The signature is never checked by the front. */
-async function signIn(page) {
-    const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
-    const exp = Math.floor(Date.now() / 1000) + 3600;
-    const access_token = `${encode({ alg: "none" })}.${encode({ sub: ME.idKeycloak, exp })}.unsigned`;
-    const token = {
-        name: "nb:auth:oauth2:jwt:token",
-        ownerStrategyName: "authentik",
-        createdAt: Date.now(),
-        value: JSON.stringify({ access_token, refresh_token: "refresh", expires_in: 3600 }),
-    };
-    page.bearer = `Bearer ${access_token}`;
-    await page.addInitScript((value) => localStorage.setItem("auth_app_token", value), JSON.stringify(token));
 }
 
 for (const locale of ["en-US", "fr-FR"]) {
@@ -191,7 +180,7 @@ test("A stored session signs the player in and follows the realtime hub", async 
     await page.getByText("Frodo").first().waitFor();
     await connected;
     const load = page.requests.find((request) => request.key.endsWith("/Load"));
-    assert.equal(load.authorization, page.bearer);
+    assert.equal(load.authorization, `Bearer ${SESSION.accessToken}`);
 
     api["GET /api/platform/friends"] = [
         {
@@ -210,6 +199,23 @@ test("A stored session signs the player in and follows the realtime hub", async 
     hub.send(JSON.stringify({ type: 1, target: "friend.updated", arguments: [{}] }) + FRAME_END);
 
     await page.getByText("Samwise").first().waitFor();
+    assert.deepEqual(page.errors, []);
+});
+
+test("A visitor signs in with a password, then signs out", async (t) => {
+    const api = { ...API, "POST /api/auth/login": SESSION, "POST /api/auth/logout": null };
+    const page = await open(t, "en-US/users/login", { api });
+    await page.routeWebSocket(/hubs\/messenger/, () => {});
+    await page.start();
+
+    await page.getByLabel("Email").fill(ME.mail);
+    await page.getByLabel("Password").fill("my-precious");
+    await page.getByRole("button", { name: "Log in" }).click();
+
+    await page.waitForURL((url) => url.pathname.endsWith("/home"));
+    await page.locator("app-header app-avatar").hover();
+    await page.getByRole("link", { name: "Logout" }).click();
+    await page.getByText("Frodo").first().waitFor({ state: "detached" });
     assert.deepEqual(page.errors, []);
 });
 

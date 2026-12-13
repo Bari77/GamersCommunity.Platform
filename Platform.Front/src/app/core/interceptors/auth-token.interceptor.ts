@@ -4,13 +4,9 @@ import { AuthTokenService } from "@core/services/auth-token.service";
 import { environment } from "environments/environment";
 import { switchMap } from "rxjs";
 
-/**
- * Replaces `NbAuthJWTInterceptor`, which refreshes the token once per request instead of sharing a
- * single refresh, and would therefore replay refresh tokens Authentik has already revoked.
- */
 export const authTokenInterceptor: HttpInterceptorFn = (req, next) => {
-    // IdP calls carry their own credentials, and the refresh call itself must not recurse here.
-    if (req.url.startsWith(environment.idpUrl)) {
+    // These calls rely on the session cookie, and the refresh call itself must not recurse here.
+    if (req.url.startsWith(`${environment.apiUrl}/auth/`)) {
         return next(req);
     }
 

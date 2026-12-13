@@ -2,14 +2,17 @@ using GamersCommunity.Core.Events;
 using GamersCommunity.Core.Hosting;
 using GamersCommunity.Core.Logging;
 using GamersCommunity.Core.Services;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Platform.Consumer.Configuration;
 using Platform.Consumer.Integration;
 using Platform.Consumer.Security;
 using Platform.Consumer.Services.Infra;
 using Platform.Database.Context;
+using Platform.Database.Models;
 using Platform.Database.Seed;
 using Serilog;
 
@@ -31,7 +34,7 @@ public class Program
             configureServices: (context, services) =>
             {
                 services.AddOptions<AppSettings>().Bind(context.Configuration.GetSection("AppSettings")).ValidateOnStart();
-                services.AddOptions<AuthZSettings>().Bind(context.Configuration.GetSection(AuthZSettings.SectionName));
+                services.AddAccountIdentity();
                 services.AddOptions<MessageEncryptionSettings>()
                     .Bind(context.Configuration.GetSection(MessageEncryptionSettings.SectionName))
                     .Validate(s => !string.IsNullOrWhiteSpace(s.Key), "MessageEncryption:Key is required.")
@@ -69,5 +72,11 @@ public class Program
             {
                 var seedLogger = sp.GetRequiredService<ILoggerFactory>().CreateLogger("ReferenceDataSeed");
                 await ReferenceDataSeed.EnsureAsync(db, seedLogger);
+                await AdminAccountSeed.EnsureAsync(
+                    db,
+                    sp.GetRequiredService<UserManager<Account>>(),
+                    sp.GetRequiredService<IConfiguration>()[AdminAccountSeed.PasswordVariable],
+                    sp.GetRequiredService<IOptions<AppSettings>>().Value.AvatarSettings.UrlOf(1),
+                    seedLogger);
             });
 }

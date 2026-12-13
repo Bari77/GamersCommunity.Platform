@@ -1,10 +1,22 @@
-import { computed, inject, Injectable, signal } from "@angular/core";
+import { computed, effect, inject, Injectable, signal, untracked } from "@angular/core";
 import { Router } from "@angular/router";
+import { Session } from "@core/models/session.model";
+import { AuthTokenService } from "@core/services/auth-token.service";
 import { PermissionsService } from "@core/services/permissions.service";
-import { NbAuthOAuth2JWTToken, NbAuthService } from "@nebular/auth";
 import { NbDialogService, NbMenuItem } from "@nebular/theme";
 import { environment } from "environments/environment";
-import { finalize, firstValueFrom, map, Observable, shareReplay, Subscriber, throwError } from "rxjs";
+import {
+    catchError,
+    EMPTY,
+    finalize,
+    firstValueFrom,
+    map,
+    Observable,
+    shareReplay,
+    Subscriber,
+    switchMap,
+    throwError,
+} from "rxjs";
 import { NicknameDialogComponent } from "../components/nickname-dialog/nickname-dialog.component";
 import { LoadRequestDto } from "../dto/load.dto";
 import { UpdateUserRequestDto } from "../dto/update-user.dto";
@@ -13,7 +25,6 @@ import { UsersService } from "../users.service";
 
 @Injectable({ providedIn: "root" })
 export class UsersStore {
-    public readonly redirectLoading = computed(() => this.$redirectLoading());
     public readonly loading = computed(() => this.$loading());
     public readonly sessionResolved = computed(() => this.$sessionResolved());
     public readonly user = computed(() => this.$user());
@@ -24,27 +35,24 @@ export class UsersStore {
     public readonly isStaff = computed(() => this.permissionsService.isStaff());
     public readonly activeMute = computed(() => this.$user()?.activeMute ?? null);
 
-    private readonly authService = inject(NbAuthService);
+    private readonly authToken = inject(AuthTokenService);
     private readonly usersService = inject(UsersService);
     private readonly dialogService = inject(NbDialogService);
     private readonly permissionsService = inject(PermissionsService);
     private readonly router = inject(Router);
 
-    private readonly $redirectLoading = signal<boolean>(false);
     private readonly $loading = signal<boolean>(false);
     private readonly $user = signal<User | null>(null);
     private readonly $sessionResolved = signal(false);
     private nicknameDialogRef: ReturnType<NbDialogService["open"]> | null = null;
-    private pendingLoad: { subject: string; request: Observable<void> } | null = null;
+    private pendingLoad: { accountId: string; request: Observable<void> } | null = null;
 
     public constructor() {
-        // The token stream, not a one-shot read: a token refreshed later (bootstrap, periodic
-        // refresh, interceptor) must rehydrate the session instead of leaving the header anonymous
-        // while the API still answers authenticated calls.
-        this.authService
-            .onTokenChange()
-            .pipe(map((token) => token as NbAuthOAuth2JWTToken))
-            .subscribe((token: NbAuthOAuth2JWTToken) => this.syncSessionFromToken(token));
+        // A session opened or lost later (late restoration, another tab) must update the header too.
+        effect(() => {
+            const session = this.authToken.session();
+            untracked(() => this.syncUser(session));
+        });
     }
 
     public async ensureSession(): Promise<void> {
@@ -105,9 +113,12 @@ export class UsersStore {
         }
     }
 
-    public handleBanned(): void {
+    public closeSession(): void {
         this.setSession(null);
-        this.authService.logout("authentik").subscribe();
+        this.authToken
+            .logout()
+            .pipe(catchError(() => EMPTY))
+            .subscribe();
     }
 
     public async refreshSessionFromTouch(): Promise<void> {
@@ -121,46 +132,35 @@ export class UsersStore {
         } catch (err: unknown) {
             const code = (err as { error?: { Code?: string } })?.error?.Code;
             if (code === "BANNED") {
-                this.handleBanned();
+                this.closeSession();
             }
         }
     }
 
-    public login(): void {
-        this.$loading.set(true);
-        this.authService
-            .authenticate("authentik")
-            .pipe(finalize(() => this.$loading.set(false)))
-            .subscribe({
-                error: () => {
-                    this.setSession(null);
-                },
-            });
+    public login(email: string, password: string): Observable<void> {
+        return this.signIn(this.authToken.login(email, password));
     }
 
-    public signup(): void {
-        const enrollment = new URL(`${environment.idpUrl}/if/flow/${environment.idpEnrollmentFlow}/`);
-        enrollment.searchParams.set("next", this.buildAuthorizeNextPath());
-        location.href = enrollment.toString();
+    public signup(email: string, password: string): Observable<void> {
+        return this.signIn(this.authToken.register(email, password));
     }
 
-    public signupWithGoogle(): void {
-        const google = new URL(`${environment.idpUrl}/source/oauth/login/${environment.idpGoogleSourceSlug}/`);
-        google.searchParams.set("next", this.buildAuthorizeNextPath());
-        location.href = google.toString();
+    public loginWithGoogle(credential: string, password?: string): Observable<void> {
+        return this.signIn(this.authToken.loginWithGoogle(credential, password));
     }
 
     public logout(): void {
         this.$loading.set(true);
-        this.authService
-            .logout("authentik")
-            .pipe(finalize(() => this.$loading.set(false)))
-            .subscribe({
-                next: () => {
-                    this.setSession(null);
-                    this.router.navigate(["/home"]);
-                },
-            });
+        this.authToken
+            .logout()
+            .pipe(
+                catchError(() => EMPTY),
+                finalize(() => {
+                    this.$loading.set(false);
+                    void this.router.navigate(["/home"]);
+                }),
+            )
+            .subscribe(() => this.setSession(null));
     }
 
     public updateUser(data: UpdateUserRequestDto): Observable<User> {
@@ -203,44 +203,44 @@ export class UsersStore {
         return ids;
     }
 
+    /** Opens a session then its profile. Without a profile (nickname refused, ban), the session is closed. */
+    private signIn(request: Observable<Session>): Observable<void> {
+        return request.pipe(
+            switchMap((session) =>
+                this.loadProfile(session.accountId).pipe(
+                    catchError((err: unknown) => {
+                        this.closeSession();
+                        return throwError(() => err);
+                    }),
+                ),
+            ),
+        );
+    }
+
     /**
-     * Loads the session behind an IdP subject, sharing an in-flight load: the token stream and the
-     * OAuth callback both ask for it on login, and the nickname prompt must only be opened once.
+     * Loads the profile of an account, sharing an in-flight load: the sign-in and the session effect both
+     * ask for it, and the nickname prompt must only be opened once.
      */
-    public loadUserFromPayload(payload: any): Observable<void> {
-        const subject: string | undefined = payload?.sub;
-        const pending = this.pendingLoad;
-        if (pending && pending.subject === subject) {
-            return pending.request;
+    private loadProfile(accountId: string): Observable<void> {
+        if (this.pendingLoad?.accountId === accountId) {
+            return this.pendingLoad.request;
         }
 
-        const request = this.requestUserLoad(payload).pipe(
+        const request = this.requestUserLoad().pipe(
             finalize(() => {
-                if (this.pendingLoad?.subject === subject) {
+                if (this.pendingLoad?.accountId === accountId) {
                     this.pendingLoad = null;
                 }
             }),
             shareReplay({ bufferSize: 1, refCount: false }),
         );
-
-        if (subject) {
-            this.pendingLoad = { subject, request };
-        }
-
+        this.pendingLoad = { accountId, request };
         return request;
     }
 
-    private requestUserLoad(payload: any): Observable<void> {
+    private requestUserLoad(): Observable<void> {
         return new Observable<void>((sub: Subscriber<void>) => {
-            if (!payload?.sub) {
-                sub.error("Invalid token or without IdP subject.");
-                sub.complete();
-                return;
-            }
-
-            const data: LoadRequestDto = {
-                idKeycloak: payload?.sub,
-            };
+            const data: LoadRequestDto = {};
 
             this.$loading.set(true);
             this.usersService
@@ -254,7 +254,7 @@ export class UsersStore {
                     },
                     error: async (err) => {
                         if (err.error?.Code === "BANNED") {
-                            this.handleBanned();
+                            this.closeSession();
                             sub.error(err);
                             sub.complete();
                             return;
@@ -265,7 +265,6 @@ export class UsersStore {
                             return;
                         }
 
-                        data.mail = payload.email;
                         data.nickname = await firstValueFrom(this.promptForNickname());
 
                         if (!data.nickname) {
@@ -312,24 +311,20 @@ export class UsersStore {
         );
     }
 
-    private syncSessionFromToken(token: NbAuthOAuth2JWTToken): void {
-        if (!token?.isValid()) {
+    private syncUser(session: Session | null): void {
+        // The same account with a fresher token keeps its profile.
+        if (session && this.$user()?.idKeycloak !== session.accountId) {
+            this.loadProfile(session.accountId).subscribe({
+                next: () => this.$sessionResolved.set(true),
+                error: () => this.$sessionResolved.set(true),
+            });
+            return;
+        }
+
+        if (!session) {
             this.setSession(null);
-            this.$sessionResolved.set(true);
-            return;
         }
-
-        const payload = token.getAccessTokenPayload();
-        if (payload?.sub && this.$user()?.idKeycloak === payload.sub) {
-            // Same identity with a fresher token: the loaded session still stands.
-            this.$sessionResolved.set(true);
-            return;
-        }
-
-        this.loadUserFromPayload(payload).subscribe({
-            next: () => this.$sessionResolved.set(true),
-            error: () => this.$sessionResolved.set(true),
-        });
+        this.$sessionResolved.set(true);
     }
 
     private setSession(user: User | null): void {
@@ -384,14 +379,5 @@ export class UsersStore {
                 icon: "power-outline",
             },
         ];
-    }
-
-    private buildAuthorizeNextPath(): string {
-        const params = new URLSearchParams();
-        params.set("client_id", environment.idpClientId);
-        params.set("redirect_uri", `${location.origin}/auth/callback`);
-        params.set("response_type", "code");
-        params.set("scope", "openid profile email offline_access");
-        return `/application/o/authorize/?${params.toString()}`;
     }
 }

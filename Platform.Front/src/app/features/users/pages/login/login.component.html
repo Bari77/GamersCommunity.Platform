@@ -1,22 +1,78 @@
-<nb-auth-block>
-    <nb-card>
-        <nb-card-header>
-            <nb-icon icon="lock-outline" />
+<nb-card>
+    <nb-card-header>
+        <nb-icon icon="lock-outline" />
+        @if (isSignup()) {
+            <span i18n="@@login.signupTitle">Create an account</span>
+        } @else {
             <span i18n="@@login.title">Login</span>
-        </nb-card-header>
+        }
+    </nb-card-header>
 
-        <nb-card-body class="login-actions">
-            <button type="button" (click)="login()" status="primary" i18n="@@login.action.login" nbButton fullWidth>
-                Log in
-            </button>
-            <button (click)="signupWithGoogle()" status="basic" i18n="@@login.action.google" nbButton fullWidth outline>
-                Continue with Google
-            </button>
-        </nb-card-body>
+    <nb-card-body>
+        @if (error(); as message) {
+            <nb-alert status="danger" role="alert">{{ message }}</nb-alert>
+        }
+        @if (isLinking()) {
+            <p i18n="@@login.link.message">
+                An account already uses the email of this Google account. Enter its password once to link them.
+            </p>
+        }
 
-        <nb-card-footer>
-            <span i18n="@@login.anyAccount">Any account?</span>
-            <button (click)="signup()" status="primary" i18n="@@login.action.signup" nbButton ghost>Sign up</button>
-        </nb-card-footer>
-    </nb-card>
-</nb-auth-block>
+        <form class="login-actions" [formGroup]="form" (ngSubmit)="submit()">
+            @if (!isLinking()) {
+                <input
+                    i18n-placeholder="@@login.email"
+                    i18n-aria-label="@@login.email"
+                    type="email"
+                    formControlName="email"
+                    autocomplete="email"
+                    placeholder="Email"
+                    aria-label="Email"
+                    nbInput
+                    fullWidth
+                />
+            }
+            <input
+                [attr.autocomplete]="isSignup() ? 'new-password' : 'current-password'"
+                i18n-placeholder="@@login.password"
+                i18n-aria-label="@@login.password"
+                type="password"
+                formControlName="password"
+                placeholder="Password"
+                aria-label="Password"
+                nbInput
+                fullWidth
+            />
+            <button [disabled]="loading()" type="submit" status="primary" nbButton fullWidth>
+                @if (isLinking()) {
+                    <span i18n="@@login.action.link">Link to Google</span>
+                } @else if (isSignup()) {
+                    <span i18n="@@login.action.signup">Sign up</span>
+                } @else {
+                    <span i18n="@@login.action.login">Log in</span>
+                }
+            </button>
+        </form>
+
+        @if (googleEnabled && !isLinking()) {
+            <p class="separator" i18n="@@login.or">or</p>
+            <app-google-button (signedIn)="loginWithGoogle($event)" />
+        }
+    </nb-card-body>
+
+    <nb-card-footer>
+        @if (isLinking()) {
+            <button (click)="cancelLinking()" type="button" i18n="@@login.action.cancel" nbButton ghost>Cancel</button>
+        } @else if (isSignup()) {
+            <span i18n="@@login.hasAccount">Already have an account?</span>
+            <button (click)="toggleSignup()" type="button" status="primary" nbButton ghost>
+                <span i18n="@@login.action.login">Log in</span>
+            </button>
+        } @else {
+            <span i18n="@@login.anyAccount">No account yet?</span>
+            <button (click)="toggleSignup()" type="button" status="primary" nbButton ghost>
+                <span i18n="@@login.action.signup">Sign up</span>
+            </button>
+        }
+    </nb-card-footer>
+</nb-card>

@@ -7,9 +7,6 @@ export interface Environment {
     avatarMaxId: number;
     groupAvatarMinId: number;
     groupAvatarMaxId: number;
-    idpUrl: string;
-    idpAppSlug: string;
-    idpClientId: string;
-    idpEnrollmentFlow: string;
-    idpGoogleSourceSlug: string;
+    /** OAuth client id, the same as in the Gateway. The Google button is hidden while it is empty. */
+    googleClientId: string;
 }

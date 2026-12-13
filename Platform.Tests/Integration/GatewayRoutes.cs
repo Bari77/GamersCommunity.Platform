@@ -1,7 +1,7 @@
 namespace Platform.Tests.Integration;
 
 /// <summary>
-/// What the Gateway routes to <c>platform_queue</c>, plus the actions the games call over the bus.
+/// What the Gateway routes to <c>platform_queue</c>, plus the actions the games and <c>/api/auth/*</c> call over the bus.
 /// Keep it in step with <c>GatewayRouting</c> in the Gateway settings.
 /// </summary>
 internal static class GatewayRoutes
@@ -10,6 +10,7 @@ internal static class GatewayRoutes
     [
         ("INFRA", "Health", ["Check"]),
         ("DATA", "Users", ["Load", "Search", "Get", "Update", "Touch", "StaffList", "StaffGet", "Sanctions"]),
+        ("DATA", "Accounts", ["Register", "Login", "Google", "Refresh", "Logout"]),
         ("DATA", "Countries", ["List"]),
         ("DATA", "GameTypes", ["List"]),
         ("DATA", "Games", ["List", "StaffList", "Update"]),

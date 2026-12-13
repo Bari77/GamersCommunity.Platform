@@ -1,12 +1,11 @@
 import { Component, inject, OnInit } from "@angular/core";
 import { UsersStore } from "@features/users/stores/users.store";
-import { NbAuthModule } from "@nebular/auth";
 import { NbCardModule, NbSpinnerModule } from "@nebular/theme";
 
 @Component({
     standalone: true,
     selector: "app-logout",
-    imports: [NbCardModule, NbAuthModule, NbSpinnerModule],
+    imports: [NbCardModule, NbSpinnerModule],
     templateUrl: "./logout.component.html",
     styleUrl: "./logout.component.scss",
 })

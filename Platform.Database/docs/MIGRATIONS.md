@@ -42,7 +42,7 @@ dotnet ef database update `
 
 ## AuthZ
 
-Site / game / group roles are part of this database (not Authentik). Seeded catalogs:
+Site / game / group roles are part of this database (not of the access token). Seeded catalogs:
 
 - `SiteRoles`: admin, moderator, member
 - `GroupRoles`: owner, admin, moderator, member

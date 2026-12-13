@@ -39,6 +39,5 @@ public class UsersServiceTests : GenericDataServiceTests<GamersCommunityDbContex
                 MaxRangeAvatarId = 10,
             }
         }),
-        Options.Create(new AuthZSettings()),
         new NoopUserIdentityPublisher());
 }

@@ -1,8 +1,8 @@
 import { TestBed } from "@angular/core/testing";
 import { Router } from "@angular/router";
+import { AuthTokenService } from "@core/services/auth-token.service";
 import { UsersStore } from "@features/users/stores/users.store";
-import { NbAuthService } from "@nebular/auth";
-import { firstValueFrom, of, Observable } from "rxjs";
+import { of, throwError } from "rxjs";
 import { UnauthGuard } from "./unauth.guard";
 
 describe("UnauthGuard", () => {
@@ -11,44 +11,41 @@ describe("UnauthGuard", () => {
 
     beforeEach(() => {
         navigate = jasmine.createSpy("navigate");
-        logout = jasmine.createSpy("logout").and.returnValue(of(true));
+        logout = jasmine.createSpy("logout").and.returnValue(of(undefined));
     });
 
-    function setup(authenticated: boolean, loggedIn: boolean): UnauthGuard {
-        TestBed.resetTestingModule();
+    function setup(session: object | null, loggedIn: boolean): UnauthGuard {
         TestBed.configureTestingModule({
             providers: [
                 UnauthGuard,
+                { provide: AuthTokenService, useValue: { session: (): object | null => session, logout } },
                 {
-                    provide: NbAuthService,
+                    provide: UsersStore,
                     useValue: {
-                        isAuthenticated: (): Observable<boolean> => of(authenticated),
-                        logout,
+                        ensureSession: (): Promise<void> => Promise.resolve(),
+                        isLoggedIn: (): boolean => loggedIn,
                     },
                 },
-                { provide: UsersStore, useValue: { isLoggedIn: (): boolean => loggedIn } },
                 { provide: Router, useValue: { navigate } },
             ],
         });
         return TestBed.inject(UnauthGuard);
     }
 
-    it("lets anonymous visitors reach login/register", async () => {
-        const guard = setup(false, false);
-        await expectAsync(firstValueFrom(guard.canActivate())).toBeResolvedTo(true);
+    it("lets anonymous visitors reach the login page", async () => {
+        await expectAsync(setup(null, false).canActivate()).toBeResolvedTo(true);
         expect(navigate).not.toHaveBeenCalled();
         expect(logout).not.toHaveBeenCalled();
     });
 
-    it("redirects an active session away from auth pages", async () => {
-        const guard = setup(true, true);
-        await expectAsync(firstValueFrom(guard.canActivate())).toBeResolvedTo(false);
+    it("redirects an active session away from the login page", async () => {
+        await expectAsync(setup({}, true).canActivate()).toBeResolvedTo(false);
         expect(navigate).toHaveBeenCalledWith(["/home"]);
     });
 
-    it("clears a stale token when the session store is empty", async () => {
-        const guard = setup(true, false);
-        await expectAsync(firstValueFrom(guard.canActivate())).toBeResolvedTo(true);
-        expect(logout).toHaveBeenCalledWith("authentik");
+    it("closes a session without a profile, even when the Gateway fails", async () => {
+        logout.and.returnValue(throwError(() => new Error("offline")));
+        await expectAsync(setup({}, false).canActivate()).toBeResolvedTo(true);
+        expect(logout).toHaveBeenCalled();
     });
 });

@@ -1,0 +1,21 @@
+namespace Platform.Consumer.Models;
+
+/// <summary>
+/// Google identity whose token the Gateway has already verified.
+/// </summary>
+public class AccountGoogleRequest
+{
+    /// <summary>
+    /// <c>sub</c> claim: the only stable identifier of a Google account.
+    /// </summary>
+    public string? Subject { get; set; }
+
+    public string? Email { get; set; }
+
+    public bool EmailVerified { get; set; }
+
+    /// <summary>
+    /// Password of the existing account, when the player links it to Google.
+    /// </summary>
+    public string? Password { get; set; }
+}

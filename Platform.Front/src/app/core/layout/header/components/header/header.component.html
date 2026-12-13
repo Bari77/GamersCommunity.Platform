@@ -11,7 +11,7 @@
         />
 
         <nb-search
-            [nbSpinner]="usersStore.redirectLoading() || usersStore.loading()"
+            [nbSpinner]="usersStore.loading()"
             nbTooltip="Search"
             i18n-nbTooltip="@@core.header.search"
             nbTooltipPlacement="bottom"
@@ -98,13 +98,7 @@
                 nbContextMenuTrigger="hover"
             />
         } @else {
-            <button
-                type="button"
-                [nbSpinner]="usersStore.redirectLoading() || usersStore.loading()"
-                (click)="redirect('/users/login')"
-                nbButton
-                ghost
-            >
+            <button type="button" [nbSpinner]="usersStore.loading()" (click)="redirect('/users/login')" nbButton ghost>
                 <nb-icon icon="power-outline" pack="eva" i18n-aria-label="@@core.header.login" aria-label="Login" />
             </button>
         }

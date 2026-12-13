@@ -33,12 +33,10 @@ namespace Platform.Consumer.Services.Data;
 /// Typically injected by dependency injection.
 /// </param>
 /// <param name="otps">Application settings (avatar ranges and base URL).</param>
-/// <param name="authZOptions">Authorization settings (bootstrap admin).</param>
 /// <param name="identityPublisher">Publishes user identity changes to game services.</param>
 public class UsersService(
     GamersCommunityDbContext context,
     IOptions<AppSettings> otps,
-    IOptions<AuthZSettings> authZOptions,
     IUserIdentityPublisher identityPublisher) : GenericDataService<GamersCommunityDbContext, User>(context, "Users")
 {
     /// <summary>
@@ -50,23 +48,24 @@ public class UsersService(
     /// App settings options value
     /// </summary>
     private readonly AppSettings _appSettings = otps.Value;
-    private readonly AuthZSettings _authZ = authZOptions.Value;
 
     public override async Task<string> HandleAsync(BusMessage message, CancellationToken ct = default)
     {
         switch (message.Action)
         {
             case "Load":
+                // The identity only comes from the access token, never from the request.
+                if (!Guid.TryParse(message.Caller?.Subject, out var idKeycloak))
+                {
+                    throw new UnauthorizedException("UNAUTHORIZED", "Authenticated caller required");
+                }
+
                 if (string.IsNullOrEmpty(message.Data))
                 {
                     throw new BadRequestException("MANDATORY", "Data mandatory");
                 }
 
                 var info = ConsumerParamParser.ToObject<LoadRequest>(message.Data);
-                var idKeycloak = message.Caller?.Subject is { } subject
-                    && Guid.TryParse(subject, out var fromCaller)
-                    ? fromCaller
-                    : info.IdKeycloak;
                 var user = await Context.Users.FirstOrDefaultAsync(f => f.IdKeycloak == idKeycloak, ct);
 
                 if (user != null)
@@ -80,7 +79,7 @@ public class UsersService(
                 user = new()
                 {
                     IdKeycloak = idKeycloak,
-                    Mail = info.Mail,
+                    Mail = message.Caller?.Email,
                     Nickname = info.Nickname,
                 };
                 return JsonSafe.Serialize(await SignupAsync(user, ct));
@@ -381,7 +380,7 @@ public class UsersService(
                 throw new BadRequestException("INVALID_AVATAR", $"Avatar id must be between {min} and {max}");
             }
 
-            user.AvatarUrl = BuildAvatarUrl(avatarId);
+            user.AvatarUrl = _appSettings.AvatarSettings.UrlOf(avatarId);
         }
 
         if (request.Nickname is not null)
@@ -468,25 +467,11 @@ public class UsersService(
     private async Task<List<string>> EnsureSiteRoleAsync(User entity, CancellationToken ct)
     {
         var codes = await CallerAuth.LoadSiteRoleCodesAsync(Context, entity.Id, ct);
-        var bootstrapAdmin = await ShouldBootstrapAdminAsync(entity, ct);
-        if (codes.Count > 0 && !bootstrapAdmin)
+        if (codes.Count > 0)
             return codes;
 
-        var code = bootstrapAdmin ? SiteRoleCodes.Admin : SiteRoleCodes.Member;
-        await ReplaceSiteRoleAsync(entity.Id, code, ct);
-        return [code];
-    }
-
-    private async Task<bool> ShouldBootstrapAdminAsync(User entity, CancellationToken ct)
-    {
-        if (_authZ.BootstrapAdminKeycloakId is not Guid bootstrapId || bootstrapId == Guid.Empty)
-            return false;
-        if (entity.IdKeycloak != bootstrapId)
-            return false;
-
-        return !await Context.UserSiteRoles.AnyAsync(
-            r => r.IdSiteRoleNavigation.Code == SiteRoleCodes.Admin,
-            ct);
+        await ReplaceSiteRoleAsync(entity.Id, SiteRoleCodes.Member, ct);
+        return [SiteRoleCodes.Member];
     }
 
     private async Task ReplaceSiteRoleAsync(int userId, string code, CancellationToken ct)
@@ -553,9 +538,6 @@ public class UsersService(
     private string GetRandomAvatar()
     {
         lock (Random)
-            return BuildAvatarUrl(Random.Next(_appSettings.AvatarSettings.MinRangeAvatarId, _appSettings.AvatarSettings.MaxRangeAvatarId + 1));
+            return _appSettings.AvatarSettings.UrlOf(Random.Next(_appSettings.AvatarSettings.MinRangeAvatarId, _appSettings.AvatarSettings.MaxRangeAvatarId + 1));
     }
-
-    private string BuildAvatarUrl(int avatarId) =>
-        $"{_appSettings.AvatarSettings.AvatarBaseUrl.TrimEnd('/')}/{avatarId}.png";
 }

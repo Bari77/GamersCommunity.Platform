@@ -2,6 +2,7 @@ import { HttpErrorResponse, HttpInterceptorFn } from "@angular/common/http";
 import { inject } from "@angular/core";
 import { Router } from "@angular/router";
 import { NbToastrService } from "@nebular/theme";
+import { environment } from "environments/environment";
 import { catchError, throwError } from "rxjs";
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
@@ -10,8 +11,8 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
     return next(req).pipe(
         catchError((error: HttpErrorResponse) => {
-            // OAuth token errors are handled by the auth callback; avoid a misleading "Invalid data" toast.
-            if (req.url.includes("/application/o/token")) {
+            // The login page explains its own refusals, and a silent refresh must stay silent.
+            if (req.url.startsWith(`${environment.apiUrl}/auth/`) && !req.url.endsWith("/logout")) {
                 return throwError(() => error);
             }
 

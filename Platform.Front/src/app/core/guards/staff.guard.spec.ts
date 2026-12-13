@@ -3,7 +3,6 @@ import { Router } from "@angular/router";
 import { AuthGuard } from "@core/guards/auth.guard";
 import { PermissionsService } from "@core/services/permissions.service";
 import { UsersStore } from "@features/users/stores/users.store";
-import { of, Observable } from "rxjs";
 import { staffGuard } from "./staff.guard";
 
 describe("staffGuard", () => {
@@ -15,7 +14,7 @@ describe("staffGuard", () => {
             providers: [
                 {
                     provide: AuthGuard,
-                    useValue: { canActivate: (): Observable<boolean> => of(options.authenticated) },
+                    useValue: { canActivate: (): boolean => options.authenticated },
                 },
                 {
                     provide: UsersStore,

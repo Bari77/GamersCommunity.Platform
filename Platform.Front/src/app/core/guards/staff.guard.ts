@@ -10,10 +10,7 @@ export const staffGuard: CanActivateFn = async () => {
     const permissions = inject(PermissionsService);
     const router = inject(Router);
 
-    const authenticated = await new Promise<boolean>((resolve) => {
-        authGuard.canActivate().subscribe((value) => resolve(value));
-    });
-    if (!authenticated) {
+    if (!authGuard.canActivate()) {
         return false;
     }
 

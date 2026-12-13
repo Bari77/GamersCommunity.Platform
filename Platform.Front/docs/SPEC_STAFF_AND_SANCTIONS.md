@@ -1,6 +1,6 @@
 # Spec — Staff and sanctions
 
-Site-wide moderation. Identity stays in Authentik; **authorization lives here** (`UserSiteRole` / `UserGameRole`). Guild / LFG moderation stays in the game remotes.
+Site-wide moderation. Accounts (`Accounts`) only prove who signs in; **authorization lives here** (`UserSiteRole` / `UserGameRole`). Guild / LFG moderation stays in the game remotes.
 
 Locked decisions:
 
@@ -12,7 +12,7 @@ Locked decisions:
 - [x] `Users.Load` / `Touch` return `siteRoles` + `gameRoles[{ gameUrlValue, code }]`
 - [x] Consumer helper `RequireSiteRole("admin" | "moderator")` (admin implies moderator)
 - [x] Signup assigns site role `member`
-- [x] Bootstrap first admin (`AuthZ:BootstrapAdminKeycloakId` or targeted seed)
+- [x] Bootstrap first admin (`AdminAccountSeed`, password from `ADMIN_PASSWORD`)
 - [x] Front `PermissionsService` + route guard `/moderation` from the session payload (not JWT realm roles)
 - [x] Active **ban** also blocks Messages / Posts / Friends, not only `Users.Load`
 
@@ -87,4 +87,4 @@ Staff checks run in the Consumer (Gateway has no role notion today): Private + `
 - Guild / game-wall moderation
 - LFG mute enforcement (mute row already exists)
 - Legacy `Rank` / `Right` / `RankRight` — dropped (migration `DropLegacyRankRight`)
-- Authentik roles as authorization source — no
+- Roles in the access token as authorization source — no

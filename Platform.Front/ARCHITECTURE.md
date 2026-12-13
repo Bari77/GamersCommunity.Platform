@@ -29,7 +29,7 @@ The goal is to ensure a **clean, maintainable, and consistent codebase** for all
 The shell is the **host** application (port **4200**). It owns:
 
 - Layout (header, footer, splash)
-- Authentication (Nebular OAuth2 / Keycloak)
+- Authentication (`AuthTokenService`: access token in memory, refresh cookie held by the Gateway)
 - Global interceptors and security ACL
 - Transverse features (`home`, `users`, `games` catalogue)
 - The list of games, read from the Platform at startup

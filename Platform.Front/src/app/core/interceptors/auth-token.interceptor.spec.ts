@@ -35,9 +35,9 @@ describe("authTokenInterceptor", () => {
         req.flush({});
     });
 
-    it("leaves IdP calls untouched", () => {
-        http.get(`${environment.idpUrl}/oauth/token`).subscribe();
-        const req = httpMock.expectOne(`${environment.idpUrl}/oauth/token`);
+    it("leaves the sign-in calls untouched", () => {
+        http.post(`${environment.apiUrl}/auth/refresh`, null).subscribe();
+        const req = httpMock.expectOne(`${environment.apiUrl}/auth/refresh`);
         expect(req.request.headers.has("Authorization")).toBeFalse();
         expect(bearerToken).not.toHaveBeenCalled();
         req.flush({});

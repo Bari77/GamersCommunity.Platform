@@ -4,13 +4,17 @@
     justify-content: center;
 }
 
-a {
-    margin-left: 0.75rem;
-    cursor: pointer;
+nb-card {
+    width: 100%;
+    max-width: 28rem;
 }
 
 .login-actions {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
+}
+
+.separator {
+    margin: 1rem 0;
 }

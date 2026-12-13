@@ -9,9 +9,5 @@ export const environment: Environment = {
     avatarMaxId: 12,
     groupAvatarMinId: 1,
     groupAvatarMaxId: 18,
-    idpUrl: "http://localhost:9000",
-    idpAppSlug: "gc-front",
-    idpClientId: "gc-front",
-    idpEnrollmentFlow: "gc-enrollment",
-    idpGoogleSourceSlug: "google",
+    googleClientId: "",
 };

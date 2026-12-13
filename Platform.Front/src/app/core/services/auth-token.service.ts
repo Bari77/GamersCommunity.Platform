@@ -1,75 +1,78 @@
-import { inject, Injectable } from "@angular/core";
-import { NbAuthOAuth2JWTToken, NbAuthService } from "@nebular/auth";
-import { catchError, finalize, map, Observable, of, shareReplay, switchMap } from "rxjs";
+import { HttpClient } from "@angular/common/http";
+import { computed, inject, Injectable, signal } from "@angular/core";
+import { AccessTokenDto } from "@core/dto/access-token.dto";
+import { Session } from "@core/models/session.model";
+import { environment } from "environments/environment";
+import { catchError, finalize, map, Observable, of, shareReplay, tap } from "rxjs";
 
 /**
- * Single entry point for "give me an access token I can send".
+ * Holds the session of the visitor and gives the access token to send.
  *
- * Authentik rotates refresh tokens and revokes the previous one, so two refreshes running in
- * parallel make the second replay a revoked token and fail with `invalid_grant`, dropping a session
- * that was perfectly valid. Every caller shares the same in-flight refresh instead.
+ * The access token only lives in memory. The refresh token is a cookie that scripts cannot read: the Gateway
+ * answers `refresh` with a new access token, or with nothing when the visitor has no session.
  */
 @Injectable({ providedIn: "root" })
 export class AuthTokenService {
-    private readonly authService = inject(NbAuthService);
+    public readonly session = computed(() => this.$session());
+
+    private readonly http = inject(HttpClient);
+
+    private readonly $session = signal<Session | null>(null);
     private refresh: Observable<boolean> | null = null;
-    private rejectedRefreshToken: string | null = null;
+    private restored = false;
+
+    public login(email: string, password: string): Observable<Session> {
+        return this.open("login", { email, password });
+    }
+
+    public register(email: string, password: string): Observable<Session> {
+        return this.open("register", { email, password });
+    }
+
+    /** The password is only needed to link Google to an account that already uses the same email. */
+    public loginWithGoogle(credential: string, password?: string): Observable<Session> {
+        return this.open("google", { credential, password });
+    }
+
+    public logout(): Observable<void> {
+        return this.post<null>("logout").pipe(map(() => this.$session.set(null)));
+    }
 
     /** The bearer value to send, or null when the visitor has no usable session. */
     public bearerToken(): Observable<string | null> {
-        return this.currentToken().pipe(
-            switchMap((token) => {
-                if (!token?.getValue()) {
-                    return of(null);
-                }
-                if (token.isValid()) {
-                    return of(token.getValue());
-                }
-                if (!this.isRenewable(token)) {
-                    return of(null);
-                }
+        if (!this.$session() || this.msLeft() > 0) {
+            return of(this.$session()?.accessToken ?? null);
+        }
 
-                return this.sharedRefresh(token).pipe(switchMap(() => this.validTokenValue()));
-            }),
-        );
+        return this.sharedRefresh().pipe(map((renewed) => (renewed ? this.$session()!.accessToken : null)));
     }
 
-    /** Renews a token that expired while the app was closed, before anything reads the session. */
+    /** Opens the session kept by the cookie, before anything reads it. */
     public restoreSession(): Observable<boolean> {
-        return this.bearerToken().pipe(map((value) => !!value));
+        return this.sharedRefresh();
     }
 
     /**
-     * Renews a token that is about to expire, so requests never have to wait on a refresh and the
-     * window where several of them would ask for one at once stays closed.
+     * Renews a token that is about to expire, so requests never have to wait on a refresh. Also retries a
+     * restoration that the Gateway has not answered.
      */
     public refreshBeforeExpiry(skewMs: number): Observable<boolean> {
-        return this.currentToken().pipe(
-            switchMap((token) => {
-                if (!token?.getRefreshToken() || !this.isRenewable(token)) {
-                    return of(false);
-                }
-
-                const expiry = token.getTokenExpDate();
-                const msLeft = expiry ? expiry.getTime() - Date.now() : Number.POSITIVE_INFINITY;
-                if (token.isValid() && msLeft >= skewMs) {
-                    return of(false);
-                }
-
-                return this.sharedRefresh(token);
-            }),
-        );
+        const upToDate = this.$session() ? this.msLeft() >= skewMs : this.restored;
+        return upToDate ? of(false) : this.sharedRefresh();
     }
 
-    private sharedRefresh(token: NbAuthOAuth2JWTToken): Observable<boolean> {
-        const refreshValue = token.getRefreshToken();
+    /** Every caller shares the same refresh. A network failure keeps the session, which may still be alive. */
+    private sharedRefresh(): Observable<boolean> {
+        const before = this.$session();
 
-        this.refresh ??= this.authService.refreshToken(token.getOwnerStrategyName(), token).pipe(
-            map((result) => {
-                if (!result.isSuccess()) {
-                    this.rememberRejection(refreshValue, result.getResponse());
+        this.refresh ??= this.post<AccessTokenDto | null>("refresh").pipe(
+            map((token) => {
+                this.restored = true;
+                // The visitor may have signed in or out in the meantime.
+                if (this.$session() === before) {
+                    this.$session.set(token ? this.toSession(token) : null);
                 }
-                return result.isSuccess();
+                return !!this.$session();
             }),
             catchError(() => of(false)),
             finalize(() => (this.refresh = null)),
@@ -79,28 +82,26 @@ export class AuthTokenService {
         return this.refresh;
     }
 
-    /**
-     * A refresh token the IdP has rejected stays rejected, and replaying it would raise a suspicious
-     * request event on every later call. A network failure keeps it renewable: the session may well
-     * still be alive once connectivity is back.
-     */
-    private rememberRejection(refreshValue: string, response: unknown): void {
-        const status = (response as { status?: number } | null)?.status;
-        if (status !== undefined && status >= 400 && status < 500) {
-            this.rejectedRefreshToken = refreshValue;
-        }
+    private open(route: string, body: object): Observable<Session> {
+        return this.post<AccessTokenDto>(route, body).pipe(
+            map((token) => this.toSession(token)),
+            tap((session) => this.$session.set(session)),
+        );
     }
 
-    private isRenewable(token: NbAuthOAuth2JWTToken): boolean {
-        return token.getRefreshToken() !== this.rejectedRefreshToken;
+    private post<T>(route: string, body: object | null = null): Observable<T> {
+        return this.http.post<T>(`${environment.apiUrl}/auth/${route}`, body, { withCredentials: true });
     }
 
-    /** Without a session, Nebular hands out an empty token of another class, which has no refresh token. */
-    private currentToken(): Observable<NbAuthOAuth2JWTToken | null> {
-        return this.authService.getToken().pipe(map((token) => (token instanceof NbAuthOAuth2JWTToken ? token : null)));
+    private toSession(token: AccessTokenDto): Session {
+        return {
+            accountId: token.accountId,
+            accessToken: token.accessToken,
+            expiresAt: Date.now() + token.expiresIn * 1000,
+        };
     }
 
-    private validTokenValue(): Observable<string | null> {
-        return this.currentToken().pipe(map((token) => (token?.isValid() ? token.getValue() : null)));
+    private msLeft(): number {
+        return (this.$session()?.expiresAt ?? 0) - Date.now();
     }
 }

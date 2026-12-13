@@ -9,10 +9,6 @@ export const appRoutes: Routes = [
         pathMatch: "full",
     },
     {
-        path: "auth",
-        loadChildren: () => import("./features/auth/auth.routes").then((r) => r.authRoutes),
-    },
-    {
         path: "home",
         component: HomeContainerComponent,
     },
