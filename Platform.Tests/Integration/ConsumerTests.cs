@@ -1,0 +1,100 @@
+using System.Text;
+using GamersCommunity.Core.Database.Seed;
+using GamersCommunity.Core.Enums;
+using GamersCommunity.Core.Events;
+using GamersCommunity.Core.Exceptions;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Platform.Database.Context;
+using Platform.Database.Seed;
+using RabbitMQ.Client;
+
+namespace Platform.Tests.Integration;
+
+[Collection(ConsumerCollection.Name)]
+public class ConsumerTests(ConsumerFixture consumer)
+{
+    /// <summary>
+    /// Anything but a refusal the service decided itself: a missing action, a query SQL Server cannot run, a broken dependency.
+    /// </summary>
+    private static readonly string[] FaultCodes = ["ACTION_NOT_IMPLEMENTED", "SERVICE_NOT_FOUND", "MS_ERROR", "UNHANDLED", "DESERIALIZE_ERROR"];
+
+    [IntegrationFact]
+    public async Task Health_answers() =>
+        Assert.NotEqual(default, await consumer.SendAsync("Health", "Check", type: BusServiceTypeEnum.INFRA));
+
+    [IntegrationFact]
+    public async Task Every_routed_action_is_handled()
+    {
+        var faults = new List<string>();
+        foreach (var (type, resource, actions) in GatewayRoutes.All)
+        {
+            foreach (var action in actions)
+            {
+                try
+                {
+                    await consumer.SendAsync(
+                        resource,
+                        action,
+                        new { },
+                        caller: consumer.Admin,
+                        publicId: Guid.NewGuid(),
+                        type: Enum.Parse<BusServiceTypeEnum>(type));
+                }
+                catch (RpcException ex) when (!FaultCodes.Contains(ex.Code))
+                {
+                    // Refused by a business rule: the action exists and ran.
+                }
+                catch (Exception ex)
+                {
+                    faults.Add($"{resource}.{action}: {ex.Message}");
+                }
+            }
+        }
+
+        Assert.Empty(faults);
+    }
+
+    [IntegrationFact]
+    public async Task Reference_data_is_stored_as_declared()
+    {
+        await using var scope = consumer.Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<GamersCommunityDbContext>();
+
+        foreach (var seed in ReferenceTableSeedDiscovery.Discover<GamersCommunityDbContext>(typeof(ReferenceDataSeed).Assembly))
+        {
+            var totals = await seed.EnsureAsync(context, NullLogger.Instance);
+
+            Assert.False(totals.HasChanges, $"{seed.GetType().Name} changed rows on the second run.");
+            Assert.True(totals.Unchanged > 0, $"{seed.GetType().Name} is empty.");
+        }
+    }
+
+    [IntegrationFact]
+    public async Task Signup_tells_the_games_who_joined()
+    {
+        var broker = consumer.Broker;
+        var factory = new ConnectionFactory { HostName = broker.Hostname, UserName = broker.Username, Password = broker.Password };
+        await using var connection = await factory.CreateConnectionAsync();
+        await using var channel = await connection.CreateChannelAsync();
+        await channel.ExchangeDeclareAsync(IntegrationExchanges.PlatformEvents, ExchangeType.Fanout, durable: true);
+        var queue = (await channel.QueueDeclareAsync()).QueueName;
+        await channel.QueueBindAsync(queue, IntegrationExchanges.PlatformEvents, routingKey: "");
+
+        var user = await consumer.SignUpAsync("Éowyn");
+
+        var deadline = DateTime.UtcNow.AddSeconds(15);
+        UserIdentityChangedEvent? received = null;
+        while (received?.UserPublicId != user.PublicId && DateTime.UtcNow < deadline)
+        {
+            if (await channel.BasicGetAsync(queue, autoAck: true) is { } message)
+                received = IntegrationEventSerializer.Deserialize<UserIdentityChangedEvent>(Encoding.UTF8.GetString(message.Body.Span));
+            else
+                await Task.Delay(100);
+        }
+
+        Assert.Equal(user.PublicId, received?.UserPublicId);
+        Assert.Equal("Éowyn", received?.Nickname);
+    }
+}

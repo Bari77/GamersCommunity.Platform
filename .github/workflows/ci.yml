@@ -20,6 +20,30 @@ jobs:
   backend:
     name: Backend (.NET)
     runs-on: ubuntu-latest
+    services:
+      # The integration tests boot the consumer on real infrastructure (same versions as GamersCommunity.Local).
+      rabbitmq:
+        image: rabbitmq:3.13-alpine
+        ports:
+          - 5672:5672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q check_port_connectivity"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_PID: Developer
+          MSSQL_SA_PASSWORD: Throwaway_ci_1
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Throwaway_ci_1 -Q 'SELECT 1' -b"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
     steps:
       - uses: actions/checkout@v4
 
@@ -43,6 +67,9 @@ jobs:
 
       - name: Test
         run: dotnet test GamersCommunity.Platform.sln -c Release --no-build --verbosity normal
+        env:
+          RABBITMQ_TEST_HOST: localhost
+          SQL_TEST_CONNECTION: Server=localhost,1433;User Id=sa;Password=Throwaway_ci_1;TrustServerCertificate=True;Encrypt=True
 
   front:
     name: Front (Angular)
