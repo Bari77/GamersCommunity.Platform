@@ -158,7 +158,7 @@ public class CommunityTests(ConsumerFixture consumer)
         await consumer.SendAsync("Users", "Touch", caller: troll.Caller);
     }
 
-    [IntegrationFact(Skip = "Known defect: GamersCommunity.Core gives every message the same DbContext, so a rejected row is retried, and fails, with each later write.")]
+    [IntegrationFact]
     public async Task Failed_write_does_not_break_the_next_ones()
     {
         var user = await consumer.SignUpAsync("Saruman");
