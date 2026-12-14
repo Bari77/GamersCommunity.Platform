@@ -49,11 +49,16 @@ export interface GameStatsDto {
     logoUrl: string;
     frontUrl?: string | null;
     available: boolean;
+    /** Version of the game's microservice, from its last announcement. */
+    version?: string | null;
+    lastSeenAt?: string | null;
     stats: GameStatDto[];
 }
 
 export interface StatsDashboardDto {
     generatedAt: string;
+    /** Version of the Platform consumer that computed the figures. */
+    platformVersion?: string | null;
     community: CommunityStatsDto;
     days: StatsDayDto[];
     moderation: ModerationStatsDto;

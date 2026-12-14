@@ -3,6 +3,7 @@ using GamersCommunity.Core.Enums;
 using GamersCommunity.Core.Events;
 using GamersCommunity.Core.Exceptions;
 using GamersCommunity.Core.Games;
+using GamersCommunity.Core.Hosting;
 using GamersCommunity.Core.Rabbit;
 using GamersCommunity.Core.Services;
 using GamersCommunity.Core.Stats;
@@ -142,9 +143,25 @@ public sealed class StatsServiceTests : IGameStatsReader, IDisposable
         Assert.Empty(games[1].GetProperty("stats").EnumerateArray());
     }
 
-    private void AddGame(int id, string title, string slug, bool disabled = false)
+    [Fact]
+    public async Task Shows_the_version_of_each_microservice()
     {
-        var manifest = new GameManifest { Slug = slug, Title = title, Genre = "Board" };
+        AddGame(1, "Chess Arena", "chess-arena", version: "0.1.3");
+        AddGame(2, "Go Club", "go-club");
+        await _context.SaveChangesAsync();
+
+        var dashboard = await SendAsync(_admin);
+        var games = dashboard.GetProperty("games").EnumerateArray().ToList();
+
+        Assert.Equal(ServiceVersion.Current, dashboard.TryGetProperty("platformVersion", out var platform) ? platform.GetString() : null);
+        Assert.Equal("0.1.3", games[0].GetProperty("version").GetString());
+        Assert.Equal(Now.AddMinutes(-3), games[0].GetProperty("lastSeenAt").GetDateTime());
+        Assert.False(games[1].TryGetProperty("version", out var unknown) && unknown.ValueKind != JsonValueKind.Null);
+    }
+
+    private void AddGame(int id, string title, string slug, bool disabled = false, string? version = null)
+    {
+        var manifest = new GameManifest { Slug = slug, Title = title, Genre = "Board", Version = version };
         _context.Games.Add(new Game
         {
             Id = id,
@@ -154,6 +171,7 @@ public sealed class StatsServiceTests : IGameStatsReader, IDisposable
             IdType = 1,
             IsDisabled = disabled,
             Manifest = IntegrationEventSerializer.Serialize(manifest),
+            LastSeenAt = Now.AddMinutes(-3),
         });
     }
 

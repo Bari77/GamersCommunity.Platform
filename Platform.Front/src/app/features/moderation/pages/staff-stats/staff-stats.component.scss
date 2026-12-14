@@ -1,36 +1,339 @@
+// Monitoring cockpit: HUD panels with corner brackets, status lights and glowing read-outs.
+
 :host {
+    --cockpit-accent: var(--gc-accent, #2ee6a6);
+    --cockpit-accent-2: var(--gc-accent-2, #3dd6ff);
+    --cockpit-warn: #ffb547;
+    --cockpit-danger: #ff5d7a;
+    --cockpit-muted: rgb(160 175 205 / 70%);
+    --cockpit-line: rgb(61 214 255 / 16%);
+
     display: block;
 }
 
-.social-page {
+.cockpit {
+    position: relative;
+    min-height: 100%;
     padding: clamp(1.5rem, 4vw, 3rem);
+    background:
+        radial-gradient(ellipse at 50% -10%, rgb(61 214 255 / 10%), transparent 60%),
+        linear-gradient(rgb(61 214 255 / 3.5%) 1px, transparent 1px) 0 0 / 100% 2.5rem,
+        linear-gradient(90deg, rgb(61 214 255 / 3.5%) 1px, transparent 1px) 0 0 / 2.5rem 100%;
 }
 
-.social-page__header {
+.cockpit__header {
     margin-bottom: 1.5rem;
+}
+
+.cockpit__headline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
 
     h1 {
         margin: 0 0 0.35rem;
-    }
-
-    p {
-        margin: 0;
-        color: rgb(180 190 220 / 75%);
+        background: linear-gradient(90deg, #fff, var(--cockpit-accent-2));
+        background-clip: text;
+        color: transparent;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
     }
 }
 
-.social-section__empty,
-.stats-meta {
-    color: rgb(160 170 200 / 68%);
+.cockpit__lead {
+    max-width: 46rem;
+    margin: 0;
+    color: var(--cockpit-muted);
+}
+
+.cockpit__empty {
+    margin: 0;
+    color: var(--cockpit-muted);
     font-size: 0.85rem;
 }
 
-.stats-section {
-    margin: 2rem 0 0.85rem;
-    font-size: 1.1rem;
+// Read-out of the header: systems online, time of the figures, refresh.
+.readout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1.25rem;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--cockpit-line);
+    border-radius: 0.4rem;
+    background: rgb(8 14 26 / 70%);
+    font-size: 0.8rem;
+    color: var(--cockpit-muted);
 }
 
-.stat-grid {
+.readout__systems {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.readout__count {
+    font-family: var(--gc-font-display);
+    font-size: 1rem;
+    color: #fff;
+}
+
+.readout__time {
+    font-variant-numeric: tabular-nums;
+}
+
+// Status light.
+.led {
+    flex: none;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--cockpit-accent);
+    box-shadow: 0 0 0.5rem var(--cockpit-accent);
+    animation: led-pulse 2.4s ease-in-out infinite;
+
+    &--warn {
+        background: var(--cockpit-warn);
+        box-shadow: 0 0 0.5rem var(--cockpit-warn);
+    }
+
+    &--off {
+        background: var(--cockpit-danger);
+        box-shadow: 0 0 0.5rem var(--cockpit-danger);
+        animation: none;
+    }
+}
+
+@keyframes led-pulse {
+    50% {
+        opacity: 0.45;
+    }
+}
+
+// Section titles: index, name, hint, and a scan line to the edge.
+.hud-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin: 2.25rem 0 0.9rem;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+
+    &::after {
+        content: "";
+        flex: 1;
+        align-self: center;
+        height: 1px;
+        background: linear-gradient(90deg, var(--cockpit-line), transparent);
+    }
+}
+
+.hud-heading__index {
+    color: var(--cockpit-accent);
+    font-size: 0.75rem;
+    text-shadow: 0 0 0.6rem rgb(46 230 166 / 60%);
+}
+
+.hud-heading__hint {
+    color: var(--cockpit-muted);
+    font-family: var(--gc-font-body);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    text-transform: none;
+}
+
+// Panel with corner brackets.
+.hud-panel {
+    position: relative;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--cockpit-line);
+    border-radius: 0.35rem;
+    background: linear-gradient(160deg, rgb(20 32 54 / 92%), rgb(10 16 30 / 92%));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 4%);
+    transition:
+        border-color 160ms ease,
+        box-shadow 160ms ease;
+
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        width: 0.7rem;
+        height: 0.7rem;
+        border-color: var(--cockpit-accent-2);
+        border-style: solid;
+        pointer-events: none;
+        opacity: 0.7;
+    }
+
+    &::before {
+        top: -1px;
+        left: -1px;
+        border-width: 2px 0 0 2px;
+    }
+
+    &::after {
+        right: -1px;
+        bottom: -1px;
+        border-width: 0 2px 2px 0;
+    }
+
+    &:hover {
+        border-color: rgb(61 214 255 / 35%);
+        box-shadow:
+            inset 0 1px 0 rgb(255 255 255 / 4%),
+            0 0 1.2rem rgb(61 214 255 / 10%);
+    }
+}
+
+// Fleet of microservices.
+.fleet {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 0.85rem;
+}
+
+.unit {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    &--drift {
+        border-color: rgb(255 181 71 / 45%);
+
+        &::before,
+        &::after {
+            border-color: var(--cockpit-warn);
+        }
+    }
+
+    &--offline {
+        border-color: rgb(255 93 122 / 40%);
+
+        &::before,
+        &::after {
+            border-color: var(--cockpit-danger);
+        }
+
+        .unit__logo,
+        .unit__glyph {
+            filter: grayscale(1);
+            opacity: 0.6;
+        }
+    }
+}
+
+.unit__head {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.unit__logo,
+.unit__glyph {
+    flex: none;
+    width: 2.1rem;
+    height: 2.1rem;
+}
+
+.unit__logo {
+    object-fit: contain;
+}
+
+.unit__glyph {
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--cockpit-line);
+    border-radius: 0.3rem;
+    background: rgb(61 214 255 / 8%);
+    color: var(--cockpit-accent-2);
+    font-family: var(--gc-font-display);
+    font-size: 0.75rem;
+}
+
+.unit__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.unit__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--cockpit-muted);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.unit__parts {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+}
+
+.unit__part {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.35rem 0.55rem;
+    border-radius: 0.25rem;
+    background: rgb(0 0 0 / 22%);
+
+    dt {
+        color: var(--cockpit-muted);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+    }
+
+    dd {
+        margin: 0;
+    }
+}
+
+.unit__version {
+    color: var(--cockpit-accent);
+    font-family: var(--gc-font-display);
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 0.5rem rgb(46 230 166 / 45%);
+
+    &--unknown {
+        color: var(--cockpit-muted);
+        font-family: var(--gc-font-body);
+        font-size: 0.8rem;
+        font-style: italic;
+        text-shadow: none;
+    }
+}
+
+.unit__foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+    color: var(--cockpit-muted);
+    font-size: 0.75rem;
+}
+
+.unit__drift {
+    color: var(--cockpit-warn);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+// Key figures.
+.hud-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
     gap: 0.85rem;
@@ -40,56 +343,95 @@
     }
 }
 
-.stat-tile {
+.kpi {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
-    padding: 1rem 1.1rem;
-    border-radius: 0.85rem;
-    border: 1px solid rgb(255 255 255 / 8%);
-    background: var(--gc-surface-1);
+    gap: 0.35rem;
+
+    &--primary .kpi__value {
+        color: var(--cockpit-accent-2);
+        text-shadow: 0 0 0.8rem rgb(61 214 255 / 45%);
+    }
+
+    &--alert {
+        border-color: rgb(255 181 71 / 45%);
+
+        .kpi__value {
+            color: var(--cockpit-warn);
+            text-shadow: 0 0 0.8rem rgb(255 181 71 / 40%);
+        }
+    }
 }
 
-.stat-tile__label {
-    color: rgb(180 190 220 / 75%);
-    font-size: 0.85rem;
+.kpi__label {
+    color: var(--cockpit-muted);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
 }
 
-.stat-tile__value {
-    font-size: 1.75rem;
+.kpi__value {
+    font-family: var(--gc-font-display);
+    font-size: 1.7rem;
     font-variant-numeric: tabular-nums;
-    line-height: 1.1;
+    line-height: 1.15;
+    color: #fff;
 }
 
-.stat-tile__hint {
-    color: rgb(160 170 200 / 68%);
-    font-size: 0.8rem;
+.kpi__hint {
+    color: var(--cockpit-muted);
+    font-size: 0.78rem;
 }
 
-.stats-charts {
+.gauge {
+    display: block;
+    height: 0.3rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 8%);
+}
+
+.gauge__fill {
+    display: block;
+    height: 100%;
+    max-width: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--cockpit-accent), var(--cockpit-accent-2));
+    box-shadow: 0 0 0.5rem rgb(46 230 166 / 60%);
+}
+
+.charts {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
     gap: 0.85rem;
     margin-top: 0.85rem;
 }
 
-.stats-columns {
+.columns {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
     gap: 0 1.5rem;
 }
 
+// Figures each game reports.
 .game-stats {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
     gap: 0.85rem;
 }
 
-.game-stats__card {
-    padding: 1rem 1.1rem;
-    border-radius: 0.85rem;
-    border: 1px solid rgb(255 255 255 / 8%);
-    background: var(--gc-surface-1);
+.game-stats__card--offline {
+    border-color: rgb(255 93 122 / 40%);
+
+    &::before,
+    &::after {
+        border-color: var(--cockpit-danger);
+    }
+
+    .game-stats__logo {
+        filter: grayscale(1);
+        opacity: 0.6;
+    }
 }
 
 .game-stats__header {
@@ -105,17 +447,18 @@
     object-fit: contain;
 }
 
-.game-stats__status {
-    padding: 0.1rem 0.5rem;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 10%);
-    font-size: 0.75rem;
+.game-stats__title {
+    flex: 1;
 }
 
-.game-stats__empty {
-    margin: 0;
-    color: rgb(160 170 200 / 68%);
-    font-size: 0.85rem;
+.game-stats__status {
+    padding: 0.1rem 0.5rem;
+    border: 1px solid rgb(255 93 122 / 45%);
+    border-radius: 0.25rem;
+    color: var(--cockpit-danger);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
 }
 
 .game-stats__list {
@@ -125,23 +468,44 @@
 .game-stats__row {
     display: flex;
     justify-content: space-between;
+    align-items: baseline;
     gap: 1rem;
-    padding: 0.35rem 0;
-    border-top: 1px solid rgb(255 255 255 / 6%);
+    padding: 0.4rem 0;
+    border-top: 1px dashed rgb(61 214 255 / 12%);
 
     &:first-child {
         border-top: 0;
     }
 
     dt {
-        color: rgb(180 190 220 / 75%);
-        font-size: 0.9rem;
+        color: var(--cockpit-muted);
+        font-size: 0.88rem;
     }
 
     dd {
         margin: 0;
-        font-variant-numeric: tabular-nums;
         text-align: right;
         white-space: nowrap;
+    }
+}
+
+.game-stats__value {
+    font-family: var(--gc-font-display);
+    font-variant-numeric: tabular-nums;
+}
+
+.game-stats__delta {
+    margin-left: 0.4rem;
+    color: var(--cockpit-accent);
+    font-size: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .led {
+        animation: none;
+    }
+
+    .hud-panel {
+        transition: none;
     }
 }

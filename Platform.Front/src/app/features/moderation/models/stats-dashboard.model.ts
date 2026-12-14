@@ -22,7 +22,12 @@ export interface GameStats {
     id: number;
     title: string;
     logoUrl: string;
+    /** Root of the game's front, which holds its version.json; null when the game never told it. */
+    frontUrl: string | null;
     available: boolean;
+    /** Version of the game's microservice, from its last announcement. */
+    version: string | null;
+    lastSeenAt: Date | null;
     stats: GameStat[];
 }
 
@@ -30,6 +35,7 @@ export interface GameStats {
 export class StatsDashboard {
     public constructor(
         public generatedAt: Date,
+        public platformVersion: string | null,
         public community: CommunityStatsDto,
         public days: StatsDayDto[],
         public moderation: ModerationStatsDto,
@@ -40,6 +46,7 @@ export class StatsDashboard {
     public static fromDto(dto: StatsDashboardDto): StatsDashboard {
         return new StatsDashboard(
             parseUtcDate(dto.generatedAt),
+            dto.platformVersion || null,
             dto.community,
             dto.days,
             dto.moderation,
@@ -48,7 +55,10 @@ export class StatsDashboard {
                 id: game.id,
                 title: game.title,
                 logoUrl: toLocalizedLogoUrl(game.logoUrl, game.frontUrl ?? null),
+                frontUrl: game.frontUrl || null,
                 available: game.available,
+                version: game.version || null,
+                lastSeenAt: game.lastSeenAt ? parseUtcDate(game.lastSeenAt) : null,
                 stats: game.stats.map(toGameStat),
             })),
         );

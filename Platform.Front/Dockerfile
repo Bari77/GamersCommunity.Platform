@@ -25,4 +25,6 @@ ARG VERSION=
 LABEL org.opencontainers.image.title="gamerscommunity-platform-front" org.opencontainers.image.version="${VERSION}"
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /site /usr/share/nginx/html
+# Read by the administration dashboard.
+RUN printf '{"version":"%s"}\n' "${VERSION}" > /usr/share/nginx/html/version.json
 EXPOSE 80

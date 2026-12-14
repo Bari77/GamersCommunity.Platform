@@ -24,7 +24,8 @@ RUN dotnet publish Platform.Consumer/Platform.Consumer.csproj -c Release -o /app
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 ARG VERSION=
 LABEL org.opencontainers.image.title="gamerscommunity-platform-consumer" org.opencontainers.image.version="${VERSION}"
-ENV DOTNET_ENVIRONMENT=Docker
+ENV APP_VERSION="${VERSION}" \
+    DOTNET_ENVIRONMENT=Docker
 WORKDIR /app
 RUN chown app:app /app
 COPY --from=build --chown=app:app /app/publish .

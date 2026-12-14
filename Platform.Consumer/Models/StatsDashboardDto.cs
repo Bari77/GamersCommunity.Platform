@@ -10,6 +10,11 @@ public sealed class StatsDashboardDto
 {
     public DateTime GeneratedAt { get; init; }
 
+    /// <summary>
+    /// Version of the Platform consumer that computed the figures, or null when unknown (outside an image).
+    /// </summary>
+    public string? PlatformVersion { get; init; }
+
     public required CommunityStatsDto Community { get; init; }
 
     /// <summary>
@@ -115,6 +120,16 @@ public sealed class GameStatsDto
     /// False when the game did not answer: its microservice is stopped or failed.
     /// </summary>
     public bool Available { get; init; }
+
+    /// <summary>
+    /// Version of the game's microservice, from its last announcement; null when it did not tell it.
+    /// </summary>
+    public string? Version { get; init; }
+
+    /// <summary>
+    /// Last announcement of the game, to the minute.
+    /// </summary>
+    public DateTime? LastSeenAt { get; init; }
 
     public IReadOnlyList<GameStat> Stats { get; init; } = [];
 }

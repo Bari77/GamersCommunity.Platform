@@ -2,6 +2,7 @@ using GamersCommunity.Core.Enums;
 using GamersCommunity.Core.Events;
 using GamersCommunity.Core.Exceptions;
 using GamersCommunity.Core.Games;
+using GamersCommunity.Core.Hosting;
 using GamersCommunity.Core.Rabbit;
 using GamersCommunity.Core.Serialization;
 using GamersCommunity.Core.Services;
@@ -46,6 +47,7 @@ public class StatsService(GamersCommunityDbContext context, IGameStatsReader gam
         var dashboard = new StatsDashboardDto
         {
             GeneratedAt = now,
+            PlatformVersion = ServiceVersion.Current,
             Community = await CommunityAsync(now, ct),
             Days = await DaysAsync(now, ct),
             Moderation = await ModerationAsync(now, ct),
@@ -163,13 +165,13 @@ public class StatsService(GamersCommunityDbContext context, IGameStatsReader gam
         var rows = await context.Games.AsNoTracking()
             .Where(g => !g.IsDisabled && g.Manifest != null)
             .OrderBy(g => g.Title)
-            .Select(g => new { g.Id, g.Title, g.UrlValue, g.Picture, g.Manifest })
+            .Select(g => new { g.Id, g.Title, g.UrlValue, g.Picture, g.Manifest, g.LastSeenAt })
             .ToListAsync(ct);
 
         return [.. rows.Select(g =>
         {
             var manifest = IntegrationEventSerializer.Deserialize<GameManifest>(g.Manifest!);
-            return new EnabledGame(g.Id, g.Title, g.UrlValue, g.Picture, manifest?.Front.Url, manifest?.Queue);
+            return new EnabledGame(g.Id, g.Title, g.UrlValue, g.Picture, manifest?.Front.Url, manifest?.Queue, manifest?.Version, g.LastSeenAt);
         })];
     }
 
@@ -186,6 +188,8 @@ public class StatsService(GamersCommunityDbContext context, IGameStatsReader gam
             LogoUrl = g.LogoUrl,
             FrontUrl = g.FrontUrl,
             Available = answers[i] is not null,
+            Version = g.Version,
+            LastSeenAt = g.LastSeenAt,
             Stats = answers[i] ?? [],
         })];
     }
@@ -201,5 +205,13 @@ public class StatsService(GamersCommunityDbContext context, IGameStatsReader gam
         return Math.Round(median, 1);
     }
 
-    private sealed record EnabledGame(int Id, string Title, string UrlValue, string LogoUrl, string? FrontUrl, string? Queue);
+    private sealed record EnabledGame(
+        int Id,
+        string Title,
+        string UrlValue,
+        string LogoUrl,
+        string? FrontUrl,
+        string? Queue,
+        string? Version,
+        DateTime? LastSeenAt);
 }

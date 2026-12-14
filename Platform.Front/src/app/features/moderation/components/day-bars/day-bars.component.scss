@@ -2,19 +2,19 @@
     display: block;
 }
 
+// The page draws the panel around it.
 .day-bars {
     margin: 0;
-    padding: 1rem 1.1rem;
-    border-radius: 0.85rem;
-    border: 1px solid rgb(255 255 255 / 8%);
-    background: var(--gc-surface-1);
 }
 
 .day-bars__caption {
     display: flex;
     justify-content: space-between;
     margin-bottom: 0.6rem;
+    font-size: 0.75rem;
     font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
 }
 
 .day-bars__max,
@@ -41,11 +41,13 @@
 }
 
 .day-bars__bar {
-    fill: var(--gc-accent, #3dd6c6);
+    fill: var(--gc-accent, #2ee6a6);
+    filter: drop-shadow(0 0 2px rgb(46 230 166 / 70%));
 }
 
 .day-bars__slot:hover .day-bars__bar {
-    fill: color-mix(in srgb, var(--gc-accent, #3dd6c6) 70%, white);
+    fill: var(--gc-accent-2, #3dd6ff);
+    filter: drop-shadow(0 0 4px rgb(61 214 255 / 90%));
 }
 
 .day-bars__axis {
