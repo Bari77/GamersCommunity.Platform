@@ -21,7 +21,7 @@ COPY Platform.Consumer/ Platform.Consumer/
 COPY Platform.Database/ Platform.Database/
 RUN dotnet publish Platform.Consumer/Platform.Consumer.csproj -c Release -o /app/publish --no-restore /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/runtime:10.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 ARG VERSION=
 LABEL org.opencontainers.image.title="gamerscommunity-platform-consumer" org.opencontainers.image.version="${VERSION}"
 ENV DOTNET_ENVIRONMENT=Docker
