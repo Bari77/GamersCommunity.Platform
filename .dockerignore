@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.angular/
+**/TestResults/
+**/StrykerOutput/
+.git/
+.github/
+AgentKit/
+Platform.Tests/
