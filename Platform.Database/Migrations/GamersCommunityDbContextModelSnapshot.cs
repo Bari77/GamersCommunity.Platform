@@ -1098,6 +1098,21 @@ namespace Platform.Database.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("Platform.Database.Models.UserActivityDay", b =>
+                {
+                    b.Property<int>("IdUser")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.HasKey("IdUser", "Day");
+
+                    b.HasIndex("Day");
+
+                    b.ToTable("UserActivityDays", (string)null);
+                });
+
             modelBuilder.Entity("Platform.Database.Models.UserGameRole", b =>
                 {
                     b.Property<int>("IdUser")
@@ -1410,6 +1425,17 @@ namespace Platform.Database.Migrations
                     b.Navigation("IdTargetNavigation");
                 });
 
+            modelBuilder.Entity("Platform.Database.Models.UserActivityDay", b =>
+                {
+                    b.HasOne("Platform.Database.Models.User", "IdUserNavigation")
+                        .WithMany("ActivityDays")
+                        .HasForeignKey("IdUser")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("IdUserNavigation");
+                });
+
             modelBuilder.Entity("Platform.Database.Models.UserGameRole", b =>
                 {
                     b.HasOne("Platform.Database.Models.GameRole", "IdGameRoleNavigation")
@@ -1531,6 +1557,8 @@ namespace Platform.Database.Migrations
 
             modelBuilder.Entity("Platform.Database.Models.User", b =>
                 {
+                    b.Navigation("ActivityDays");
+
                     b.Navigation("BannedIdModoNavigations");
 
                     b.Navigation("BannedIdUserBanNavigations");

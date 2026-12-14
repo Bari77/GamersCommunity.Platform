@@ -1,10 +1,12 @@
 using GamersCommunity.Core.Events;
 using GamersCommunity.Core.Hosting;
 using GamersCommunity.Core.Logging;
+using GamersCommunity.Core.Rabbit;
 using GamersCommunity.Core.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Platform.Consumer.Configuration;
@@ -57,6 +59,13 @@ public class Program
                 services.AddSingleton<IUserIdentityPublisher, UserIdentityPublisher>();
                 services.AddScoped<IGameCatalogPublisher, GameCatalogPublisher>();
                 services.AddScoped<GameRegistry>();
+                // Fails fast on a stopped game, so that the dashboard shows it unavailable at once.
+                services.AddSingleton<IRabbitRpcClient>(sp => new RabbitRpcClient(
+                    sp.GetRequiredService<IOptions<RabbitMQSettings>>(),
+                    sp.GetRequiredService<Serilog.ILogger>(),
+                    new RabbitRpcClientOptions { RequireActiveConsumer = true }));
+                services.AddSingleton<IGameStatsReader, GameStatsReader>();
+                services.TryAddSingleton(TimeProvider.System);
                 services.AddHostedService<GameAnnouncementsSubscriber>();
                 services.AddHostedService<GameCatalogWorker>();
                 services.AddScoped<Platform.Consumer.Notifications.INotificationWriter, Platform.Consumer.Notifications.NotificationWriter>();

@@ -51,4 +51,6 @@ public partial class User : IKeyTable
     public virtual ICollection<UserGameRole> UserGameRoles { get; set; } = new List<UserGameRole>();
 
     public virtual ICollection<UserSiteRole> UserSiteRoles { get; set; } = new List<UserSiteRole>();
+
+    public virtual ICollection<UserActivityDay> ActivityDays { get; set; } = new List<UserActivityDay>();
 }

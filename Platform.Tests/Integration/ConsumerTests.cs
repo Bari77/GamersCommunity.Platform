@@ -120,4 +120,18 @@ public class ConsumerTests(ConsumerFixture consumer)
         Assert.Equal(user.PublicId, received?.UserPublicId);
         Assert.Equal("Eowyn", received?.Nickname);
     }
+
+    [IntegrationFact]
+    public async Task Dashboard_counts_who_opened_a_session_today()
+    {
+        await consumer.SignUpAsync("Faramir");
+
+        var dashboard = await consumer.SendAsync("Stats", "Dashboard", new { }, consumer.Admin);
+
+        var community = dashboard.GetProperty("community");
+        Assert.True(community.GetProperty("activeToday").GetInt32() >= 1);
+        Assert.True(community.GetProperty("users").GetInt32() >= 2);
+        Assert.Equal(30, dashboard.GetProperty("days").GetArrayLength());
+        Assert.True(dashboard.GetProperty("days")[29].GetProperty("signups").GetInt32() >= 1);
+    }
 }

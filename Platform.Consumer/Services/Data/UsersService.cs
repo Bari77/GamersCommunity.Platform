@@ -455,6 +455,7 @@ public class UsersService(
         entity.LastConnection = DateTime.UtcNow;
         entity.ModificationDate = DateTime.UtcNow;
         await UpdateAsync(entity.Id, entity, ct);
+        await RecordActivityAsync(entity.Id, ct);
         var siteRoles = await EnsureSiteRoleAsync(entity, ct);
 
         // Covers Load, Touch and Signup: every session start refreshes the identity held by
@@ -462,6 +463,28 @@ public class UsersService(
         await identityPublisher.PublishAsync(entity, ct);
 
         return (entity, siteRoles);
+    }
+
+    /// <summary>
+    /// Marks the user active today (UTC), once a day, for the administration dashboard.
+    /// </summary>
+    private async Task RecordActivityAsync(int userId, CancellationToken ct)
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        if (await Context.UserActivityDays.AnyAsync(a => a.IdUser == userId && a.Day == today, ct))
+            return;
+
+        var day = new UserActivityDay { IdUser = userId, Day = today };
+        Context.UserActivityDays.Add(day);
+        try
+        {
+            await Context.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            // Another session of the same user wrote the day first: it is recorded either way.
+            Context.Entry(day).State = EntityState.Detached;
+        }
     }
 
     private async Task<List<string>> EnsureSiteRoleAsync(User entity, CancellationToken ct)

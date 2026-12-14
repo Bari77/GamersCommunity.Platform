@@ -8,6 +8,7 @@ public partial class GamersCommunityDbContext
     {
         ConfigureAuthZ(modelBuilder);
         ConfigureAccounts(modelBuilder);
+        ConfigureActivity(modelBuilder);
         PublicIdConvention.Apply(modelBuilder);
     }
 }
