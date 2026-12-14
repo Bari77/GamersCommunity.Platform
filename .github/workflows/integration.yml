@@ -1,0 +1,73 @@
+name: Integration
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+# Prefer a PAT (read:packages) as PACKAGES_READ_TOKEN so CI can install @bari77/* and GamersCommunity.* from other repos.
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: Consumer on SQL Server + RabbitMQ
+    runs-on: ubuntu-latest
+    # The SQL Server image pull sometimes hangs: fail fast instead of holding a runner.
+    timeout-minutes: 10
+    services:
+      # The integration tests boot the consumer on real infrastructure (same versions as GamersCommunity.Local).
+      rabbitmq:
+        image: rabbitmq:3.13-alpine
+        ports:
+          - 5672:5672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q check_port_connectivity"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_PID: Developer
+          MSSQL_SA_PASSWORD: Throwaway_ci_1
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Throwaway_ci_1 -Q 'SELECT 1' -b"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Authenticate GitHub Packages (NuGet)
+        run: |
+          dotnet nuget update source github \
+            --username "${{ github.actor }}" \
+            --password "${{ secrets.PACKAGES_READ_TOKEN || secrets.GITHUB_TOKEN }}" \
+            --store-password-in-clear-text \
+            --configfile nuget.config
+
+      - name: Restore
+        run: dotnet restore GamersCommunity.Platform.sln
+
+      - name: Build
+        run: dotnet build GamersCommunity.Platform.sln -c Release --no-restore
+
+      - name: Test
+        run: dotnet test GamersCommunity.Platform.sln -c Release --no-build --verbosity normal --filter "FullyQualifiedName~Tests.Integration."
+        env:
+          RABBITMQ_TEST_HOST: localhost
+          SQL_TEST_CONNECTION: Server=localhost,1433;User Id=sa;Password=Throwaway_ci_1;TrustServerCertificate=True;Encrypt=True
