@@ -1,0 +1,174 @@
+<section class="social-page gc-enter">
+    <header class="social-page__header">
+        <h1 class="gc-display" i18n="@@moderation.stats.title">Dashboard</h1>
+        <p i18n="@@moderation.stats.lead">
+            Figures of the whole site, to set priorities and measure what each release changed. Every "30 days" figure
+            ends now.
+        </p>
+        <app-moderation-nav active="stats" />
+    </header>
+
+    @if (store.loading() && !store.dashboard()) {
+        <div class="stat-grid" aria-busy="true">
+            @for (tile of tilePlaceholders; track tile) {
+                <div class="stat-tile"><gc-skeleton width="6rem" height="2rem" /></div>
+            }
+        </div>
+    } @else if (store.dashboard(); as dashboard) {
+        <p class="stats-meta">
+            <span i18n="@@moderation.stats.generatedAt">Computed at</span>
+            {{ dashboard.generatedAt | date: "medium" }}
+        </p>
+
+        <h2 class="stats-section" i18n="@@moderation.stats.community">Community</h2>
+        <div class="stat-grid">
+            <div class="stat-tile">
+                <span class="stat-tile__label" i18n="@@moderation.stats.users">Members</span>
+                <strong class="stat-tile__value">{{ dashboard.community.users | number }}</strong>
+                <span class="stat-tile__hint">
+                    +{{ dashboard.community.newUsers30Days | number }}
+                    <span i18n="@@moderation.stats.in30Days">in 30 days</span>
+                    · +{{ dashboard.community.newUsers7Days | number }}
+                    <span i18n="@@moderation.stats.in7Days">in 7 days</span>
+                </span>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-tile__label" i18n="@@moderation.stats.activeToday">Active today</span>
+                <strong class="stat-tile__value">{{ dashboard.community.activeToday | number }}</strong>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-tile__label" i18n="@@moderation.stats.active7Days">Active over 7 days</span>
+                <strong class="stat-tile__value">{{ dashboard.community.active7Days | number }}</strong>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-tile__label" i18n="@@moderation.stats.active30Days">Active over 30 days</span>
+                <strong class="stat-tile__value">{{ dashboard.community.active30Days | number }}</strong>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-tile__label" i18n="@@moderation.stats.retention7">7-day retention</span>
+                <strong class="stat-tile__value">
+                    @if (dashboard.community.retention7Days.rate != null) {
+                        {{ dashboard.community.retention7Days.rate | number: "1.0-1" }} %
+                    } @else {
+                        —
+                    }
+                </strong>
+                <span class="stat-tile__hint">
+                    {{ dashboard.community.retention7Days.retained }} / {{ dashboard.community.retention7Days.cohort }}
+                    <span i18n="@@moderation.stats.retention7Hint">came back after a week</span>
+                </span>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-tile__label" i18n="@@moderation.stats.retention30">30-day retention</span>
+                <strong class="stat-tile__value">
+                    @if (dashboard.community.retention30Days.rate != null) {
+                        {{ dashboard.community.retention30Days.rate | number: "1.0-1" }} %
+                    } @else {
+                        —
+                    }
+                </strong>
+                <span class="stat-tile__hint">
+                    {{ dashboard.community.retention30Days.retained }} /
+                    {{ dashboard.community.retention30Days.cohort }}
+                    <span i18n="@@moderation.stats.retention30Hint">came back after a month</span>
+                </span>
+            </div>
+        </div>
+
+        <div class="stats-charts">
+            <app-day-bars [days]="signups()" [label]="signupsLabel" />
+            <app-day-bars [days]="active()" [label]="activeLabel" />
+        </div>
+
+        <h2 class="stats-section" i18n="@@moderation.stats.games">Games</h2>
+        @if (dashboard.games.length === 0) {
+            <p class="social-section__empty" i18n="@@moderation.stats.noGame">No game is enabled.</p>
+        }
+        <div class="game-stats">
+            @for (game of dashboard.games; track game.id) {
+                <article class="game-stats__card">
+                    <header class="game-stats__header">
+                        <img class="game-stats__logo" [src]="game.logoUrl" alt="" />
+                        <strong>{{ game.title }}</strong>
+                        @if (!game.available) {
+                            <span class="game-stats__status" i18n="@@moderation.stats.unavailable">Unavailable</span>
+                        }
+                    </header>
+                    @if (game.available) {
+                        <dl class="game-stats__list">
+                            @for (stat of game.stats; track stat.key) {
+                                <div class="game-stats__row">
+                                    <dt>{{ label(stat) }}</dt>
+                                    <dd>
+                                        @if (stat.unit === "percent") {
+                                            {{ stat.value | number: "1.0-1" }} %
+                                        } @else {
+                                            {{ stat.value | number }}
+                                        }
+                                        @if (stat.last30Days != null) {
+                                            <span class="stat-tile__hint">
+                                                +{{ stat.last30Days | number }}
+                                                <span i18n="@@moderation.stats.in30DaysShort">/ 30 d</span>
+                                            </span>
+                                        }
+                                    </dd>
+                                </div>
+                            }
+                        </dl>
+                    } @else {
+                        <p class="game-stats__empty" i18n="@@moderation.stats.unavailableHint">
+                            The game did not answer: its service is stopped or failing.
+                        </p>
+                    }
+                </article>
+            }
+        </div>
+
+        <div class="stats-columns">
+            <div>
+                <h2 class="stats-section" i18n="@@moderation.stats.moderation">Moderation</h2>
+                <div class="stat-grid stat-grid--compact">
+                    <div class="stat-tile">
+                        <span class="stat-tile__label" i18n="@@moderation.stats.openReports">Open reports</span>
+                        <strong class="stat-tile__value">{{ dashboard.moderation.openReports | number }}</strong>
+                    </div>
+                    <div class="stat-tile">
+                        <span class="stat-tile__label" i18n="@@moderation.stats.reports30Days">Reports in 30 days</span>
+                        <strong class="stat-tile__value">{{ dashboard.moderation.reports30Days | number }}</strong>
+                        <span class="stat-tile__hint">
+                            {{ dashboard.moderation.handled30Days | number }}
+                            <span i18n="@@moderation.stats.handled">handled</span>
+                        </span>
+                    </div>
+                    <div class="stat-tile">
+                        <span class="stat-tile__label" i18n="@@moderation.stats.median">Median time to handle</span>
+                        <strong class="stat-tile__value">
+                            @if (dashboard.moderation.medianHandlingHours != null) {
+                                {{ dashboard.moderation.medianHandlingHours | number: "1.0-1" }} h
+                            } @else {
+                                —
+                            }
+                        </strong>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <h2 class="stats-section" i18n="@@moderation.stats.social">Social, 30 days</h2>
+                <div class="stat-grid stat-grid--compact">
+                    <div class="stat-tile">
+                        <span class="stat-tile__label" i18n="@@moderation.stats.posts">Posts</span>
+                        <strong class="stat-tile__value">{{ dashboard.social.posts30Days | number }}</strong>
+                    </div>
+                    <div class="stat-tile">
+                        <span class="stat-tile__label" i18n="@@moderation.stats.messages">Private messages</span>
+                        <strong class="stat-tile__value">{{ dashboard.social.messages30Days | number }}</strong>
+                    </div>
+                    <div class="stat-tile">
+                        <span class="stat-tile__label" i18n="@@moderation.stats.friendRequests">Friend requests</span>
+                        <strong class="stat-tile__value">{{ dashboard.social.friendRequests30Days | number }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</section>

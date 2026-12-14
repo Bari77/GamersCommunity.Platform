@@ -34,5 +34,15 @@
         >
             Games
         </a>
+        <a
+            routerLink="/moderation/stats"
+            nbButton
+            size="small"
+            [status]="active() === 'stats' ? 'primary' : 'control'"
+            [ghost]="active() !== 'stats'"
+            i18n="@@moderation.nav.stats"
+        >
+            Dashboard
+        </a>
     }
 </nav>

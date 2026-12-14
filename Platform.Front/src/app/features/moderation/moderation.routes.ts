@@ -5,6 +5,7 @@ import { ReportsStore } from "./stores/reports.store";
 import { StaffGamesStore } from "./stores/staff-games.store";
 import { StaffUserDetailStore } from "./stores/staff-user-detail.store";
 import { StaffUsersStore } from "./stores/staff-users.store";
+import { StatsStore } from "./stores/stats.store";
 
 export const moderationRoutes: Routes = [
     {
@@ -42,6 +43,14 @@ export const moderationRoutes: Routes = [
                 providers: [StaffGamesStore],
                 loadComponent: () =>
                     import("./pages/staff-games/staff-games.component").then((m) => m.StaffGamesComponent),
+            },
+            {
+                path: "stats",
+                canActivate: [adminGuard],
+                data: { breadcrumb: $localize`:@@core.breadcrumb.moderation.stats:Dashboard` },
+                providers: [StatsStore],
+                loadComponent: () =>
+                    import("./pages/staff-stats/staff-stats.component").then((m) => m.StaffStatsComponent),
             },
         ],
     },

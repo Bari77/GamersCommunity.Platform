@@ -43,6 +43,7 @@
         "nav": {
             "games": " Games ",
             "reports": " Reports {$START_BLOCK_IF}{$START_TAG_SPAN}{$INTERPOLATION}{$CLOSE_TAG_SPAN}{$CLOSE_BLOCK_IF}",
+            "stats": " Dashboard ",
             "users": " Users "
         },
         "report": {
@@ -78,6 +79,40 @@
             "permanent": "Permanent",
             "permanentShort": "permanent",
             "reason": "Reason"
+        },
+        "stats": {
+            "active30Days": "Active over 30 days",
+            "active7Days": "Active over 7 days",
+            "activeToday": "Active today",
+            "chart": {
+                "active": "Active users per day",
+                "signups": "Signups per day"
+            },
+            "community": "Community",
+            "friendRequests": "Friend requests",
+            "games": "Games",
+            "generatedAt": "Computed at",
+            "handled": "handled",
+            "in30Days": "in 30 days",
+            "in30DaysShort": "/ 30 d",
+            "in7Days": "in 7 days",
+            "lead": " Figures of the whole site, to set priorities and measure what each release changed. Every \"30 days\" figure ends now. ",
+            "median": "Median time to handle",
+            "messages": "Private messages",
+            "moderation": "Moderation",
+            "noGame": "No game is enabled.",
+            "openReports": "Open reports",
+            "posts": "Posts",
+            "reports30Days": "Reports in 30 days",
+            "retention30": "30-day retention",
+            "retention30Hint": "came back after a month",
+            "retention7": "7-day retention",
+            "retention7Hint": "came back after a week",
+            "social": "Social, 30 days",
+            "title": "Dashboard",
+            "unavailable": "Unavailable",
+            "unavailableHint": " The game did not answer: its service is stopped or failing. ",
+            "users": "Members"
         },
         "users": {
             "empty": "No players match these filters.",

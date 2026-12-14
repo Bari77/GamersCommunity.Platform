@@ -166,8 +166,11 @@ public class StatsService(GamersCommunityDbContext context, IGameStatsReader gam
             .Select(g => new { g.Id, g.Title, g.UrlValue, g.Picture, g.Manifest })
             .ToListAsync(ct);
 
-        return [.. rows.Select(g => new EnabledGame(
-            g.Id, g.Title, g.UrlValue, g.Picture, IntegrationEventSerializer.Deserialize<GameManifest>(g.Manifest!)?.Queue))];
+        return [.. rows.Select(g =>
+        {
+            var manifest = IntegrationEventSerializer.Deserialize<GameManifest>(g.Manifest!);
+            return new EnabledGame(g.Id, g.Title, g.UrlValue, g.Picture, manifest?.Front.Url, manifest?.Queue);
+        })];
     }
 
     private async Task<List<GameStatsDto>> GamesAsync(List<EnabledGame> enabled, CancellationToken ct)
@@ -181,6 +184,7 @@ public class StatsService(GamersCommunityDbContext context, IGameStatsReader gam
             Title = g.Title,
             UrlValue = g.UrlValue,
             LogoUrl = g.LogoUrl,
+            FrontUrl = g.FrontUrl,
             Available = answers[i] is not null,
             Stats = answers[i] ?? [],
         })];
@@ -197,5 +201,5 @@ public class StatsService(GamersCommunityDbContext context, IGameStatsReader gam
         return Math.Round(median, 1);
     }
 
-    private sealed record EnabledGame(int Id, string Title, string UrlValue, string LogoUrl, string? Queue);
+    private sealed record EnabledGame(int Id, string Title, string UrlValue, string LogoUrl, string? FrontUrl, string? Queue);
 }

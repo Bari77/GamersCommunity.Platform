@@ -1,0 +1,33 @@
+<figure class="day-bars">
+    <figcaption class="day-bars__caption">
+        <span>{{ label() }}</span>
+        <span class="day-bars__max">max {{ max() }}</span>
+    </figcaption>
+    <svg
+        class="day-bars__plot"
+        [attr.viewBox]="'0 0 ' + width + ' ' + height"
+        preserveAspectRatio="none"
+        role="img"
+        [attr.aria-label]="label()"
+    >
+        <line class="day-bars__baseline" x1="0" [attr.y1]="height" [attr.x2]="width" [attr.y2]="height" />
+        @for (bar of bars(); track $index) {
+            <g class="day-bars__slot">
+                <title>{{ bar.tooltip }}</title>
+                <rect class="day-bars__hit" [attr.x]="bar.x - 1" y="0" [attr.width]="bar.hit" [attr.height]="height" />
+                <rect
+                    class="day-bars__bar"
+                    [attr.x]="bar.x"
+                    [attr.y]="bar.y"
+                    [attr.width]="barWidth()"
+                    [attr.height]="bar.height"
+                    rx="1"
+                />
+            </g>
+        }
+    </svg>
+    <div class="day-bars__axis">
+        <span>{{ first() }}</span>
+        <span>{{ last() }}</span>
+    </div>
+</figure>

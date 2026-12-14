@@ -9,5 +9,6 @@ describe("moderationRoutes", () => {
         expect(children.some((child) => child.path === "users")).toBeTrue();
         expect(children.some((child) => child.path === "reports")).toBeTrue();
         expect(children.find((child) => child.path === "games")?.canActivate).toEqual([adminGuard]);
+        expect(children.find((child) => child.path === "stats")?.canActivate).toEqual([adminGuard]);
     });
 });

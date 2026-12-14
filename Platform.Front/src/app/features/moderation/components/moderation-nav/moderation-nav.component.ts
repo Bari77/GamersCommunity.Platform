@@ -12,7 +12,7 @@ import { ModerationReportsBadgeStore } from "../../stores/moderation-reports-bad
     styleUrl: "./moderation-nav.component.scss",
 })
 export class ModerationNavComponent {
-    public readonly active = input<"users" | "reports" | "games">("users");
+    public readonly active = input<"users" | "reports" | "games" | "stats">("users");
     public readonly reportsBadge = inject(ModerationReportsBadgeStore);
     public readonly permissions = inject(PermissionsService);
 }

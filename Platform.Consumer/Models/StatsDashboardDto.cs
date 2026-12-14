@@ -107,6 +107,11 @@ public sealed class GameStatsDto
     public required string LogoUrl { get; init; }
 
     /// <summary>
+    /// Address of the game's front, which the logo is relative to.
+    /// </summary>
+    public string? FrontUrl { get; init; }
+
+    /// <summary>
     /// False when the game did not answer: its microservice is stopped or failed.
     /// </summary>
     public bool Available { get; init; }

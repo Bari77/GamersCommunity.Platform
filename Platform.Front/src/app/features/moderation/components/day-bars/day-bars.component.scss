@@ -1,0 +1,55 @@
+:host {
+    display: block;
+}
+
+.day-bars {
+    margin: 0;
+    padding: 1rem 1.1rem;
+    border-radius: 0.85rem;
+    border: 1px solid rgb(255 255 255 / 8%);
+    background: var(--gc-surface-1);
+}
+
+.day-bars__caption {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.6rem;
+    font-weight: 600;
+}
+
+.day-bars__max,
+.day-bars__axis {
+    color: rgb(160 170 200 / 68%);
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+
+.day-bars__plot {
+    display: block;
+    width: 100%;
+    height: 6rem;
+}
+
+.day-bars__baseline {
+    stroke: rgb(255 255 255 / 15%);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+.day-bars__hit {
+    fill: transparent;
+}
+
+.day-bars__bar {
+    fill: var(--gc-accent, #3dd6c6);
+}
+
+.day-bars__slot:hover .day-bars__bar {
+    fill: color-mix(in srgb, var(--gc-accent, #3dd6c6) 70%, white);
+}
+
+.day-bars__axis {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.35rem;
+}
