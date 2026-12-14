@@ -1,4 +1,5 @@
 using GamersCommunity.Core.Events;
+using GamersCommunity.Core.Games;
 using GamersCommunity.Core.Hosting;
 using GamersCommunity.Core.Logging;
 using GamersCommunity.Core.Rabbit;
@@ -66,6 +67,7 @@ public class Program
                     new RabbitRpcClientOptions { RequireActiveConsumer = true }));
                 services.AddSingleton<IGameStatsReader, GameStatsReader>();
                 services.TryAddSingleton(TimeProvider.System);
+                services.AddGameDiscoveryResponder("platform");
                 services.AddHostedService<GameAnnouncementsSubscriber>();
                 services.AddHostedService<GameCatalogWorker>();
                 services.AddScoped<Platform.Consumer.Notifications.INotificationWriter, Platform.Consumer.Notifications.NotificationWriter>();

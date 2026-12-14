@@ -1,3 +1,4 @@
+using GamersCommunity.Core.Games;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
@@ -5,18 +6,18 @@ using Serilog;
 namespace Platform.Consumer.Integration;
 
 /// <summary>
-/// Repeats the game catalog so that a restarted Gateway opens the games again within seconds.
+/// Publishes the game catalog at startup, whenever a restarted Gateway asks for it, and every few minutes as a safety net.
 /// </summary>
-public sealed class GameCatalogWorker(IServiceScopeFactory scopeFactory, ILogger logger) : BackgroundService
+public sealed class GameCatalogWorker(IServiceScopeFactory scopeFactory, GameDiscoveryRequests requests, ILogger logger)
+    : BackgroundService
 {
-    private static readonly TimeSpan Interval = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan Interval = TimeSpan.FromMinutes(5);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        using var timer = new PeriodicTimer(Interval);
         try
         {
-            do
+            while (!stoppingToken.IsCancellationRequested)
             {
                 try
                 {
@@ -27,8 +28,9 @@ public sealed class GameCatalogWorker(IServiceScopeFactory scopeFactory, ILogger
                 {
                     logger.Error(ex, "Could not read the game catalog.");
                 }
+
+                await requests.WaitAsync(Interval, stoppingToken);
             }
-            while (await timer.WaitForNextTickAsync(stoppingToken));
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {

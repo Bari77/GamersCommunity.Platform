@@ -12,6 +12,7 @@ namespace Platform.Consumer.Integration;
 public sealed class GameAnnouncementsSubscriber(
     IOptions<RabbitMQSettings> opts,
     IServiceScopeFactory scopeFactory,
+    IIntegrationEventPublisher publisher,
     ILogger logger) : IntegrationEventSubscriber(opts, logger)
 {
     // One at a time: two announcements of a new game must not both try to create it.
@@ -22,6 +23,9 @@ public sealed class GameAnnouncementsSubscriber(
     protected override string Queue => IntegrationQueues.ForMicroservice(IntegrationExchanges.GameAnnouncements, "platform");
 
     protected override bool Transient => true;
+
+    // Running games announce themselves now instead of at their next periodic announcement.
+    protected override Task OnSubscribedAsync(CancellationToken ct) => publisher.RequestGameDiscoveryAsync(ct);
 
     public override void Dispose()
     {
