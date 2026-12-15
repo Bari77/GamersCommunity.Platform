@@ -1,5 +1,18 @@
 <div class="header-content">
     <div class="left">
+        <button
+            type="button"
+            class="burger"
+            (click)="drawerOpen.set(true)"
+            [attr.aria-expanded]="drawerOpen()"
+            i18n-aria-label="@@core.header.drawer.open"
+            aria-label="Open the menu"
+            nbButton
+            ghost
+            status="control"
+        >
+            <nb-icon icon="menu-outline" pack="eva" />
+        </button>
         <img
             (click)="redirect('/home')"
             nbTooltip="Home"
@@ -19,6 +32,7 @@
         />
         <button
             #gamesPopover="nbPopover"
+            class="desktop-nav"
             [nbPopover]="gamesMenuTemplate"
             nbPopoverTrigger="click"
             nbPopoverPlacement="bottom"
@@ -29,15 +43,24 @@
         >
             Games
         </button>
-        <button type="button" (click)="redirect('/events')" nbButton ghost status="control" i18n="@@core.header.events">
+        <button
+            type="button"
+            class="desktop-nav"
+            (click)="redirect('/events')"
+            nbButton
+            ghost
+            status="control"
+            i18n="@@core.header.events"
+        >
             Events
         </button>
         @if (!usersStore.sessionResolved()) {
-            <gc-skeleton width="5.5rem" height="2.5rem" radius="0.25rem" />
+            <gc-skeleton class="desktop-nav" width="5.5rem" height="2.5rem" radius="0.25rem" />
         } @else {
             @if (usersStore.isLoggedIn()) {
                 <button
                     type="button"
+                    class="desktop-nav"
                     (click)="redirect('/social/friends')"
                     nbButton
                     ghost
@@ -50,7 +73,7 @@
             @if (usersStore.isStaff()) {
                 <button
                     type="button"
-                    class="header-moderation"
+                    class="header-moderation desktop-nav"
                     (click)="redirect('/moderation/users')"
                     nbButton
                     ghost

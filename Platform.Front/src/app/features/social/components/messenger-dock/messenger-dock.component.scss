@@ -602,3 +602,19 @@
     font-weight: 700;
     text-align: center;
 }
+
+/* On a phone the floating panel would leave slivers of page around it: it takes the whole screen,
+   and its own close button replaces the bubble, which would sit over the composer. */
+@media (max-width: 575px) {
+    .messenger-dock__panel {
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .messenger-dock__fab.is-open {
+        display: none;
+    }
+}

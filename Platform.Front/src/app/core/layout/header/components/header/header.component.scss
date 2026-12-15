@@ -138,3 +138,42 @@
     text-align: center;
     pointer-events: none;
 }
+
+.burger {
+    display: none;
+}
+
+/* Under this width the navigation buttons no longer fit next to the player's controls: they move
+   into the side menu that the burger opens. */
+@media (max-width: 991px) {
+    .burger {
+        display: inline-flex;
+    }
+
+    .desktop-nav {
+        display: none !important;
+    }
+}
+
+@media (max-width: 575px) {
+    .header-content {
+        padding: 0 0.25rem;
+    }
+
+    .left {
+        gap: 0.25rem;
+    }
+
+    .right {
+        gap: 0.25rem;
+    }
+
+    .logo {
+        height: 2.5rem;
+    }
+
+    /* The handle stays one tap away, in the side menu. */
+    .nickname-container {
+        display: none;
+    }
+}

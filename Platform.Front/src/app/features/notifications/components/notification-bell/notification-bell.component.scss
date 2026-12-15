@@ -140,3 +140,12 @@
     color: rgb(140 155 185 / 68%);
     font-size: 0.72rem;
 }
+
+/* Anchored under the bell, the panel ran off the left edge of a phone: it spans the screen there. */
+@media (max-width: 575px) {
+    .notification-bell__panel {
+        left: 0.5rem;
+        right: 0.5rem !important;
+        width: auto;
+    }
+}

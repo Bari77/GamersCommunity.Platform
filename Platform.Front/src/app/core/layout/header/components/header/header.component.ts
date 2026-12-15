@@ -61,6 +61,8 @@ export class HeaderComponent {
 
     public readonly search = model<string>();
     public readonly copied = model<boolean>(false);
+    /** Side menu that replaces the navigation buttons on small screens. */
+    public readonly drawerOpen = model(false);
     protected readonly unavailableLabel = $localize`:@@games.unavailable:Temporarily unavailable`;
 
     public constructor() {

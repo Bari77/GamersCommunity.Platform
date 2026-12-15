@@ -1,0 +1,91 @@
+@if (open()) {
+    <div class="nav-drawer__backdrop" (click)="close()" aria-hidden="true"></div>
+
+    <nav class="nav-drawer" [attr.aria-label]="menuLabel">
+        <div class="nav-drawer__head">
+            @if (usersStore.isLoggedIn()) {
+                <app-user-handle
+                    class="nav-drawer__handle"
+                    [nickname]="usersStore.user()?.nickname!"
+                    [discriminator]="usersStore.user()?.discriminator ?? ''"
+                />
+            } @else {
+                <span class="nav-drawer__title" i18n="@@core.header.drawer.title">Gamers Community</span>
+            }
+            <button type="button" class="nav-drawer__close" (click)="close()" [attr.aria-label]="closeLabel">
+                <nb-icon icon="close-outline" pack="eva" />
+            </button>
+        </div>
+
+        <div class="nav-drawer__body">
+            <a class="nav-drawer__link" routerLink="/home" routerLinkActive="is-active">
+                <nb-icon icon="home-outline" pack="eva" />
+                <span i18n="@@core.header.drawer.home">Home</span>
+            </a>
+            <a class="nav-drawer__link" routerLink="/events" routerLinkActive="is-active">
+                <nb-icon icon="calendar-outline" pack="eva" />
+                <span i18n="@@core.header.drawer.events">Events</span>
+            </a>
+            @if (usersStore.isLoggedIn()) {
+                <a class="nav-drawer__link" routerLink="/social/friends" routerLinkActive="is-active">
+                    <nb-icon icon="people-outline" pack="eva" />
+                    <span i18n="@@core.header.drawer.friends">Friends</span>
+                </a>
+            }
+            @if (usersStore.isStaff()) {
+                <a class="nav-drawer__link" routerLink="/moderation/users" routerLinkActive="is-active">
+                    <nb-icon icon="shield-outline" pack="eva" />
+                    <span i18n="@@core.header.drawer.moderation">Moderation</span>
+                    @if (reportsBadge.openCount() > 0) {
+                        <span class="nav-drawer__badge">{{ reportsBadge.openCount() }}</span>
+                    }
+                </a>
+            }
+
+            <div class="nav-drawer__section" i18n="@@core.header.drawer.games">Games</div>
+            @if (gamesStore.loading()) {
+                @for (row of placeholders; track row) {
+                    <div class="nav-drawer__link nav-drawer__link--skeleton" aria-busy="true">
+                        <gc-skeleton width="20px" height="20px" radius="4px" />
+                        <gc-skeleton width="8rem" height="0.9rem" />
+                    </div>
+                }
+            }
+            @for (group of gamesStore.gameMenu(); track group.title) {
+                <div class="nav-drawer__group">{{ group.title }}</div>
+                @for (item of group.children; track item.title) {
+                    <button
+                        type="button"
+                        class="nav-drawer__link"
+                        [class.nav-drawer__link--unavailable]="!item.available"
+                        [attr.title]="item.available ? null : unavailableLabel"
+                        [disabled]="!item.available"
+                        (click)="openGame(item)"
+                    >
+                        @if (item.icon) {
+                            <img [src]="item.icon" width="20" height="20" class="nav-drawer__game-icon" alt="" />
+                        } @else {
+                            <nb-icon icon="grid-outline" pack="eva" />
+                        }
+                        <span>{{ item.title }}</span>
+                    </button>
+                }
+            }
+
+            @if (usersStore.isLoggedIn()) {
+                <div class="nav-drawer__section" i18n="@@core.header.drawer.account">My account</div>
+                @for (item of usersStore.menuItems(); track item.link) {
+                    <a class="nav-drawer__link" [routerLink]="item.link" routerLinkActive="is-active">
+                        <nb-icon [icon]="item.icon + ''" pack="eva" />
+                        <span>{{ item.title }}</span>
+                    </a>
+                }
+            } @else if (usersStore.sessionResolved()) {
+                <a class="nav-drawer__link nav-drawer__link--accent" routerLink="/users/login">
+                    <nb-icon icon="power-outline" pack="eva" />
+                    <span i18n="@@core.header.drawer.login">Sign in</span>
+                </a>
+            }
+        </div>
+    </nav>
+}

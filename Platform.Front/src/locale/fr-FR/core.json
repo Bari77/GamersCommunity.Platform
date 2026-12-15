@@ -29,6 +29,19 @@
             "loadErrorTitle": "Jeu indisponible"
         },
         "header": {
+            "drawer": {
+                "account": "Mon compte",
+                "close": "Fermer le menu",
+                "events": "Événements",
+                "friends": "Amis",
+                "games": "Jeux",
+                "home": "Accueil",
+                "label": "Menu du site",
+                "login": "Connexion",
+                "moderation": "Modération",
+                "open": "Ouvrir le menu",
+                "title": "Gamers Community"
+            },
             "events": "Événements",
             "friends": "Amis",
             "games": "Jeux",

@@ -29,6 +29,19 @@
             "loadErrorTitle": "Game unavailable"
         },
         "header": {
+            "drawer": {
+                "account": "My account",
+                "close": "Close the menu",
+                "events": "Events",
+                "friends": "Friends",
+                "games": "Games",
+                "home": "Home",
+                "label": "Site menu",
+                "login": "Sign in",
+                "moderation": "Moderation",
+                "open": "Open the menu",
+                "title": "Gamers Community"
+            },
             "events": " Events ",
             "friends": " Friends ",
             "games": " Games ",

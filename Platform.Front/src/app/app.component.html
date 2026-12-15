@@ -1,6 +1,6 @@
 <nb-layout>
     <nb-layout-header fixed>
-        <app-header />
+        <app-header [(drawerOpen)]="drawerOpen" />
     </nb-layout-header>
 
     <nb-layout-column class="app-column">
@@ -14,3 +14,5 @@
     </nb-layout-footer>
 </nb-layout>
 <app-messenger-dock />
+<!-- Outside the fixed header, whose own stacking would clip a full-height panel. -->
+<app-nav-drawer [(open)]="drawerOpen" />

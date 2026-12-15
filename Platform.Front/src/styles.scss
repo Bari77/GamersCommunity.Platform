@@ -28,3 +28,23 @@ nb-layout-column .gc-display {
 .splash-msg-color-error {
     color: #ff9a9a !important;
 }
+
+/* Set while the mobile side menu is open, so the page under it stays still. */
+body.gc-scroll-locked,
+body.gc-scroll-locked .scrollable-container {
+    overflow: hidden;
+}
+
+/* Cosmic sizes page titles for a desktop: on a phone a long one took half of the first screen.
+   Game remotes render inside this shell, so their titles follow too. */
+@media (max-width: 575px) {
+    .nb-theme-cosmic nb-layout-column h1 {
+        font-size: 1.75rem;
+        line-height: 1.25;
+    }
+
+    .nb-theme-cosmic nb-layout-column h2 {
+        font-size: 1.4rem;
+        line-height: 1.3;
+    }
+}
