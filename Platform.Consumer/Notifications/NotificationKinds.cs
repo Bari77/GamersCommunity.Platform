@@ -10,4 +10,10 @@ public static class NotificationKinds
     public const string GuildRequest = "guild_request";
     public const string Lfg = "lfg";
     public const string Sanction = "sanction";
+
+    /// <summary>
+    /// Platform kinds a user can turn off in their notification preferences, in the order shown. The others (sanctions,
+    /// ...) always reach the user.
+    /// </summary>
+    public static readonly IReadOnlyList<string> Configurable = [FriendRequest, FriendAccepted];
 }

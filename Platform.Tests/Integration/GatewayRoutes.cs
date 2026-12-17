@@ -26,6 +26,7 @@ internal static class GatewayRoutes
         ("DATA", "EventsUsersInterests", ["List", "Get", "Create", "Update"]),
         ("DATA", "Posts", ["List", "Get", "Create", "Update", "Delete"]),
         ("DATA", "Notifications", ["List", "Update", "MarkAllRead"]),
+        ("DATA", "NotificationPreferences", ["List", "Set"]),
         ("DATA", "Banned", ["List", "Create", "Update"]),
         ("DATA", "Reports", ["Create", "List", "Count", "Update"]),
         ("DATA", "UserSiteRoles", ["Update"]),

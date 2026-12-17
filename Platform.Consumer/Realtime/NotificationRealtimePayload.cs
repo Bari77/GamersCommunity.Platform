@@ -7,6 +7,7 @@ public sealed class NotificationRealtimePayload
     public required int Id { get; init; }
     public required Guid PublicId { get; init; }
     public required int IdUser { get; init; }
+    public int? IdGame { get; init; }
     public required string Kind { get; init; }
     public required string Title { get; init; }
     public string? Body { get; init; }
@@ -20,6 +21,7 @@ public sealed class NotificationRealtimePayload
         Id = n.Id,
         PublicId = n.PublicId,
         IdUser = n.IdUser,
+        IdGame = n.IdGame,
         Kind = n.Kind,
         Title = n.Title,
         Body = n.Body,

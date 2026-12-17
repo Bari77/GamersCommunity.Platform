@@ -10,6 +10,15 @@
             "title": "Demande d’ami"
         },
         "markAllRead": "Tout marquer lu",
+        "preferences": {
+            "close": "Fermer",
+            "failed": " Impossible de charger vos réglages. Réessayez plus tard. ",
+            "friendAccepted": "Demandes d’ami acceptées",
+            "friendRequest": "Demandes d’ami",
+            "intro": " Choisissez ce qui arrive dans votre cloche. Les messages de modération arrivent toujours. ",
+            "platform": "Communauté",
+            "title": "Réglages des notifications"
+        },
         "sanction": {
             "mute": {
                 "body": "Un modérateur vous a rendu muet : {$reason}",

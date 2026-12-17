@@ -42,6 +42,8 @@ public partial class User : IKeyTable
 
     public virtual ICollection<Notification> Notifications { get; set; } = new List<Notification>();
 
+    public virtual ICollection<NotificationPreference> NotificationPreferences { get; set; } = new List<NotificationPreference>();
+
     public virtual ICollection<Post> Posts { get; set; } = new List<Post>();
 
     public virtual ICollection<Report> ReportIdReporterNavigations { get; set; } = new List<Report>();

@@ -10,6 +10,15 @@
             "title": "Friend request"
         },
         "markAllRead": " Mark all read ",
+        "preferences": {
+            "close": "Close",
+            "failed": " Your settings could not be loaded. Try again later. ",
+            "friendAccepted": "Accepted friend requests",
+            "friendRequest": "Friend requests",
+            "intro": " Choose what reaches your bell. Moderation messages always do. ",
+            "platform": "Community",
+            "title": "Notification settings"
+        },
         "sanction": {
             "mute": {
                 "body": "A moderator muted you: {$reason}",

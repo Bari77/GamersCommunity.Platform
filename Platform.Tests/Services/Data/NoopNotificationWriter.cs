@@ -23,4 +23,15 @@ internal sealed class NoopNotificationWriter : INotificationWriter
         string? linkUrl,
         object payload,
         CancellationToken ct = default) => Task.FromResult<Notification?>(null);
+
+    public Task<IReadOnlyList<Notification>> CreateForGameAsync(
+        int idGame,
+        bool enabledByDefault,
+        IReadOnlyCollection<int> idUsers,
+        string kind,
+        string title,
+        string? body,
+        string? linkUrl,
+        object? payload,
+        CancellationToken ct = default) => Task.FromResult<IReadOnlyList<Notification>>([]);
 }

@@ -4,7 +4,9 @@ import {
     localizeNotificationBody,
     localizeNotificationTitle,
     notificationPeerLabel,
+    notificationSourceLabel,
     parseNotificationPayload,
+    pickLocalized,
 } from "./notification-copy.util";
 
 function notification(partial: Partial<AppNotification> & Pick<AppNotification, "title">): AppNotification {
@@ -50,5 +52,32 @@ describe("notification-copy utils", () => {
             }),
         );
         expect(body).toContain("Ada#0001");
+    });
+
+    it("shows a game's own texts in the reader's language, else English", () => {
+        const item = new AppNotification(
+            2,
+            "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+            42,
+            "guild_application",
+            "New application",
+            "Thrall wants to join",
+            "/world-of-warcraft/guilds/1",
+            false,
+            JSON.stringify({
+                gameTitle: "World Of Warcraft",
+                title: { en: "New application", fr: "Nouvelle candidature" },
+                body: { en: "Thrall wants to join" },
+            }),
+            new Date("2026-12-17T12:00:00.000Z"),
+            7,
+        );
+
+        expect(localizeNotificationTitle(item, "fr-FR")).toBe("Nouvelle candidature");
+        expect(localizeNotificationTitle(item, "de-DE")).toBe("New application");
+        expect(localizeNotificationBody(item, "fr-FR")).toBe("Thrall wants to join");
+        expect(notificationSourceLabel(item)).toBe("World Of Warcraft");
+        expect(notificationSourceLabel(notification({ title: "x" }))).toBeNull();
+        expect(pickLocalized(null, "en")).toBeNull();
     });
 });

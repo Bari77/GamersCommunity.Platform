@@ -10,6 +10,20 @@ export interface NotificationPayload {
     kind?: string;
     entitled?: string;
     endDate?: string;
+    /** Slug of the game that sent the notification. */
+    game?: string;
+    gameTitle?: string;
+    /** Texts written by the game, by language code (`en` always present). */
+    title?: Record<string, string>;
+    body?: Record<string, string> | null;
+}
+
+/** Text in the reader's language, or English. */
+export function pickLocalized(texts: Record<string, string> | null | undefined, locale: string): string | null {
+    if (!texts) {
+        return null;
+    }
+    return texts[locale.split("-")[0]] ?? texts["en"] ?? null;
 }
 
 export function parseNotificationPayload(payloadJson: string | null): NotificationPayload {
@@ -32,7 +46,10 @@ export function notificationPeerLabel(payload: NotificationPayload): string {
     return disc ? `${nick}#${disc}` : nick;
 }
 
-export function localizeNotificationTitle(item: AppNotification): string {
+export function localizeNotificationTitle(item: AppNotification, locale = "en"): string {
+    if (item.idGame !== null) {
+        return pickLocalized(parseNotificationPayload(item.payloadJson).title, locale) ?? item.title;
+    }
     switch (item.title) {
         case "notifications.friendRequest.title":
             return $localize`:@@notifications.friendRequest.title:Friend request`;
@@ -45,12 +62,24 @@ export function localizeNotificationTitle(item: AppNotification): string {
     }
 }
 
-export function localizeNotificationBody(item: AppNotification): string | null {
+/** Name of the game that sent the notification, or null for the platform's own. */
+export function notificationSourceLabel(item: AppNotification): string | null {
+    if (item.idGame === null) {
+        return null;
+    }
+    const payload = parseNotificationPayload(item.payloadJson);
+    return payload.gameTitle?.trim() || payload.game || null;
+}
+
+export function localizeNotificationBody(item: AppNotification, locale = "en"): string | null {
     if (!item.body) {
         return null;
     }
 
     const payload = parseNotificationPayload(item.payloadJson);
+    if (item.idGame !== null) {
+        return pickLocalized(payload.body, locale) ?? item.body;
+    }
     const name = notificationPeerLabel(payload);
 
     switch (item.body) {

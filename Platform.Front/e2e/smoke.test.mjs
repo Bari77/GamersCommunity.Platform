@@ -202,6 +202,61 @@ test("A stored session signs the player in and follows the realtime hub", async 
     assert.deepEqual(page.errors, []);
 });
 
+test("The bell lists a game's notification and opens the notification settings", async (t) => {
+    const api = {
+        ...API,
+        "GET /api/platform/notifications": [
+            {
+                id: 5,
+                publicId: "55555555-5555-5555-5555-555555555555",
+                idUser: 1,
+                idGame: 1,
+                kind: "fellowship_invite",
+                title: "Join the Fellowship",
+                body: "Gandalf invites you.",
+                linkUrl: "/middle-earth/fellowships/1",
+                isRead: false,
+                payloadJson: JSON.stringify({
+                    game: "middle-earth",
+                    gameTitle: "Middle-earth",
+                    title: { en: "Join the Fellowship", fr: "Rejoignez la Communauté" },
+                    body: { en: "Gandalf invites you." },
+                }),
+                creationDate: NOW,
+            },
+        ],
+        "GET /api/platform/notificationpreferences": [
+            { isEnabled: true, kinds: [{ key: "friend_request", isEnabled: true, enabledByDefault: true }] },
+            {
+                idGame: 1,
+                urlValue: "/middle-earth",
+                title: "Middle-earth",
+                logoUrl: `${GAME}/logo.png`,
+                isEnabled: true,
+                kinds: [
+                    {
+                        key: "fellowship_invite",
+                        label: { en: "Fellowship invitations", fr: "Invitations de la Communauté" },
+                        isEnabled: true,
+                        enabledByDefault: true,
+                    },
+                ],
+            },
+        ],
+    };
+    const page = await open(t, "fr-FR/home", { api, signedIn: true });
+    await page.routeWebSocket(/hubs\/messenger/, () => {});
+    await page.start();
+
+    await page.locator(".notification-bell__trigger").click();
+    await page.getByText("Rejoignez la Communauté").waitFor();
+    await page.locator(".notification-bell__settings").click();
+    await page.getByText("Invitations de la Communauté").waitFor();
+
+    if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/preferences.png` });
+    assert.deepEqual(page.errors, []);
+});
+
 test("A visitor signs in with a password, then signs out", async (t) => {
     const api = { ...API, "POST /api/auth/login": SESSION, "POST /api/auth/logout": null };
     const page = await open(t, "en-US/users/login", { api });

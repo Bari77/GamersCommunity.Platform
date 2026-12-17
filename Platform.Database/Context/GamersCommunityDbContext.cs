@@ -42,6 +42,8 @@ public partial class GamersCommunityDbContext : DbContext
 
     public virtual DbSet<Notification> Notifications { get; set; } = null!;
 
+    public virtual DbSet<NotificationPreference> NotificationPreferences { get; set; } = null!;
+
     public virtual DbSet<Post> Posts { get; set; } = null!;
 
     public virtual DbSet<PostStatus> PostStatuses { get; set; } = null!;
@@ -367,6 +369,39 @@ public partial class GamersCommunityDbContext : DbContext
                 .HasForeignKey(d => d.IdUser)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Notification_User");
+
+            entity.HasOne(d => d.IdGameNavigation).WithMany()
+                .HasForeignKey(d => d.IdGame)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Notification_Game");
+        });
+
+        modelBuilder.Entity<NotificationPreference>(entity =>
+        {
+            entity.ToTable("NotificationPreference");
+
+            // One row per user, source and kind; nulls included (no filter), so a source has a single switch.
+            entity.HasIndex(e => new { e.IdUser, e.IdGame, e.Kind }, "UX_NotificationPreference_User_Game_Kind")
+                .IsUnique()
+                .HasFilter(null);
+
+            entity.Property(e => e.CreationDate)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime");
+            entity.Property(e => e.Kind).HasMaxLength(64);
+            entity.Property(e => e.ModificationDate)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime");
+
+            entity.HasOne(d => d.IdUserNavigation).WithMany(p => p.NotificationPreferences)
+                .HasForeignKey(d => d.IdUser)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("FK_NotificationPreference_User");
+
+            entity.HasOne(d => d.IdGameNavigation).WithMany()
+                .HasForeignKey(d => d.IdGame)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("FK_NotificationPreference_Game");
         });
 
         modelBuilder.Entity<Post>(entity =>

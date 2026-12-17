@@ -14,6 +14,11 @@ public partial class Notification : IKeyTable
 
     public int IdUser { get; set; }
 
+    /// <summary>
+    /// Game that sent the notification, or null for the platform's own.
+    /// </summary>
+    public int? IdGame { get; set; }
+
     public string Kind { get; set; } = null!;
 
     public string Title { get; set; } = null!;
@@ -27,4 +32,6 @@ public partial class Notification : IKeyTable
     public string? PayloadJson { get; set; }
 
     public virtual User IdUserNavigation { get; set; } = null!;
+
+    public virtual Game? IdGameNavigation { get; set; }
 }

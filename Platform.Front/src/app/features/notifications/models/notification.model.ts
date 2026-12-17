@@ -14,6 +14,8 @@ export class AppNotification {
         public isRead: boolean,
         public payloadJson: string | null,
         public creationDate: Date,
+        /** Game that sent the notification, or null for the platform's own. */
+        public idGame: number | null = null,
     ) {}
 
     public static fromDto(dto: NotificationDto): AppNotification {
@@ -28,6 +30,7 @@ export class AppNotification {
             dto.isRead,
             dto.payloadJson ?? null,
             parseUtcDate(dto.creationDate),
+            dto.idGame ?? null,
         );
     }
 
@@ -43,6 +46,7 @@ export class AppNotification {
             isRead,
             this.payloadJson,
             this.creationDate,
+            this.idGame,
         );
     }
 }

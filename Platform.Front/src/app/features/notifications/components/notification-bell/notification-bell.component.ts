@@ -1,12 +1,15 @@
-import { Component, ElementRef, HostListener, inject, signal } from "@angular/core";
+import { Component, computed, ElementRef, HostListener, inject, LOCALE_ID, signal } from "@angular/core";
 import { Router } from "@angular/router";
+import { GamesStore } from "@features/games/stores/games.store";
+import { NotificationPreferencesDialogComponent } from "@features/notifications/components/notification-preferences-dialog/notification-preferences-dialog.component";
 import { AppNotification } from "@features/notifications/models/notification.model";
 import { NotificationsStore } from "@features/notifications/stores/notifications.store";
 import {
     localizeNotificationBody,
     localizeNotificationTitle,
+    notificationSourceLabel,
 } from "@features/notifications/utils/notification-copy.util";
-import { NbButtonModule, NbIconModule, NbTooltipModule } from "@nebular/theme";
+import { NbButtonModule, NbDialogService, NbIconModule, NbTooltipModule } from "@nebular/theme";
 import { SkeletonComponent } from "@bari77/gc-ui";
 
 @Component({
@@ -25,6 +28,17 @@ export class NotificationBellComponent {
 
     private readonly router = inject(Router);
     private readonly host = inject(ElementRef<HTMLElement>);
+    private readonly locale = inject(LOCALE_ID);
+    private readonly dialogService = inject(NbDialogService);
+    private readonly gamesStore = inject(GamesStore);
+    private readonly gameLogos = computed(
+        () =>
+            new Map(
+                (this.gamesStore.gameTypes.value() ?? []).flatMap((type) =>
+                    type.games.map((game) => [game.id, game.logoUrl] as const),
+                ),
+            ),
+    );
 
     @HostListener("document:click", ["$event"])
     public onDocumentClick(event: MouseEvent): void {
@@ -59,11 +73,25 @@ export class NotificationBellComponent {
     }
 
     public titleOf(item: AppNotification): string {
-        return localizeNotificationTitle(item);
+        return localizeNotificationTitle(item, this.locale);
     }
 
     public bodyOf(item: AppNotification): string | null {
-        return localizeNotificationBody(item);
+        return localizeNotificationBody(item, this.locale);
+    }
+
+    /** Name of the game that sent the item, or null for the platform's own. */
+    public sourceOf(item: AppNotification): string | null {
+        return notificationSourceLabel(item);
+    }
+
+    public logoOf(item: AppNotification): string | null {
+        return item.idGame === null ? null : (this.gameLogos().get(item.idGame) ?? null);
+    }
+
+    public openPreferences(): void {
+        this.isOpen.set(false);
+        this.dialogService.open(NotificationPreferencesDialogComponent, { autoFocus: false });
     }
 
     public async onItemClick(item: AppNotification): Promise<void> {

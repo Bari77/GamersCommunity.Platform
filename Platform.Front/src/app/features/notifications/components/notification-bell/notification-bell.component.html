@@ -7,6 +7,7 @@
         nbTooltip="Notifications"
         i18n-nbTooltip="@@core.header.notifications"
         nbTooltipPlacement="bottom"
+        [nbTooltipDisabled]="isOpen()"
         nbButton
         ghost
         status="control"
@@ -30,19 +31,37 @@
         >
             <header class="notification-bell__header">
                 <h2 class="notification-bell__title" i18n="@@notifications.title">Notifications</h2>
-                @if (notificationsStore.unreadCount() > 0) {
+                <div class="notification-bell__actions">
+                    @if (notificationsStore.unreadCount() > 0) {
+                        <button
+                            type="button"
+                            nbButton
+                            ghost
+                            size="tiny"
+                            status="control"
+                            (click)="markAllRead()"
+                            i18n="@@notifications.markAllRead"
+                        >
+                            Mark all read
+                        </button>
+                    }
                     <button
                         type="button"
+                        class="notification-bell__settings"
                         nbButton
                         ghost
                         size="tiny"
                         status="control"
-                        (click)="markAllRead()"
-                        i18n="@@notifications.markAllRead"
+                        (click)="openPreferences()"
+                        nbTooltip="Notification settings"
+                        i18n-nbTooltip="@@notifications.preferences.title"
+                        nbTooltipPlacement="bottom"
+                        aria-label="Notification settings"
+                        i18n-aria-label="@@notifications.preferences.title"
                     >
-                        Mark all read
+                        <nb-icon icon="settings-2-outline" pack="eva" />
                     </button>
-                }
+                </div>
             </header>
 
             @if (notificationsStore.loading() && notificationsStore.items().length === 0) {
@@ -69,6 +88,14 @@
                                 [class.is-unread]="!item.isRead"
                                 (click)="onItemClick(item)"
                             >
+                                @if (sourceOf(item); as source) {
+                                    <span class="notification-bell__item-source">
+                                        @if (logoOf(item); as logo) {
+                                            <img class="notification-bell__item-logo" [src]="logo" alt="" />
+                                        }
+                                        {{ source }}
+                                    </span>
+                                }
                                 <span class="notification-bell__item-title">{{ titleOf(item) }}</span>
                                 @if (bodyOf(item); as body) {
                                     <span class="notification-bell__item-body">{{ body }}</span>

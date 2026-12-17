@@ -1,0 +1,80 @@
+<nb-card class="notification-preferences">
+    <nb-card-header class="notification-preferences__header">
+        <h2 class="notification-preferences__title" i18n="@@notifications.preferences.title">Notification settings</h2>
+        <button
+            type="button"
+            nbButton
+            ghost
+            size="small"
+            (click)="close()"
+            i18n-aria-label="@@notifications.preferences.close"
+            aria-label="Close"
+        >
+            <nb-icon icon="close-outline" pack="eva" />
+        </button>
+    </nb-card-header>
+
+    <nb-card-body class="notification-preferences__body">
+        <p class="notification-preferences__intro" i18n="@@notifications.preferences.intro">
+            Choose what reaches your bell. Moderation messages always do.
+        </p>
+
+        @if (failed()) {
+            <p class="notification-preferences__empty" i18n="@@notifications.preferences.failed">
+                Your settings could not be loaded. Try again later.
+            </p>
+        } @else if (sources() === null) {
+            <div aria-busy="true">
+                @for (item of placeholders; track item) {
+                    <div class="notification-preferences__source">
+                        <gc-skeleton width="40%" height="1.2rem" />
+                        <gc-skeleton width="85%" height="1rem" />
+                        <gc-skeleton width="70%" height="1rem" />
+                    </div>
+                }
+            </div>
+        } @else {
+            @for (source of sources(); track source.idGame) {
+                <section class="notification-preferences__source">
+                    <header class="notification-preferences__source-header">
+                        @if (source.logoUrl; as logo) {
+                            <img class="notification-preferences__logo" [src]="logo" alt="" />
+                        } @else {
+                            <nb-icon class="notification-preferences__logo" icon="people-outline" pack="eva" />
+                        }
+                        <h3 class="notification-preferences__source-title">{{ sourceTitle(source) }}</h3>
+                        <nb-toggle
+                            [checked]="source.isEnabled"
+                            [disabled]="saving() !== null"
+                            (checkedChange)="toggle(source, null, $event)"
+                            status="primary"
+                            [attr.aria-label]="sourceTitle(source)"
+                        />
+                    </header>
+
+                    <ul class="notification-preferences__kinds" [class.is-muted]="!source.isEnabled">
+                        @for (kind of source.kinds; track kind.key) {
+                            <li class="notification-preferences__kind">
+                                <div class="notification-preferences__kind-text">
+                                    <span class="notification-preferences__kind-label">{{ kindLabel(kind) }}</span>
+                                    @if (kindDescription(kind); as description) {
+                                        <span class="notification-preferences__kind-description">
+                                            {{ description }}
+                                        </span>
+                                    }
+                                </div>
+                                <nb-toggle
+                                    [checked]="kind.isEnabled"
+                                    [disabled]="!source.isEnabled || saving() !== null"
+                                    (checkedChange)="toggle(source, kind.key, $event)"
+                                    status="primary"
+                                    [attr.aria-label]="kindLabel(kind)"
+                                />
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+        }
+    </nb-card-body>
+</nb-card>

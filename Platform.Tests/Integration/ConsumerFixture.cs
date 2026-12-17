@@ -97,7 +97,7 @@ public sealed class ConsumerFixture : IAsyncLifetime
     /// <summary>
     /// Announces a new game, as its microservice does, and returns its row of the public list.
     /// </summary>
-    public async Task<JsonElement> AnnounceGameAsync()
+    public async Task<JsonElement> AnnounceGameAsync(IReadOnlyList<GameNotificationTypeManifest>? notifications = null)
     {
         var slug = $"game-{Guid.NewGuid():N}";
         var announced = new GameAnnouncedEvent
@@ -109,6 +109,7 @@ public sealed class ConsumerFixture : IAsyncLifetime
                 Genre = $"Genre {slug}",
                 Front = new GameFrontManifest { Url = "https://game.example", Remote = "game", Export = "routes", Logo = "logo.png" },
                 Resources = [new GameResourceManifest { Name = "Health", Public = ["Check"] }],
+                Notifications = notifications ?? [],
             },
         };
         await using var publisher = new RabbitIntegrationEventPublisher(Options.Create(Broker), Serilog.Core.Logger.None);

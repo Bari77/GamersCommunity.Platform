@@ -831,6 +831,9 @@ namespace Platform.Database.Migrations
                         .HasColumnType("datetime")
                         .HasDefaultValueSql("(getdate())");
 
+                    b.Property<int?>("IdGame")
+                        .HasColumnType("int");
+
                     b.Property<int>("IdUser")
                         .HasColumnType("int");
 
@@ -866,12 +869,55 @@ namespace Platform.Database.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("IdGame");
+
                     b.HasIndex("IdUser");
 
                     b.HasIndex("PublicId")
                         .IsUnique();
 
                     b.ToTable("Notification", (string)null);
+                });
+
+            modelBuilder.Entity("Platform.Database.Models.NotificationPreference", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreationDate")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime")
+                        .HasDefaultValueSql("(getdate())");
+
+                    b.Property<int?>("IdGame")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdUser")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Kind")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("ModificationDate")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime")
+                        .HasDefaultValueSql("(getdate())");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdGame");
+
+                    b.HasIndex(new[] { "IdUser", "IdGame", "Kind" }, "UX_NotificationPreference_User_Game_Kind")
+                        .IsUnique();
+
+                    b.ToTable("NotificationPreference", (string)null);
                 });
 
             modelBuilder.Entity("Platform.Database.Models.Post", b =>
@@ -1378,11 +1424,38 @@ namespace Platform.Database.Migrations
 
             modelBuilder.Entity("Platform.Database.Models.Notification", b =>
                 {
+                    b.HasOne("Platform.Database.Models.Game", "IdGameNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdGame")
+                        .HasConstraintName("FK_Notification_Game");
+
                     b.HasOne("Platform.Database.Models.User", "IdUserNavigation")
                         .WithMany("Notifications")
                         .HasForeignKey("IdUser")
                         .IsRequired()
                         .HasConstraintName("FK_Notification_User");
+
+                    b.Navigation("IdGameNavigation");
+
+                    b.Navigation("IdUserNavigation");
+                });
+
+            modelBuilder.Entity("Platform.Database.Models.NotificationPreference", b =>
+                {
+                    b.HasOne("Platform.Database.Models.Game", "IdGameNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdGame")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("FK_NotificationPreference_Game");
+
+                    b.HasOne("Platform.Database.Models.User", "IdUserNavigation")
+                        .WithMany("NotificationPreferences")
+                        .HasForeignKey("IdUser")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_NotificationPreference_User");
+
+                    b.Navigation("IdGameNavigation");
 
                     b.Navigation("IdUserNavigation");
                 });
@@ -1574,6 +1647,8 @@ namespace Platform.Database.Migrations
                     b.Navigation("FriendIdFriendReceiveNavigations");
 
                     b.Navigation("MessageIdSenderNavigations");
+
+                    b.Navigation("NotificationPreferences");
 
                     b.Navigation("Notifications");
 

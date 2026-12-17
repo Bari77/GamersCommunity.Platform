@@ -70,7 +70,10 @@ public class Program
                 services.AddGameDiscoveryResponder("platform");
                 services.AddHostedService<GameAnnouncementsSubscriber>();
                 services.AddHostedService<GameCatalogWorker>();
+                services.AddScoped<Platform.Consumer.Notifications.NotificationPreferenceReader>();
                 services.AddScoped<Platform.Consumer.Notifications.INotificationWriter, Platform.Consumer.Notifications.NotificationWriter>();
+                services.AddScoped<Platform.Consumer.Notifications.GameNotificationDispatcher>();
+                services.AddHostedService<GameNotificationsSubscriber>();
                 // Catalog-only services (Cities, FriendStatuses, EventsUsersStatuses) carry [BusInternal]
                 // and stay off the bus — seed/FK helpers, not Gateway resources.
                 services.Scan(scan => scan
