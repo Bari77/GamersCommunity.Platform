@@ -29,4 +29,15 @@ public class PlatformServiceConsumer(IOptions<RabbitMQSettings> otps, BusRouter 
     /// Default value is <c>"platform_queue"</c>.
     /// </summary>
     public override string QUEUE { get; set; } = "platform_queue";
+
+    /// <summary>
+    /// Adds the reads whose name does not say so. Games wait for some of them while they handle a write.
+    /// </summary>
+    protected override bool IsReadOnly(BusMessage message) =>
+        base.IsReadOnly(message)
+        || (message.Resource, message.Action) is
+            ("Users", "Sanctions" or "StaffList" or "StaffGet")
+            or ("Games", "StaffList")
+            or ("Friends", "ARE_FRIENDS")
+            or ("Stats", "Dashboard");
 }

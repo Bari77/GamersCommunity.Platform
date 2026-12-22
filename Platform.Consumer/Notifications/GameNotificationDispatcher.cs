@@ -47,11 +47,22 @@ public sealed class GameNotificationDispatcher(
             .Select(u => u.Id)
             .ToListAsync(ct);
 
+        // The same event can be delivered twice: its first notifications are kept, read or not.
+        var eventId = request.EventId.ToString();
+        var served = await context.Notifications.AsNoTracking()
+            .Where(n => idUsers.Contains(n.IdUser)
+                && n.IdGame == game.Id
+                && n.Kind == notification.Kind
+                && n.PayloadJson != null
+                && n.PayloadJson.Contains(eventId))
+            .Select(n => n.IdUser)
+            .ToListAsync(ct);
+
         var type = manifest.Notifications.First(n => n.Key == notification.Kind);
         var created = await writer.CreateForGameAsync(
             game.Id,
             type.EnabledByDefault,
-            idUsers,
+            [.. idUsers.Except(served)],
             notification.Kind,
             notification.Title["en"],
             notification.Body?.GetValueOrDefault("en"),

@@ -169,6 +169,18 @@ public sealed class GameNotificationsTests : IDisposable
     private NotificationWriter Writer() =>
         new(_context, new NoopRealtimeEventPublisher(), new NotificationPreferenceReader(_context), Logger.None);
 
+    [Fact]
+    public async Task An_event_delivered_twice_notifies_once()
+    {
+        var request = new GameNotificationRequestedEvent { Game = "chess-arena", Notification = Invite(_alice.PublicId) };
+        var dispatcher = new GameNotificationDispatcher(_context, Writer(), Logger.None);
+
+        Assert.Equal(1, await dispatcher.DispatchAsync(request, default));
+        Assert.Equal(0, await dispatcher.DispatchAsync(request, default));
+        Assert.Equal(1, await dispatcher.DispatchAsync(request with { EventId = Guid.NewGuid() }, default));
+        Assert.Equal(2, await _context.Notifications.CountAsync());
+    }
+
     private Task<int> DispatchAsync(GameNotification notification, string game = "chess-arena") =>
         new GameNotificationDispatcher(_context, Writer(), Logger.None)
             .DispatchAsync(new GameNotificationRequestedEvent { Game = game, Notification = notification }, default);
