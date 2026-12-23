@@ -12,6 +12,7 @@ describe("successKindOf", () => {
         ["POST", "/anygame/Teams/actions/Disband", "deleted"],
         ["POST", "/anygame/Teams/actions/Leave", "done"],
         ["POST", "/anygame/Players/actions/Load", "created"],
+        ["POST", "/anygame/LfgAds/actions/Report", "done"],
         ["POST", "/anygame/Whatever/actions/BrandNew", "done"],
 
         ["GET", "/platform/friends", null],
@@ -26,6 +27,7 @@ describe("successKindOf", () => {
         ["POST", "/platform/messages/actions/MarkRead", null],
         ["POST", "/platform/conversations", null],
         ["POST", "/anygame/LfgAds/actions/Create", null],
+        ["POST", "/anygame/LfgAds/actions/Delete", null],
         ["POST", "/anygame/GamePosts/actions/Create", null],
         ["POST", "/anygame/GuildApplications/actions/Create", null],
         ["POST", "/platform/friends", null],

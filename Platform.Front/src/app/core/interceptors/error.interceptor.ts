@@ -16,6 +16,12 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                 return throwError(() => error);
             }
 
+            const refusal = messageRefusal(error.error?.Code);
+            if (refusal) {
+                toastr.warning(refusal, $localize`:@@error.message.title:Message not sent`);
+                return throwError(() => error);
+            }
+
             let msg = $localize`:@@error.httpCode.internalErrorMsg:An error occurred while processing your request. Please try again or contact an administrator.`;
             let title = $localize`:@@error.httpCode.internalErrorTitle:Error`;
 
@@ -65,3 +71,17 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         }),
     );
 };
+
+/** Why the automatic rules of a public chat refused a message, whatever the game and the HTTP status. */
+function messageRefusal(code: string | undefined): string | null {
+    switch (code) {
+        case "MESSAGE_BLOCKED_WORD":
+            return $localize`:@@error.message.blockedWord:It contains a word that is not allowed here.`;
+        case "MESSAGE_LINK":
+            return $localize`:@@error.message.link:Links to this site are not allowed here.`;
+        case "MESSAGE_REPEATED":
+            return $localize`:@@error.message.repeated:You already posted it recently.`;
+        default:
+            return null;
+    }
+}

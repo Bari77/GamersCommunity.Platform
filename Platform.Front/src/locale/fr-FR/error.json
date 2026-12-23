@@ -16,6 +16,12 @@
             "unauthorizedMsg": "Veuillez vous reconnecter.",
             "unauthorizedTitle": "Session expirée"
         },
+        "message": {
+            "blockedWord": "Il contient un mot interdit ici.",
+            "link": "Les liens vers ce site ne sont pas autorisés ici.",
+            "repeated": "Vous l'avez déjà publié récemment.",
+            "title": "Message non envoyé"
+        },
         "nicknameDialog": {
             "nicknameMaxLength": "Le pseudo est trop long.",
             "nicknamePattern": "Le pseudo contient des caractères invalides.",

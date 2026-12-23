@@ -138,6 +138,34 @@ public class SanctionsAndRolesTests : IClassFixture<FakeDataset>
     }
 
     [Fact]
+    public async Task Report_Create_KeepsOneOpenReportPerReason()
+    {
+        var ctx = _dataset.CreateFakeContext();
+        var reporter = ctx.Users.First(u => u.Id == 1);
+        var target = ctx.Users.First(u => u.Id == 2);
+        var service = new ReportsService(ctx, new NoopRealtimeEventPublisher());
+
+        var first = await ReportAsync("[Chess chat] rude");
+        Assert.Equal(first.PublicId, (await ReportAsync("[Chess chat] rude")).PublicId);
+        Assert.Equal((reporter.Nickname, target.Nickname), (first.ReporterNickname, first.TargetNickname));
+        Assert.NotEqual(first.PublicId, (await ReportAsync("[Chess chat] ruder")).PublicId);
+
+        ctx.Reports.Single(r => r.PublicId == first.PublicId).Status = ReportStatuses.Dismissed;
+        ctx.SaveChanges();
+        Assert.NotEqual(first.PublicId, (await ReportAsync("[Chess chat] rude")).PublicId);
+
+        async Task<ReportDto> ReportAsync(string reason) => JsonConvert.DeserializeObject<ReportDto>(
+            await service.HandleAsync(new BusMessage
+            {
+                Type = BusServiceTypeEnum.DATA,
+                Resource = "Reports",
+                Action = "Create",
+                Data = JsonConvert.SerializeObject(new CreateReportRequest { TargetPublicId = target.PublicId, Reason = reason }),
+                Caller = new CallerIdentity { Subject = reporter.IdKeycloak.ToString("D") },
+            }))!;
+    }
+
+    [Fact]
     public async Task FriendsCreate_BannedUser_Throws()
     {
         var ctx = _dataset.CreateFakeContext();

@@ -16,6 +16,12 @@
             "unauthorizedMsg": "Please log in again.",
             "unauthorizedTitle": "Session expired"
         },
+        "message": {
+            "blockedWord": "It contains a word that is not allowed here.",
+            "link": "Links to this site are not allowed here.",
+            "repeated": "You already posted it recently.",
+            "title": "Message not sent"
+        },
         "nicknameDialog": {
             "nicknameMaxLength": " Maximum 50 characters. ",
             "nicknamePattern": " Only letters, numbers, \"_\" and \"-\" are allowed. ",

@@ -57,6 +57,7 @@ Reuse `Banned` (`BeginDate`, `EndDate`, `Entitled`, `IdModo`, `IdUserBan`). Add:
 
 - [x] `Reports`: reporter, target user, reason, status (`open` / `actioned` / `dismissed`), optional link (profile / whisper)
 - [x] “Report” on public profile (DM entry later)
+- [x] “Report” on a public chat message of a game: the game quotes the message (`IPlatformReportsClient`); one open report per reporter and message
 - [x] Queue `/moderation/reports` → mute or ban
 
 ## Site permission matrix

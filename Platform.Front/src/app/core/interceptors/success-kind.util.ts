@@ -8,7 +8,7 @@ const VISIBLE_CHANGES = [
     // Chats: the message or the conversation shows up at once.
     /^messages\//,
     /^conversations\/create$/,
-    /^lfgads\//,
+    /^lfgads\/(create|delete)$/,
     // Walls: the post shows up, or a notice says it awaits a review.
     /^gameposts\/create$/,
     // The form gives way to "waiting for a decision", the button to "Friend request sent".

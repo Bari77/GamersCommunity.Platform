@@ -45,6 +45,16 @@ public class ReportsService(
 
         StaffGuardrails.EnsureNotSelf(caller.Id, target.Id);
 
+        // Reporting the same thing twice does not fill the queue.
+        var open = await Context.Reports.AsNoTracking().FirstOrDefaultAsync(
+            r => r.IdReporter == caller.Id
+                 && r.IdTarget == target.Id
+                 && r.Reason == reason
+                 && r.Status == ReportStatuses.Open,
+            ct);
+        if (open is not null)
+            return ToDto(open, new Dictionary<int, User> { [caller.Id] = caller, [target.Id] = target });
+
         var now = DateTime.UtcNow;
         var entity = new Report
         {
@@ -62,21 +72,7 @@ public class ReportsService(
         await Context.SaveChangesAsync(ct);
         await PublishQueueUpdatedAsync(ct);
 
-        return new ReportDto
-        {
-            PublicId = entity.PublicId,
-            ReporterPublicId = caller.PublicId,
-            ReporterNickname = caller.Nickname,
-            ReporterDiscriminator = caller.Discriminator,
-            TargetPublicId = target.PublicId,
-            TargetNickname = target.Nickname,
-            TargetDiscriminator = target.Discriminator,
-            TargetAvatarUrl = target.AvatarUrl,
-            Reason = entity.Reason,
-            Status = entity.Status,
-            LinkUrl = entity.LinkUrl,
-            CreationDate = entity.CreationDate,
-        };
+        return ToDto(entity, new Dictionary<int, User> { [caller.Id] = caller, [target.Id] = target });
     }
 
     private async Task<List<ReportDto>> ListStaffAsync(BusMessage message, CancellationToken ct)
