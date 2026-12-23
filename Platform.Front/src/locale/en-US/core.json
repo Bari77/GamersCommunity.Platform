@@ -61,6 +61,16 @@
                 "message": "Site offline — auto refresh in {$PH}s"
             }
         },
+        "success": {
+            "createdMsg": "Your addition has been saved.",
+            "createdTitle": "Added",
+            "deletedMsg": "The deletion went through.",
+            "deletedTitle": "Deleted",
+            "doneMsg": "Your action went through.",
+            "doneTitle": "Done",
+            "savedMsg": "Your changes have been saved.",
+            "savedTitle": "Changes saved"
+        },
         "title": "Gamers Community"
     }
 }

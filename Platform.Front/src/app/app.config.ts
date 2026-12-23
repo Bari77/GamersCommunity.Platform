@@ -14,10 +14,12 @@ import { AuthGuard } from "@core/guards/auth.guard";
 import { UnauthGuard } from "@core/guards/unauth.guard";
 import { authTokenInterceptor } from "@core/interceptors/auth-token.interceptor";
 import { errorInterceptor } from "@core/interceptors/error.interceptor";
+import { successInterceptor } from "@core/interceptors/success.interceptor";
 import { GameRoutesService } from "@core/federation/game-routes.service";
 import { AuthTokenService } from "@core/services/auth-token.service";
 import { PermissionsService } from "@core/services/permissions.service";
 import { RoleService } from "@core/services/role.service";
+import { ShellToastrService } from "@core/services/shell-toastr.service";
 import { NbEvaIconsModule } from "@nebular/eva-icons";
 import { NbRoleProvider, NbSecurityModule } from "@nebular/security";
 import {
@@ -31,6 +33,7 @@ import {
     NbMenuModule,
     NbThemeModule,
     NbToastrModule,
+    NbToastrService,
     NbChatModule,
     NbSelectModule,
     NbCheckboxModule,
@@ -56,7 +59,7 @@ export const appConfig: ApplicationConfig = {
         }),
         provideAnimations(),
         provideRouter(appRoutes, withComponentInputBinding()),
-        provideHttpClient(withInterceptors([errorInterceptor, authTokenInterceptor])),
+        provideHttpClient(withInterceptors([errorInterceptor, successInterceptor, authTokenInterceptor])),
         importProvidersFrom(
             // Nebular UI
             NbThemeModule.forRoot({ name: "cosmic" }),
@@ -85,6 +88,8 @@ export const appConfig: ApplicationConfig = {
             }),
         ),
 
+        // The games inject this one too, so their own toasts are counted.
+        { provide: NbToastrService, useExisting: ShellToastrService },
         { provide: NbRoleProvider, useClass: RoleService },
         PermissionsService,
         AuthGuard,

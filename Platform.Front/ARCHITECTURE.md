@@ -31,6 +31,9 @@ The shell is the **host** application (port **4200**). It owns:
 - Layout (header, footer, splash)
 - Authentication (`AuthTokenService`: access token in memory, refresh cookie held by the Gateway)
 - Global interceptors and security ACL
+- Confirmation toasts: `successInterceptor` confirms every change the Gateway accepts, games included. Changes whose
+  outcome is already on screen (chats, switches, ...) are listed in `success-kind.util.ts`. A page wanting a more precise
+  message shows its own toast as soon as the call answers, and the automatic one gives way
 - Transverse features (`home`, `users`, `games` catalogue)
 - The list of games, read from the Platform at startup
 

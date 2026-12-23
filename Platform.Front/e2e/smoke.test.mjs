@@ -284,7 +284,7 @@ test("A page for members sends the visitor away", async (t) => {
 
 test("A game loads in the shell and shares its Angular", async (t) => {
     const shell = JSON.parse(await readFile(join(ROOT, "fr-FR/remoteEntry.json"), "utf8"));
-    const names = ["@angular/core", "@angular/router"];
+    const names = ["@angular/core", "@angular/router", "@angular/common/http"];
     const remoteEntry = {
         name: "middleEarth",
         exposes: [{ key: "./Routes", outFileName: "Routes.js" }],
@@ -293,9 +293,15 @@ test("A game loads in the shell and shares its Angular", async (t) => {
     // Injecting the shell's router only works when both sides run the same Angular instance.
     const routes = `
         import { inject, ɵɵdefineComponent, ɵɵtext } from "@angular/core";
+        import { HttpClient } from "@angular/common/http";
         import { Router } from "@angular/router";
         class Game {
             router = inject(Router);
+            http = inject(HttpClient);
+            constructor() {
+                this.http.post("${GATEWAY}/api/middleearth/LfgAds/actions/Create", {}).subscribe();
+                this.http.put("${GATEWAY}/api/middleearth/hobbits/1", {}).subscribe();
+            }
             static ɵfac = () => new Game();
             static ɵcmp = ɵɵdefineComponent({
                 type: Game, selectors: [["game"]], decls: 1, vars: 0,
@@ -303,7 +309,12 @@ test("A game loads in the shell and shares its Angular", async (t) => {
             });
         }
         export const middleEarthRoutes = [{ path: "", component: Game }];`;
-    const page = await open(t, "fr-FR/middle-earth");
+    const api = {
+        ...API,
+        "POST /api/middleearth/LfgAds/actions/Create": {},
+        "PUT /api/middleearth/hobbits/1": {},
+    };
+    const page = await open(t, "fr-FR/middle-earth", { api });
     await page.route(`${GAME}/**`, (route) => {
         const headers = { "Access-Control-Allow-Origin": "*" };
         return route.request().url() === `${GAME}/fr-FR/remoteEntry.json`
@@ -315,6 +326,10 @@ test("A game loads in the shell and shares its Angular", async (t) => {
     await page.getByText("Shared router at /").waitFor();
     await page.getByRole("link", { name: "Mon hobbit" }).waitFor();
     await page.getByPlaceholder("Fouiller la Comté").waitFor();
+    // The change of the game is confirmed by the shell, its chat message is not.
+    await page.getByText("Vos modifications sont enregistrées.").waitFor();
+    if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/confirmation.png` });
+    assert.equal(await page.locator("nb-toast").count(), 1);
     assert.deepEqual(page.errors, []);
 });
 
@@ -355,6 +370,7 @@ test("An administrator closes a game and it leaves the site", async (t) => {
     await page.getByRole("button", { name: "Disable" }).click();
 
     await page.getByRole("button", { name: "Enable" }).waitFor();
+    await page.getByText("Your changes have been saved.").waitFor();
     await page.getByRole("link", { name: "Home" }).first().click();
     await page.getByRole("heading", { name: "Games" }).waitFor();
     assert.equal(await page.getByText("Middle-earth").count(), 0);

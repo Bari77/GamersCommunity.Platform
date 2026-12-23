@@ -61,6 +61,16 @@
                 "message": "Site hors ligne — actualisation automatique dans {$PH}s"
             }
         },
+        "success": {
+            "createdMsg": "Votre ajout est enregistré.",
+            "createdTitle": "Ajouté",
+            "deletedMsg": "La suppression est effectuée.",
+            "deletedTitle": "Supprimé",
+            "doneMsg": "Votre action est prise en compte.",
+            "doneTitle": "C'est fait",
+            "savedMsg": "Vos modifications sont enregistrées.",
+            "savedTitle": "Modifications enregistrées"
+        },
         "title": "Gamers Community"
     }
 }
