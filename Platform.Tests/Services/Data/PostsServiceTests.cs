@@ -67,6 +67,20 @@ public class PostsServiceTests
     }
 
     [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task Site_staff_deletes_any_post_but_never_edits_it(int siteRole)
+    {
+        _context.UserSiteRoles.Add(new UserSiteRole { IdUser = 2, IdSiteRole = siteRole });
+        await _context.SaveChangesAsync();
+
+        await Assert.ThrowsAsync<ForbiddenException>(() => SendAsync("Update", Stranger, new { body = "Hacked", idStatus = 2 }, PostId));
+        await SendAsync("Delete", Stranger, id: PostId);
+
+        Assert.Empty(_context.Posts);
+    }
+
+    [Theory]
     [InlineData(null, 1, "BODY_MANDATORY")]
     [InlineData(" ", 1, "BODY_MANDATORY")]
     [InlineData("Hello", 9, "INVALID_STATUS")]
