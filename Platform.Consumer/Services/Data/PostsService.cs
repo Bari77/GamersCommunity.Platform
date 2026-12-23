@@ -11,6 +11,7 @@ namespace Platform.Consumer.Services.Data;
 
 /// <summary>
 /// Posts are public to read. Only their author writes them, and the author is always the caller.
+/// Site moderators can delete any post, but never edit one.
 /// </summary>
 public class PostsService(GamersCommunityDbContext context)
     : GenericDataService<GamersCommunityDbContext, Post>(context, "Posts")
@@ -21,7 +22,7 @@ public class PostsService(GamersCommunityDbContext context)
         {
             "CREATE" => JsonSafe.Serialize(await CreateMineAsync(message, ct)),
             "UPDATE" => JsonSafe.Serialize(await UpdateMineAsync(message, ct)),
-            "DELETE" => JsonSafe.Serialize(await DeleteMineAsync(message, ct)),
+            "DELETE" => JsonSafe.Serialize(await DeleteOneAsync(message, ct)),
             _ => await base.HandleAsync(message, ct),
         };
     }
@@ -46,10 +47,12 @@ public class PostsService(GamersCommunityDbContext context)
         return await UpdateAsync(post.Id, post, ct);
     }
 
-    private async Task<bool> DeleteMineAsync(BusMessage message, CancellationToken ct)
+    private async Task<bool> DeleteOneAsync(BusMessage message, CancellationToken ct)
     {
         var caller = await RequireWriterAsync(message, ct);
-        var post = await ResolveMineAsync(message, caller, ct);
+        var post = await ResolveAsync(message, ct);
+        if (post.IdAuthor != caller.Id)
+            await CallerAuth.RequireSiteRoleAsync(Context, message, SiteRoleCodes.Moderator, ct);
 
         return await DeleteAsync(post.Id, ct);
     }

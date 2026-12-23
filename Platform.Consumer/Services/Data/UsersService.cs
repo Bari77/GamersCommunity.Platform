@@ -104,6 +104,9 @@ public class UsersService(
 
             case "Sanctions":
                 return JsonSafe.Serialize(await CallerSanctionsAsync(message, ct));
+
+            case "IsGameModerator":
+                return JsonSafe.Serialize(await IsGameModeratorAsync(message, ct));
         }
 
         return await base.HandleAsync(message, ct);
@@ -126,6 +129,25 @@ public class UsersService(
             ActiveMute = mute is { EndDate: { } end }
                 ? new ActiveMuteDto { Reason = mute.Entitled, EndDate = end }
                 : null,
+        };
+    }
+
+    /// <summary>
+    /// Tells a game microservice whether the caller may moderate its content: staff of the site, or of
+    /// that game. Roles stay owned by Platform, so the game asks every time. Like <c>Sanctions</c>, this
+    /// action is internal to the bus and not routed by the gateway.
+    /// </summary>
+    private async Task<GameModeratorDto> IsGameModeratorAsync(BusMessage message, CancellationToken ct)
+    {
+        var user = await CallerAuth.RequireUserAsync(Context, message, ct);
+        if (string.IsNullOrEmpty(message.Data))
+            throw new BadRequestException("DATA_MANDATORY", "Data mandatory");
+
+        var gameId = ConsumerParamParser.ToObject<GameModeratorRequest>(message.Data).GameId;
+        return new GameModeratorDto
+        {
+            IsModerator = !await CallerAuth.HasActiveBanAsync(Context, user.Id, ct)
+                && await CallerAuth.ModeratesGameAsync(Context, user.Id, gameId, ct),
         };
     }
 

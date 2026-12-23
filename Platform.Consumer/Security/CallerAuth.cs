@@ -1,6 +1,7 @@
 using GamersCommunity.Core.Exceptions;
 using GamersCommunity.Core.Rabbit;
 using Microsoft.EntityFrameworkCore;
+using Platform.Consumer.Integration;
 using Platform.Database.Context;
 using Platform.Database.Models;
 
@@ -41,6 +42,29 @@ public static class CallerAuth
 
         return required.Equals(SiteRoleCodes.Moderator, StringComparison.OrdinalIgnoreCase)
             && codes.Contains(SiteRoleCodes.Moderator, StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <param name="context">Database context.</param>
+    /// <param name="userId">User whose roles are read.</param>
+    /// <param name="gameId">Microservice id of the game, e.g. <c>chessarena</c>.</param>
+    /// <param name="ct">Cancellation token.</param>
+    public static async Task<bool> ModeratesGameAsync(
+        GamersCommunityDbContext context,
+        int userId,
+        string gameId,
+        CancellationToken ct)
+    {
+        if (SatisfiesSiteRole(await LoadSiteRoleCodesAsync(context, userId, ct), SiteRoleCodes.Moderator))
+            return true;
+
+        var games = await context.UserGameRoles.AsNoTracking()
+            .Where(r => r.IdUser == userId
+                && (r.IdGameRoleNavigation.Code == GameRoleCodes.Admin
+                    || r.IdGameRoleNavigation.Code == GameRoleCodes.Moderator))
+            .Select(r => r.IdGameRoleNavigation.IdGameNavigation.UrlValue)
+            .ToListAsync(ct);
+
+        return games.Any(url => GameRegistry.ToMicroserviceId(url).Equals(gameId, StringComparison.OrdinalIgnoreCase));
     }
 
     public static async Task<List<string>> LoadSiteRoleCodesAsync(
