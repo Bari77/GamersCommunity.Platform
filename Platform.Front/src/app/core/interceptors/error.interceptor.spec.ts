@@ -22,19 +22,32 @@ describe("errorInterceptor", () => {
         });
     });
 
-    function refuse(code: string): void {
+    function refuse(code: string, status = 500): void {
         TestBed.inject(HttpClient)
             .post(url, {})
             .subscribe({ error: () => undefined });
         TestBed.inject(HttpTestingController)
             .expectOne(url)
-            .flush({ Code: code }, { status: 500, statusText: "Internal Server Error" });
+            .flush({ Code: code }, { status, statusText: "Refused" });
     }
 
     it("tells why the chat rules refused a message", () => {
         refuse("MESSAGE_LINK");
         expect(toastr.warning).toHaveBeenCalledOnceWith("Links to this site are not allowed here.", "Message not sent");
         expect(toastr.danger).not.toHaveBeenCalled();
+    });
+
+    it("stays silent while the nickname is asked, whatever the status", () => {
+        refuse("NICKNAME_MANDATORY", 400);
+        refuse("NICKNAME_MANDATORY", 500);
+        expect(toastr.warning).not.toHaveBeenCalled();
+        expect(toastr.danger).not.toHaveBeenCalled();
+    });
+
+    it("shows a refusal as a warning and stays on the page", () => {
+        refuse("FORBIDDEN", 403);
+        expect(toastr.warning).toHaveBeenCalledOnceWith("You do not have the necessary authorizations.", "Access denied");
+        expect(TestBed.inject(Router).navigate).not.toHaveBeenCalled();
     });
 
     it("keeps the general message for any other failure", () => {

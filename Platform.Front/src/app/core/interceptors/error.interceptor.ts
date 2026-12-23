@@ -22,6 +22,11 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                 return throwError(() => error);
             }
 
+            // The profile store opens the nickname prompt.
+            if (error.error?.Code === "NICKNAME_MANDATORY") {
+                return throwError(() => error);
+            }
+
             let msg = $localize`:@@error.httpCode.internalErrorMsg:An error occurred while processing your request. Please try again or contact an administrator.`;
             let title = $localize`:@@error.httpCode.internalErrorTitle:Error`;
 
@@ -63,7 +68,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
             if (error.status < 500) {
                 toastr.warning(msg, title);
-            } else if (error.error.Code !== "NICKNAME_MANDATORY") {
+            } else {
                 toastr.danger(msg, title);
             }
 
