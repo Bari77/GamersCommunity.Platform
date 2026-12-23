@@ -1,6 +1,5 @@
 import { parseUtcDate } from "@shared/utils/utc-date.util";
 import { ConversationDto } from "../dto/conversation.dto";
-import { GuildChannelCrest, parseGuildChannelCrest } from "./guild-channel-crest";
 import { ConversationMember } from "./conversation-member.model";
 
 export class Conversation {
@@ -29,10 +28,6 @@ export class Conversation {
 
     public get membershipLocked(): boolean {
         return this.kind === "guild" || this.kind === "team";
-    }
-
-    public get guildCrest(): GuildChannelCrest | null {
-        return parseGuildChannelCrest(this.pictureUrl);
     }
 
     public static fromDto(dto: ConversationDto): Conversation {

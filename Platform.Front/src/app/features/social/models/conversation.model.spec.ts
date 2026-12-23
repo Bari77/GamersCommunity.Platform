@@ -19,11 +19,11 @@ describe("Conversation", () => {
             displayTitle: "Raid",
             isOwner: false,
             creationDate: "2026-10-12T00:00:00Z",
-            pictureUrl: "wow-crest:v1|https://assets.example.test|Horde|1|#ffffff|0|#ffffff|#000000",
+            pictureUrl: "https://assets.example.test/guild.svg",
         });
         expect(guild.isGroup).toBeTrue();
         expect(guild.membershipLocked).toBeTrue();
-        expect(guild.guildCrest?.faction).toBe("horde");
+        expect(guild.pictureUrl).toBe("https://assets.example.test/guild.svg");
     });
 
     it("updates unread and preview without mutating identity", () => {

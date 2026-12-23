@@ -200,6 +200,7 @@
 .messenger-dock__avatar--img {
     object-fit: cover;
     display: block;
+    background: rgb(12 16 28 / 55%);
 }
 
 .messenger-dock__avatar--header {
@@ -207,12 +208,6 @@
     height: 2rem;
     font-size: 0.8rem;
     flex-shrink: 0;
-}
-
-.messenger-dock__avatar--crest {
-    padding: 0;
-    overflow: hidden;
-    background: rgb(12 16 28 / 55%);
 }
 
 .messenger-dock__messages {

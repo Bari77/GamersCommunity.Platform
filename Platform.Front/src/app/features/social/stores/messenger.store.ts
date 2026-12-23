@@ -51,10 +51,7 @@ export class MessengerStore {
     public readonly selectedPeerPublicId = computed(() => this.selectedConversation()?.peerPublicId ?? "");
     public readonly selectedPeerAvatarUrl = computed(() => {
         const conversation = this.selectedConversation();
-        if (!conversation || conversation.guildCrest) {
-            return conversation?.peerAvatarUrl || "";
-        }
-        return conversation.pictureUrl || conversation.peerAvatarUrl || "";
+        return conversation?.pictureUrl || conversation?.peerAvatarUrl || "";
     });
     public readonly selectedIsGroup = computed(() => this.selectedConversation()?.isGroup ?? false);
     public readonly selectedIsOwner = computed(() => this.selectedConversation()?.isOwner ?? false);
