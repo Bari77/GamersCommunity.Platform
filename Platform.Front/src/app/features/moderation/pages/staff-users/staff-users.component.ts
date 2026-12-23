@@ -3,7 +3,7 @@ import { Component, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
 import { NbButtonModule, NbInputModule, NbSelectModule } from "@nebular/theme";
-import { SkeletonComponent } from "@bari77/gc-ui";
+import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
 import { UserHandleComponent } from "@shared/components/user-handle/user-handle.component";
 import { ModerationNavComponent } from "../../components/moderation-nav/moderation-nav.component";
 import { StaffUsersStore } from "../../stores/staff-users.store";

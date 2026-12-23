@@ -3,7 +3,7 @@ import { Component, effect, inject, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { UsersStore } from "@features/users/stores/users.store";
 import { NbButtonModule, NbSpinnerModule } from "@nebular/theme";
-import { SkeletonComponent } from "@bari77/gc-ui";
+import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
 import { EventRsvpStatusId, EventRsvpStatusIdValue } from "../../models/event-rsvp-status";
 import { EventsUsersInterestsStore } from "../../stores/events-users-interests.store";
 import { EventsStore } from "../../stores/events.store";

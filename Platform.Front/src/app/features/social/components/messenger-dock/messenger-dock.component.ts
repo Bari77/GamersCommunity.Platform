@@ -21,7 +21,7 @@ import {
     NbSpinnerModule,
     NbTooltipModule,
 } from "@nebular/theme";
-import { SkeletonComponent } from "@bari77/gc-ui";
+import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
 import { UserHandleComponent } from "@shared/components/user-handle/user-handle.component";
 import { CreateGroupDialogComponent } from "../create-group-dialog/create-group-dialog.component";
 import { ManageGroupDialogComponent } from "../manage-group-dialog/manage-group-dialog.component";

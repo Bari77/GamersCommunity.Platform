@@ -10,7 +10,7 @@ import {
     notificationSourceLabel,
 } from "@features/notifications/utils/notification-copy.util";
 import { NbButtonModule, NbDialogService, NbIconModule, NbTooltipModule } from "@nebular/theme";
-import { SkeletonComponent } from "@bari77/gc-ui";
+import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
 
 @Component({
     standalone: true,

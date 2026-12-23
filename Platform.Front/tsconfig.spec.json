@@ -4,5 +4,5 @@
         "outDir": "./out-tsc/spec",
         "types": ["jasmine", "@angular/localize"]
     },
-    "include": ["src/**/*.ts", "node_modules/@bari77/gc-sdk/src/**/*.ts"]
+    "include": ["src/**/*.ts", "node_modules/@gamerscommunity-dev/gc-sdk/src/**/*.ts"]
 }

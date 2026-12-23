@@ -2,7 +2,7 @@ import { Component, inject } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { UsersStore } from "@features/users/stores/users.store";
 import { NbButtonModule, NbIconModule, NbSpinnerModule } from "@nebular/theme";
-import { SkeletonComponent } from "@bari77/gc-ui";
+import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
 import { UserHandleComponent } from "@shared/components/user-handle/user-handle.component";
 import { Friend } from "../../models/friend.model";
 import { FriendsStore } from "../../stores/friends.store";

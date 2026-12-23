@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterLink } from "@angular/router";
-import { BreadcrumbComponent } from "@bari77/gc-ui";
+import { BreadcrumbComponent } from "@gamerscommunity-dev/gc-ui";
 import { NbFormFieldModule, NbIconModule, NbInputModule } from "@nebular/theme";
 import { GameLink } from "./game-link.model";
 import { ContextBarState } from "./context-bar-state.model";
@@ -48,14 +48,7 @@ function isGameLinkActive(link: GameLink, url: string): boolean {
     standalone: true,
     selector: "app-context-bar",
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [
-        FormsModule,
-        RouterLink,
-        BreadcrumbComponent,
-        NbFormFieldModule,
-        NbIconModule,
-        NbInputModule,
-    ],
+    imports: [FormsModule, RouterLink, BreadcrumbComponent, NbFormFieldModule, NbIconModule, NbInputModule],
     templateUrl: "./context-bar.component.html",
     styleUrl: "./context-bar.component.scss",
     host: {

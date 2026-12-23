@@ -61,7 +61,7 @@
                         ],
                         "styles": [
                             "node_modules/@nebular/theme/styles/prebuilt/cosmic.css",
-                            "node_modules/@bari77/gc-theme/src/global.scss",
+                            "node_modules/@gamerscommunity-dev/gc-theme/src/global.scss",
                             "src/styles.scss"
                         ]
                     }
@@ -84,7 +84,7 @@
                         ],
                         "styles": [
                             "node_modules/@nebular/theme/styles/prebuilt/cosmic.css",
-                            "node_modules/@bari77/gc-theme/src/global.scss",
+                            "node_modules/@gamerscommunity-dev/gc-theme/src/global.scss",
                             "src/styles.scss"
                         ]
                     },
@@ -138,7 +138,7 @@
                     "options": {
                         "port": 4200,
                         "prebundle": {
-                            "exclude": ["@bari77/gc-sdk"]
+                            "exclude": ["@gamerscommunity-dev/gc-sdk"]
                         }
                     }
                 }

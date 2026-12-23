@@ -38,7 +38,7 @@ import {
     NbSelectModule,
     NbCheckboxModule,
 } from "@nebular/theme";
-import { GC_ENVIRONMENT } from "@bari77/gc-sdk";
+import { GC_ENVIRONMENT } from "@gamerscommunity-dev/gc-sdk";
 import { environment } from "environments/environment";
 import { catchError, firstValueFrom, of, timeout } from "rxjs";
 import { appRoutes } from "./app.routes";

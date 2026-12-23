@@ -22,7 +22,7 @@ import {
     NbUserModule,
 } from "@nebular/theme";
 import { AvatarComponent } from "@shared/components/avatar/avatar.component";
-import { SkeletonComponent } from "@bari77/gc-ui";
+import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
 import { UserHandleComponent } from "@shared/components/user-handle/user-handle.component";
 
 @Component({
