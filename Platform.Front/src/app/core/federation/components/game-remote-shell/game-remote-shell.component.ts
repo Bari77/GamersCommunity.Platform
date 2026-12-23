@@ -1,6 +1,6 @@
 import { Component, signal } from "@angular/core";
 import { RouterOutlet } from "@angular/router";
-import { SkeletonComponent } from "@bari77/gc-ui";
+import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
 
 @Component({
     standalone: true,

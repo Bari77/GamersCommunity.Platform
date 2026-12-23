@@ -15,7 +15,7 @@ import { UsersStore } from "@features/users/stores/users.store";
 import { isUserOnline } from "@features/users/utils/presence.util";
 import { NbButtonModule, NbDialogService, NbIconModule, NbSpinnerModule, NbToastrService } from "@nebular/theme";
 import { GameTileComponent } from "@shared/components/game-tile/game-tile.component";
-import { SkeletonComponent } from "@bari77/gc-ui";
+import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
 import { UserHandleComponent } from "@shared/components/user-handle/user-handle.component";
 import { ResourceUtils } from "@shared/utils/resource.utils";
 import { firstValueFrom } from "rxjs";

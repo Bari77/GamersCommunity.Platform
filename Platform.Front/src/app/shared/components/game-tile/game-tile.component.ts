@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from "@angular/common";
 import { Component, input, output } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { NbIconModule, NbTooltipModule } from "@nebular/theme";
-import { SkeletonComponent } from "@bari77/gc-ui";
+import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
 
 @Component({
     standalone: true,

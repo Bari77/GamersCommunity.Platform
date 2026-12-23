@@ -1,1 +1,1 @@
-export { BaseService } from "@bari77/gc-sdk";
+export { BaseService } from "@gamerscommunity-dev/gc-sdk";

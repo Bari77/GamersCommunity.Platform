@@ -1,6 +1,6 @@
 import { DatePipe } from "@angular/common";
 import { Component, inject } from "@angular/core";
-import { SkeletonComponent } from "@bari77/gc-ui";
+import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
 import { NbButtonModule, NbSpinnerModule } from "@nebular/theme";
 import { ModerationNavComponent } from "../../components/moderation-nav/moderation-nav.component";
 import { StaffGamesStore } from "../../stores/staff-games.store";

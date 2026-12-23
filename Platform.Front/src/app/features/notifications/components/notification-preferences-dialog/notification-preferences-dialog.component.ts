@@ -4,7 +4,7 @@ import { NotificationSourcePreferences } from "@features/notifications/models/no
 import { NotificationKinds } from "@features/notifications/models/notification-kinds";
 import { NotificationPreferencesService } from "@features/notifications/services/notification-preferences.service";
 import { pickLocalized } from "@features/notifications/utils/notification-copy.util";
-import { SkeletonComponent } from "@bari77/gc-ui";
+import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
 import { NbButtonModule, NbCardModule, NbDialogRef, NbIconModule, NbToggleModule } from "@nebular/theme";
 import { firstValueFrom } from "rxjs";
 

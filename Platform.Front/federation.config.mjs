@@ -41,7 +41,7 @@ export default withNativeFederation({
                         strictVersion: true,
                         requiredVersion: "auto",
                     },
-                    "@bari77/gc-ui": {
+                    "@gamerscommunity-dev/gc-ui": {
                         singleton: true,
                         strictVersion: true,
                         requiredVersion: "auto",
@@ -53,8 +53,8 @@ export default withNativeFederation({
     },
 
     skip: [
-        "@bari77/gc-sdk",
-        "@bari77/gc-theme",
+        "@gamerscommunity-dev/gc-sdk",
+        "@gamerscommunity-dev/gc-theme",
         "rxjs/ajax",
         "rxjs/fetch",
         "rxjs/testing",

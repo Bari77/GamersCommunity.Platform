@@ -5,7 +5,7 @@ import { toGameRootPath } from "@features/games/utils/game-url.util";
 import { UsersStore } from "@features/users/stores/users.store";
 import { NbButtonModule, NbCardModule, NbSpinnerModule } from "@nebular/theme";
 import { GameTileComponent } from "@shared/components/game-tile/game-tile.component";
-import { SkeletonComponent } from "@bari77/gc-ui";
+import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
 import { UserHandleComponent } from "@shared/components/user-handle/user-handle.component";
 
 @Component({

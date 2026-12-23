@@ -10,7 +10,7 @@ permissions:
   contents: read
   packages: read
 
-# Prefer a PAT (read:packages) as PACKAGES_READ_TOKEN so CI can install @bari77/* and GamersCommunity.* from other repos.
+# Prefer a PAT (read:packages) as PACKAGES_READ_TOKEN so CI can install @gamerscommunity-dev/* and GamersCommunity.* from other repos.
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -58,11 +58,11 @@ jobs:
         with:
           node-version: "22"
           registry-url: https://npm.pkg.github.com
-          scope: "@bari77"
+          scope: "@gamerscommunity-dev"
           cache: npm
           cache-dependency-path: Platform.Front/package-lock.json
 
-      # @bari77 resolved/integrity may be omitted when local packs poisoned the lock shasums
+      # @gamerscommunity-dev resolved/integrity may be omitted when local packs poisoned the lock shasums
       # (GitHub Packages E409 checksum mismatch). Re-resolve from the registry, then npm ci.
       - name: Install
         run: |

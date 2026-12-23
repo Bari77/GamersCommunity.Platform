@@ -1,6 +1,6 @@
 import { DatePipe, DecimalPipe } from "@angular/common";
 import { Component, computed, inject, LOCALE_ID } from "@angular/core";
-import { SkeletonComponent } from "@bari77/gc-ui";
+import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
 import { NbButtonModule } from "@nebular/theme";
 import { DayBarsComponent, DayValue } from "../../components/day-bars/day-bars.component";
 import { ModerationNavComponent } from "../../components/moderation-nav/moderation-nav.component";

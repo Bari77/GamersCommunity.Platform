@@ -3,7 +3,7 @@ import { Component, effect, inject } from "@angular/core";
 import { Router } from "@angular/router";
 import { PermissionsService } from "@core/services/permissions.service";
 import { NbButtonModule, NbDialogService, NbSelectModule, NbSpinnerModule } from "@nebular/theme";
-import { SkeletonComponent } from "@bari77/gc-ui";
+import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
 import { UserHandleComponent } from "@shared/components/user-handle/user-handle.component";
 import { firstValueFrom } from "rxjs";
 import { SanctionDialogComponent } from "../../components/sanction-dialog/sanction-dialog.component";

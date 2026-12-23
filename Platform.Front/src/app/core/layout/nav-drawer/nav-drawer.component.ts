@@ -1,7 +1,7 @@
 import { DOCUMENT } from "@angular/common";
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, model } from "@angular/core";
 import { NavigationStart, Router, RouterLink, RouterLinkActive } from "@angular/router";
-import { SkeletonComponent } from "@bari77/gc-ui";
+import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
 import { GameMenuItem } from "@features/games/models/game-menu.model";
 import { GamesStore } from "@features/games/stores/games.store";
 import { ModerationReportsBadgeStore } from "@features/moderation/stores/moderation-reports-badge.store";
