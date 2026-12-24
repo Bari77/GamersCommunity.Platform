@@ -116,6 +116,8 @@ export class LoginComponent {
                 return $localize`:@@login.error.locked:Too many attempts. Try again in a few minutes.`;
             case "EMAIL_TAKEN":
                 return $localize`:@@login.error.emailTaken:An account already uses this email.`;
+            case "EMAIL_BANNED":
+                return $localize`:@@login.error.emailBanned:This email belongs to a banned player.`;
             case "INVALID_EMAIL":
                 return $localize`:@@login.error.email:This email is not valid.`;
             case "INVALID_PASSWORD":

@@ -40,7 +40,7 @@ public class ReportsService(
         if (reason.Length is < 8 or > 1000)
             throw new BadRequestException("REASON_MANDATORY", "Reason must be between 8 and 1000 characters");
 
-        var target = await Context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.PublicId == request.TargetPublicId, ct)
+        var target = await Context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.PublicId == request.TargetPublicId && u.DeletedAt == null, ct)
             ?? throw new NotFoundException("NOT_FOUND", "Cannot find ressource");
 
         StaffGuardrails.EnsureNotSelf(caller.Id, target.Id);

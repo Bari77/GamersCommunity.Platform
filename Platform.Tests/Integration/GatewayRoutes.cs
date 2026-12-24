@@ -10,7 +10,8 @@ internal static class GatewayRoutes
     [
         ("INFRA", "Health", ["Check"]),
         ("DATA", "Users", ["Load", "Search", "Get", "Update", "Touch", "StaffList", "StaffGet", "Sanctions"]),
-        ("DATA", "Accounts", ["Register", "Login", "Google", "Refresh", "Logout"]),
+        ("DATA", "Accounts", ["Register", "Login", "Google", "Refresh", "Logout", "Delete"]),
+        ("DATA", "AccountData", ["GetExport", "GetDeletionPreview"]),
         ("DATA", "Countries", ["List"]),
         ("DATA", "GameTypes", ["List"]),
         ("DATA", "Games", ["List", "StaffList", "Update"]),

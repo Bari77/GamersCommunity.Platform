@@ -11,6 +11,7 @@
         "error": {
             "credentials": "Wrong email or password.",
             "email": "This email is not valid.",
+            "emailBanned": "This email belongs to a banned player.",
             "emailTaken": "An account already uses this email.",
             "google": "Google did not confirm this account. Please try again.",
             "locked": "Too many attempts. Try again in a few minutes.",

@@ -139,6 +139,12 @@
                                     This player blocked you. You cannot send whispers in this conversation.
                                 </p>
                             </div>
+                        } @else if (messengerStore.threadBlockState() === "peerDeleted") {
+                            <div class="messenger-dock__block-banner messenger-dock__block-banner--peer" role="status">
+                                <p i18n="@@social.messenger.peerDeleted">
+                                    This player deleted their account. You can no longer write to them.
+                                </p>
+                            </div>
                         }
 
                         @if (messengerStore.threadLoadingOlder()) {

@@ -128,7 +128,7 @@ public class FriendsService(
             throw new BadRequestException("INVALID_RECEIVER", "Cannot friend yourself");
 
         var receiver = await Context.Users.AsNoTracking()
-            .FirstOrDefaultAsync(u => u.Id == request.IdFriendReceive, ct)
+            .FirstOrDefaultAsync(u => u.Id == request.IdFriendReceive && u.DeletedAt == null, ct)
             ?? throw new NotFoundException("RECEIVER_NOT_FOUND", "Receiver not found");
 
         var existing = await Context.Friends

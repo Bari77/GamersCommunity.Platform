@@ -27,7 +27,7 @@ public class UserGameRolesService(GamersCommunityDbContext context) : IBusServic
             throw new BadRequestException("DATA_MANDATORY", "Data mandatory");
 
         var request = ConsumerParamParser.ToObject<UpdateGameRoleRequest>(message.Data);
-        var target = await context.Users.FirstOrDefaultAsync(u => u.PublicId == request.TargetPublicId, ct)
+        var target = await context.Users.FirstOrDefaultAsync(u => u.PublicId == request.TargetPublicId && u.DeletedAt == null, ct)
             ?? throw new NotFoundException("NOT_FOUND", "Cannot find ressource");
 
         var game = await context.Games.AsNoTracking()

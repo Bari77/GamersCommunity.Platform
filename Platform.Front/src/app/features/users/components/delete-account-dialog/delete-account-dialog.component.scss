@@ -1,0 +1,52 @@
+nb-card {
+    width: min(36rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: 0;
+}
+
+h4 {
+    margin: 0 0 0.5rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+ul {
+    margin: 0;
+    padding-left: 1.1rem;
+}
+
+.outcome {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.groups {
+    margin-bottom: 1.25rem;
+}
+
+.hint {
+    margin: 0.5rem 0 1.25rem;
+    opacity: 0.7;
+    font-size: 0.9rem;
+}
+
+.field-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: rgb(180 190 220 / 80%);
+}
+
+nb-card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+@media (width <= 30rem) {
+    .outcome {
+        grid-template-columns: 1fr;
+    }
+}

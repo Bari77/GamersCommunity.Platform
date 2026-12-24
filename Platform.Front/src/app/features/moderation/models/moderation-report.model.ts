@@ -1,3 +1,4 @@
+import { deletedUserLabel } from "@features/users/utils/deleted-user.util";
 import { parseUtcDate } from "@shared/utils/utc-date.util";
 import { ReportDto } from "../dto/report.dto";
 
@@ -18,11 +19,11 @@ export class ModerationReport {
     ) {}
 
     public get targetLabel(): string {
-        return `${this.targetNickname}#${this.targetDiscriminator}`;
+        return this.targetNickname ? `${this.targetNickname}#${this.targetDiscriminator}` : deletedUserLabel();
     }
 
     public get reporterLabel(): string {
-        return `${this.reporterNickname}#${this.reporterDiscriminator}`;
+        return this.reporterNickname ? `${this.reporterNickname}#${this.reporterDiscriminator}` : deletedUserLabel();
     }
 
     public static fromDto(dto: ReportDto): ModerationReport {

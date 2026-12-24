@@ -20,6 +20,12 @@ export const usersRoutes: Routes = [
         canActivate: [AuthGuard],
     },
     {
+        path: "deleted",
+        data: { breadcrumb: $localize`:@@core.breadcrumb.users.deleted:Account deleted` },
+        loadComponent: () =>
+            import("./pages/account-deleted/account-deleted.component").then((m) => m.AccountDeletedComponent),
+    },
+    {
         path: "search",
         data: { breadcrumb: $localize`:@@core.breadcrumb.users.search:Player search` },
         loadComponent: () => import("./pages/user-search/user-search.component").then((m) => m.UserSearchComponent),

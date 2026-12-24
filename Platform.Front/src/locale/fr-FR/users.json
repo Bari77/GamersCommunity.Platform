@@ -1,5 +1,59 @@
 {
     "users": {
+        "account": {
+            "delete": "Supprimer mon compte",
+            "deleteAction": " Supprimer… ",
+            "deleteHint": "Sur le site et dans tous les jeux, immédiatement et sans retour possible.",
+            "export": "Télécharger mes données",
+            "exportAction": " Télécharger ",
+            "exportHint": "Votre profil, vos messages, vos amis et vos fiches de chaque jeu, dans un seul fichier.",
+            "exportPartialMsg": "Ces jeux n'ont pas répondu : {$games}. Réessayez plus tard pour avoir aussi leurs données.",
+            "exportPartialTitle": "Fichier incomplet",
+            "exportedMsg": "Le fichier est dans vos téléchargements.",
+            "exportedTitle": "Données téléchargées",
+            "title": "Mes données et mon compte"
+        },
+        "deleted": {
+            "home": "Retour à l'accueil",
+            "message": " Vos données sont effacées du site et de vos jeux, et vous êtes déconnecté de tous vos appareils. Merci d'avoir joué avec nous. ",
+            "title": "Votre compte est supprimé"
+        },
+        "deletedAccount": "Compte supprimé",
+        "deletion": {
+            "cancel": " Garder mon compte ",
+            "confirm": " Supprimer mon compte ",
+            "erased": {
+                "friends": "amis et notifications",
+                "media": "photos, vidéos et liens",
+                "posts": "publications et annonces",
+                "profile": "profil, e-mail et avatar",
+                "sheets": "fiches et personnages",
+                "title": "Effacé partout"
+            },
+            "error": {
+                "google": "Ce n'est pas le compte Google avec lequel vous vous connectez ici.",
+                "lastAdmin": "Vous êtes le seul administrateur du site. Nommez-en un autre d'abord.",
+                "password": "Mot de passe incorrect.",
+                "unknown": "Votre compte n'a pas été supprimé. Réessayez."
+            },
+            "google": "Reconnectez-vous avec Google, pour confirmer",
+            "googleConfirmed": "Google a confirmé que c'est bien vous.",
+            "groups": {
+                "disbanded": "{$START_TAG_STRONG}{$INTERPOLATION}{$CLOSE_TAG_STRONG} ({$INTERPOLATION_1}) sera dissous : vous y êtes seul. ",
+                "hint": " Vous préférez quelqu'un d'autre ? Changez de chef sur la page du groupe avant de supprimer votre compte. ",
+                "title": "Les groupes que vous dirigez",
+                "transferred": "{$START_TAG_STRONG}{$INTERPOLATION}{$CLOSE_TAG_STRONG} ({$INTERPOLATION_1}) passera à {$START_TAG_STRONG}{$INTERPOLATION_2}{$CLOSE_TAG_STRONG}. "
+            },
+            "intro": " Votre compte est effacé {$START_TAG_STRONG}immédiatement et pour toujours{$CLOSE_TAG_STRONG}. Pensez à télécharger vos données avant. ",
+            "kept": {
+                "messages": " vos messages privés et de groupe, signés « Compte supprimé » ",
+                "sanctions": "les sanctions et signalements, pendant 12 mois",
+                "title": "Gardé sans votre nom"
+            },
+            "password": " Votre mot de passe, pour confirmer ",
+            "title": "Supprimer mon compte",
+            "unavailable": " Sans réponse : {$INTERPOLATION}. Si vous y dirigez un groupe, il passera au membre le plus gradé. Vos données y seront effacées dès le retour du jeu. "
+        },
         "nicknameDialog": {
             "cancel": "Annuler",
             "confirm": "Confirmer",

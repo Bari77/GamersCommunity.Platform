@@ -16,6 +16,7 @@
             },
             "profile": "Mon profil",
             "users": {
+                "deleted": "Compte supprimé",
                 "profile": "Profil",
                 "search": "Recherche de joueurs"
             }

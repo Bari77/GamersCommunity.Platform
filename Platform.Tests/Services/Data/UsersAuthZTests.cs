@@ -26,6 +26,7 @@ public class UsersAuthZTests : IClassFixture<FakeDataset>
         var service = CreateUsers(ctx);
         var keycloak = Guid.NewGuid();
 
+        await AddAccountAsync(ctx, keycloak);
         var json = await service.HandleAsync(LoadMessage(keycloak, "Nova"), CancellationToken.None);
         var session = JsonConvert.DeserializeObject<SessionUserDto>(json);
 
@@ -38,11 +39,22 @@ public class UsersAuthZTests : IClassFixture<FakeDataset>
     public async Task Load_Signup_TakesTheMailOfTheToken()
     {
         var ctx = _dataset.CreateFakeContext();
-        var message = LoadMessage(new CallerIdentity { Subject = Guid.NewGuid().ToString(), Email = "nova@example.test" }, "Nova");
+        var accountId = Guid.NewGuid();
+        await AddAccountAsync(ctx, accountId);
+        var message = LoadMessage(new CallerIdentity { Subject = accountId.ToString(), Email = "nova@example.test" }, "Nova");
 
         var session = JsonConvert.DeserializeObject<SessionUserDto>(await CreateUsers(ctx).HandleAsync(message));
 
         Assert.Equal("nova@example.test", session!.Mail);
+    }
+
+    [Fact]
+    public async Task Load_WithTheTokenOfADeletedAccount_IsRefused()
+    {
+        var ctx = new FakeDataset().CreateFakeContext();
+        var message = LoadMessage(Guid.NewGuid(), "Nova");
+
+        Assert.Equal("SESSION_EXPIRED", (await Assert.ThrowsAsync<UnauthorizedException>(() => CreateUsers(ctx).HandleAsync(message))).Code);
     }
 
     [Fact]
@@ -132,6 +144,12 @@ public class UsersAuthZTests : IClassFixture<FakeDataset>
                 },
             }),
             new NoopUserIdentityPublisher());
+
+    private static async Task AddAccountAsync(GamersCommunityDbContext ctx, Guid id)
+    {
+        ctx.Accounts.Add(new Account { Id = id });
+        await ctx.SaveChangesAsync();
+    }
 
     private static BusMessage LoadMessage(Guid keycloak, string? nickname = null) =>
         LoadMessage(new CallerIdentity { Subject = keycloak.ToString("D") }, nickname);

@@ -72,6 +72,7 @@
                 "tooltip": "Group members"
             },
             "newMessages": "New messages",
+            "peerDeleted": "This player deleted their account. You can no longer write to them.",
             "realtime": {
                 "connecting": "Connecting to live whispers…",
                 "offline": "Live whispers are unavailable. Sending is disabled until the link is restored."

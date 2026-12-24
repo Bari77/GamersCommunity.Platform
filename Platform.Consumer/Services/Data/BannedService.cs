@@ -106,7 +106,7 @@ public class BannedService(
             throw new BadRequestException("INVALID_END", "Ban end date must be in the future");
         }
 
-        var target = await Context.Users.FirstOrDefaultAsync(u => u.PublicId == request.TargetPublicId, ct)
+        var target = await Context.Users.FirstOrDefaultAsync(u => u.PublicId == request.TargetPublicId && u.DeletedAt == null, ct)
             ?? throw new NotFoundException("NOT_FOUND", "Cannot find ressource");
 
         await StaffGuardrails.EnsureCanSanctionAsync(Context, caller, target, ct);
@@ -178,6 +178,9 @@ public class BannedService(
 
         entity.RevokedAt = DateTime.UtcNow;
         entity.ModificationDate = DateTime.UtcNow;
+        if (entity.Kind == SanctionKinds.Ban)
+            Context.BannedEmails.RemoveRange(await Context.BannedEmails.Where(b => b.IdUser == target.Id).ToListAsync(ct));
+
         await Context.SaveChangesAsync(ct);
 
         return new SanctionDto

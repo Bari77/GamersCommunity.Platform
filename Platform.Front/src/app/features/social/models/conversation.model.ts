@@ -1,3 +1,4 @@
+import { deletedUserLabel } from "@features/users/utils/deleted-user.util";
 import { parseUtcDate } from "@shared/utils/utc-date.util";
 import { ConversationDto } from "../dto/conversation.dto";
 import { ConversationMember } from "./conversation-member.model";
@@ -30,12 +31,17 @@ export class Conversation {
         return this.kind === "guild" || this.kind === "team";
     }
 
+    /** The other player deleted their account: the messages stay, without a name and without an answer. */
+    public get isPeerDeleted(): boolean {
+        return !this.isGroup && this.peerId != null && !this.peerNickname;
+    }
+
     public static fromDto(dto: ConversationDto): Conversation {
         const kind = dto.kind === "guild" || dto.kind === "group" || dto.kind === "team" ? dto.kind : "dm";
         return new Conversation(
             dto.publicId ?? "",
             kind,
-            dto.displayTitle || dto.title || "",
+            dto.displayTitle || dto.title || deletedUserLabel(),
             dto.title?.trim() ? dto.title : null,
             dto.pictureUrl?.trim() ? dto.pictureUrl : null,
             !!dto.isOwner,

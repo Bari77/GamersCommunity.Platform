@@ -1,6 +1,7 @@
 import { HttpClient } from "@angular/common/http";
 import { computed, inject, Injectable, signal } from "@angular/core";
 import { AccessTokenDto } from "@core/dto/access-token.dto";
+import { AccountConfirmation } from "@core/models/account-confirmation.model";
 import { Session } from "@core/models/session.model";
 import { environment } from "environments/environment";
 import { catchError, finalize, map, Observable, of, shareReplay, tap } from "rxjs";
@@ -36,6 +37,11 @@ export class AuthTokenService {
 
     public logout(): Observable<void> {
         return this.post<null>("logout").pipe(map(() => this.$session.set(null)));
+    }
+
+    /** Deletes the account for good. A player without a password confirms with a new Google credential. */
+    public deleteAccount(confirmation: AccountConfirmation): Observable<void> {
+        return this.post<null>("delete", confirmation).pipe(map(() => this.$session.set(null)));
     }
 
     /** The bearer value to send, or null when the visitor has no usable session. */

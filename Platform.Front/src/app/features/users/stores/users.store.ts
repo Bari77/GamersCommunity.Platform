@@ -1,5 +1,6 @@
 import { computed, effect, inject, Injectable, signal, untracked } from "@angular/core";
 import { Router } from "@angular/router";
+import { AccountConfirmation } from "@core/models/account-confirmation.model";
 import { Session } from "@core/models/session.model";
 import { AuthTokenService } from "@core/services/auth-token.service";
 import { PermissionsService } from "@core/services/permissions.service";
@@ -15,6 +16,7 @@ import {
     shareReplay,
     Subscriber,
     switchMap,
+    tap,
     throwError,
 } from "rxjs";
 import { NicknameDialogComponent } from "../components/nickname-dialog/nickname-dialog.component";
@@ -161,6 +163,10 @@ export class UsersStore {
                 }),
             )
             .subscribe(() => this.setSession(null));
+    }
+
+    public deleteAccount(confirmation: AccountConfirmation): Observable<void> {
+        return this.authToken.deleteAccount(confirmation).pipe(tap(() => this.setSession(null)));
     }
 
     public updateUser(data: UpdateUserRequestDto): Observable<User> {

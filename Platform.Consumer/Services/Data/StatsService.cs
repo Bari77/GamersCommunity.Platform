@@ -60,7 +60,7 @@ public class StatsService(GamersCommunityDbContext context, IGameStatsReader gam
     private async Task<CommunityStatsDto> CommunityAsync(DateTime now, CancellationToken ct)
     {
         var today = DateOnly.FromDateTime(now);
-        var users = context.Users.AsNoTracking();
+        var users = context.Users.AsNoTracking().Where(u => u.DeletedAt == null);
         var activity = context.UserActivityDays.AsNoTracking();
 
         return new CommunityStatsDto

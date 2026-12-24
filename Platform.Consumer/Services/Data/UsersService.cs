@@ -76,6 +76,10 @@ public class UsersService(
                     throw new BadRequestException("NICKNAME_MANDATORY", "Nickname mandatory");
                 }
 
+                // The token of a deleted account stays valid a few minutes: it must not bring the player back.
+                if (!await Context.Accounts.AnyAsync(a => a.Id == idKeycloak, ct))
+                    throw new UnauthorizedException("SESSION_EXPIRED", "This account no longer exists");
+
                 user = new()
                 {
                     IdKeycloak = idKeycloak,
@@ -166,7 +170,7 @@ public class UsersService(
             : ConsumerParamParser.ToObject<StaffListRequest>(message.Data);
 
         var take = request.Take is > 0 and <= 50 ? request.Take : 25;
-        var users = Context.Users.AsNoTracking();
+        var users = Context.Users.AsNoTracking().Where(u => u.DeletedAt == null);
 
         if (!string.IsNullOrWhiteSpace(request.Query))
         {
@@ -319,7 +323,7 @@ public class UsersService(
         }
 
         var hashIndex = query.IndexOf('#');
-        var users = Context.Users.AsNoTracking();
+        var users = Context.Users.AsNoTracking().Where(u => u.DeletedAt == null);
 
         if (hashIndex >= 0)
         {
@@ -358,6 +362,9 @@ public class UsersService(
     private async Task<PublicUserProfile> GetPublicAsync(BusMessage message, CancellationToken ct)
     {
         var entity = await ResolveAsync(message, ct);
+        if (entity.DeletedAt is not null)
+            throw new NotFoundException("NOT_FOUND", "Cannot find ressource");
+
         return PublicUserProfile.FromEntity(entity);
     }
 

@@ -6,7 +6,9 @@ import { switchMap } from "rxjs";
 
 export const authTokenInterceptor: HttpInterceptorFn = (req, next) => {
     // These calls rely on the session cookie, and the refresh call itself must not recurse here.
-    if (req.url.startsWith(`${environment.apiUrl}/auth/`)) {
+    // Deleting the account is the exception: it acts on the signed-in player.
+    const isAuthCall = req.url.startsWith(`${environment.apiUrl}/auth/`);
+    if (isAuthCall && !req.url.endsWith("/auth/delete")) {
         return next(req);
     }
 

@@ -28,7 +28,7 @@ public class UserSiteRolesService(GamersCommunityDbContext context) : IBusServic
 
         var request = ConsumerParamParser.ToObject<UpdateSiteRoleRequest>(message.Data);
         var code = request.Code?.Trim().ToLowerInvariant() ?? "";
-        var target = await context.Users.FirstOrDefaultAsync(u => u.PublicId == request.TargetPublicId, ct)
+        var target = await context.Users.FirstOrDefaultAsync(u => u.PublicId == request.TargetPublicId && u.DeletedAt == null, ct)
             ?? throw new NotFoundException("NOT_FOUND", "Cannot find ressource");
 
         await StaffGuardrails.EnsureCanChangeSiteRoleAsync(context, target.Id, code, ct);

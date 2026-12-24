@@ -1,0 +1,115 @@
+<nb-card>
+    <nb-card-header i18n="@@users.deletion.title">Delete my account</nb-card-header>
+    <nb-card-body>
+        <p i18n="@@users.deletion.intro">
+            Your account is erased
+            <strong>at once and for good</strong>
+            . Remember to download your data first.
+        </p>
+
+        <div class="outcome">
+            <section>
+                <h4 i18n="@@users.deletion.erased.title">Erased everywhere</h4>
+                <ul>
+                    <li i18n="@@users.deletion.erased.profile">profile, email and avatar</li>
+                    <li i18n="@@users.deletion.erased.sheets">sheets and characters</li>
+                    <li i18n="@@users.deletion.erased.posts">posts and ads</li>
+                    <li i18n="@@users.deletion.erased.media">photos, videos and links</li>
+                    <li i18n="@@users.deletion.erased.friends">friends and notifications</li>
+                </ul>
+            </section>
+            <section>
+                <h4 i18n="@@users.deletion.kept.title">Kept without your name</h4>
+                <ul>
+                    <li i18n="@@users.deletion.kept.messages">
+                        your private and group messages, signed “Deleted account”
+                    </li>
+                    <li i18n="@@users.deletion.kept.sanctions">sanctions and reports, for 12 months</li>
+                </ul>
+            </section>
+        </div>
+
+        @if (preview(); as details) {
+            @if (details.leaderships.length > 0) {
+                <section class="groups">
+                    <h4 i18n="@@users.deletion.groups.title">Groups you lead</h4>
+                    <ul>
+                        @for (item of details.leaderships; track $index) {
+                            <li>
+                                @if (item.successor) {
+                                    <ng-container i18n="@@users.deletion.groups.transferred">
+                                        <strong>{{ item.group }}</strong>
+                                        ({{ item.game }}) goes to
+                                        <strong>{{ item.successor }}</strong>
+                                        .
+                                    </ng-container>
+                                } @else {
+                                    <ng-container i18n="@@users.deletion.groups.disbanded">
+                                        <strong>{{ item.group }}</strong>
+                                        ({{ item.game }}) is disbanded: nobody else is in it.
+                                    </ng-container>
+                                }
+                            </li>
+                        }
+                    </ul>
+                    <p class="hint" i18n="@@users.deletion.groups.hint">
+                        You would rather have someone else? Change the leader on the page of the group before you delete
+                        your account.
+                    </p>
+                </section>
+            }
+            @if (details.unavailableGames.length > 0) {
+                <p class="hint" i18n="@@users.deletion.unavailable">
+                    {{ details.unavailableGames.join(", ") }} did not answer. If you lead a group there, it goes to its
+                    highest-ranked member. Your data there is erased as soon as the game is back.
+                </p>
+            }
+
+            @if (error(); as message) {
+                <nb-alert status="danger" role="alert">{{ message }}</nb-alert>
+            }
+
+            @if (details.hasPassword) {
+                <form id="delete-account" (ngSubmit)="submit()">
+                    <label class="field-label" for="delete-password" i18n="@@users.deletion.password">
+                        Your password, to confirm
+                    </label>
+                    <input
+                        id="delete-password"
+                        type="password"
+                        autocomplete="current-password"
+                        nbInput
+                        fullWidth
+                        [formControl]="password"
+                    />
+                </form>
+            } @else if (credential()) {
+                <p role="status" i18n="@@users.deletion.googleConfirmed">Google confirmed that it is you.</p>
+            } @else {
+                <p class="field-label" i18n="@@users.deletion.google">Sign in with Google again, to confirm</p>
+                <app-google-button (signedIn)="credential.set($event)" />
+            }
+        } @else {
+            <div aria-busy="true">
+                <gc-skeleton width="10rem" height="1rem" />
+                <gc-skeleton width="100%" height="2.5rem" />
+            </div>
+        }
+    </nb-card-body>
+    <nb-card-footer>
+        <button type="button" nbButton ghost [disabled]="deleting()" (click)="cancel()" i18n="@@users.deletion.cancel">
+            Keep my account
+        </button>
+        <button
+            type="button"
+            nbButton
+            status="danger"
+            [disabled]="!confirmed() || deleting()"
+            [nbSpinner]="deleting()"
+            (click)="submit()"
+            i18n="@@users.deletion.confirm"
+        >
+            Delete my account
+        </button>
+    </nb-card-footer>
+</nb-card>

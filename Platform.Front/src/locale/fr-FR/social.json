@@ -72,6 +72,7 @@
                 "tooltip": "Membres du groupe"
             },
             "newMessages": "Nouveaux messages",
+            "peerDeleted": "Ce joueur a supprimé son compte. Vous ne pouvez plus lui écrire.",
             "realtime": {
                 "connecting": "Connexion aux whispers en direct…",
                 "offline": "Les whispers en direct sont indisponibles. L’envoi est désactivé jusqu’au rétablissement de la liaison."

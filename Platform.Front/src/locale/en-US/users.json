@@ -1,5 +1,59 @@
 {
     "users": {
+        "account": {
+            "delete": "Delete my account",
+            "deleteAction": " Delete… ",
+            "deleteHint": "On the site and in every game, at once and for good.",
+            "export": "Download my data",
+            "exportAction": " Download ",
+            "exportHint": " Your profile, messages, friends and the sheets of every game, in a single file. ",
+            "exportPartialMsg": "These games did not answer: {$games}. Try again later to get their data too.",
+            "exportPartialTitle": "Incomplete file",
+            "exportedMsg": "The file is in your downloads.",
+            "exportedTitle": "Data downloaded",
+            "title": "My data and my account"
+        },
+        "deleted": {
+            "home": "Back to the home page",
+            "message": " Your data is erased from the site and from your games, and you are signed out of all your devices. Thank you for playing with us. ",
+            "title": "Your account is deleted"
+        },
+        "deletedAccount": "Deleted account",
+        "deletion": {
+            "cancel": " Keep my account ",
+            "confirm": " Delete my account ",
+            "erased": {
+                "friends": "friends and notifications",
+                "media": "photos, videos and links",
+                "posts": "posts and ads",
+                "profile": "profile, email and avatar",
+                "sheets": "sheets and characters",
+                "title": "Erased everywhere"
+            },
+            "error": {
+                "google": "This is not the Google account you sign in with here.",
+                "lastAdmin": "You are the only administrator of the site. Name another one first.",
+                "password": "Wrong password.",
+                "unknown": "Your account was not deleted. Please try again."
+            },
+            "google": "Sign in with Google again, to confirm",
+            "googleConfirmed": "Google confirmed that it is you.",
+            "groups": {
+                "disbanded": "{$START_TAG_STRONG}{$INTERPOLATION}{$CLOSE_TAG_STRONG} ({$INTERPOLATION_1}) is disbanded: nobody else is in it. ",
+                "hint": " You would rather have someone else? Change the leader on the page of the group before you delete your account. ",
+                "title": "Groups you lead",
+                "transferred": "{$START_TAG_STRONG}{$INTERPOLATION}{$CLOSE_TAG_STRONG} ({$INTERPOLATION_1}) goes to {$START_TAG_STRONG}{$INTERPOLATION_2}{$CLOSE_TAG_STRONG} . "
+            },
+            "intro": " Your account is erased {$START_TAG_STRONG}at once and for good{$CLOSE_TAG_STRONG} . Remember to download your data first. ",
+            "kept": {
+                "messages": " your private and group messages, signed “Deleted account” ",
+                "sanctions": "sanctions and reports, for 12 months",
+                "title": "Kept without your name"
+            },
+            "password": " Your password, to confirm ",
+            "title": "Delete my account",
+            "unavailable": " {$INTERPOLATION} did not answer. If you lead a group there, it goes to its highest-ranked member. Your data there is erased as soon as the game is back. "
+        },
         "nicknameDialog": {
             "cancel": "Cancel",
             "confirm": " Confirm ",
