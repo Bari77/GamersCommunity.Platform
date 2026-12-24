@@ -13,6 +13,21 @@
             "exportedTitle": "Data downloaded",
             "title": "My data and my account"
         },
+        "banned": {
+            "contest": "Contest the decision",
+            "contestAction": "Write an email",
+            "contestHint": " Write to {$INTERPOLATION} with your nickname, {$INTERPOLATION_1}. A person reviews the decision and answers you. You can also go to court. ",
+            "contestSubject": "Ban of {$handle}",
+            "deletionHint": " If you delete your account, the ban goes on for this email. ",
+            "leave": "Log out",
+            "permanent": "No end date",
+            "reason": "Reason",
+            "rule": "Rule",
+            "since": "Since",
+            "terms": "(terms, article 3)",
+            "title": "Your account is banned",
+            "until": "Until"
+        },
         "deleted": {
             "home": "Back to the home page",
             "message": " Your data is erased from the site and from your games, and you are signed out of all your devices. Thank you for playing with us. ",
@@ -93,6 +108,22 @@
             "openProfile": "View profile",
             "resultsFor": "Results for",
             "title": "Player search"
+        },
+        "terms": {
+            "accept": " Accept and continue ",
+            "change": {
+                "age": "The site is reserved for people aged 15 and over.",
+                "conduct": " The rules of conduct are written down. If a moderator acts, you receive the reason and you can contest it. ",
+                "data": "The privacy policy says which data is kept, and for how long."
+            },
+            "failed": "Your answer was not saved. Please try again.",
+            "intro": "Please read and accept them to keep using your account.",
+            "read": "Read the terms",
+            "readPrivacy": "Read the privacy policy",
+            "refusal": " Without your agreement, your account can no longer be used. You can take your data and delete your account, or log out and decide later. ",
+            "refuse": " Refuse ",
+            "title": "The terms of the site have changed",
+            "underAge": "You must be at least 15 to use an account. You can take your data and delete your account below."
         }
     }
 }

@@ -28,12 +28,12 @@ export class StaffUserDetailStore {
         }
     }
 
-    public async mute(reason: string, endDate: Date): Promise<void> {
-        await this.createSanction("mute", reason, endDate);
+    public async mute(rule: string, reason: string, endDate: Date): Promise<void> {
+        await this.createSanction("mute", rule, reason, endDate);
     }
 
-    public async ban(reason: string, endDate: Date | null): Promise<void> {
-        await this.createSanction("ban", reason, endDate);
+    public async ban(rule: string, reason: string, endDate: Date | null): Promise<void> {
+        await this.createSanction("ban", rule, reason, endDate);
     }
 
     public async revoke(publicId: string): Promise<void> {
@@ -78,7 +78,7 @@ export class StaffUserDetailStore {
         }
     }
 
-    private async createSanction(kind: string, entitled: string, endDate: Date | null): Promise<void> {
+    private async createSanction(kind: string, rule: string, entitled: string, endDate: Date | null): Promise<void> {
         const user = this.$detail();
         if (!user) {
             return;
@@ -89,6 +89,7 @@ export class StaffUserDetailStore {
                 this.sanctions.create({
                     targetPublicId: user.publicId,
                     kind,
+                    rule,
                     entitled,
                     endDate: endDate?.toISOString() ?? null,
                 }),

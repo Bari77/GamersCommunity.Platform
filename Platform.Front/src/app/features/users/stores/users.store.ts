@@ -1,7 +1,10 @@
 import { computed, effect, inject, Injectable, signal, untracked } from "@angular/core";
 import { Router } from "@angular/router";
 import { AccountConfirmation } from "@core/models/account-confirmation.model";
+import { GoogleSignInExtra } from "@core/models/google-sign-in-extra.model";
 import { Session } from "@core/models/session.model";
+import { TermsAcceptance } from "@core/models/terms-acceptance.model";
+import { LEGAL_VERSION } from "@core/constants/legal.constants";
 import { AuthTokenService } from "@core/services/auth-token.service";
 import { PermissionsService } from "@core/services/permissions.service";
 import { NbDialogService, NbMenuItem } from "@nebular/theme";
@@ -35,6 +38,8 @@ export class UsersStore {
     public readonly fullNickname = computed(() => `${this.$user()?.nickname}#${this.$user()?.discriminator}`);
     public readonly menuItems = computed(() => this.getMenuItems());
     public readonly isStaff = computed(() => this.permissionsService.isStaff());
+    /** The session is open, only to show the ban and let the player take or erase their data. */
+    public readonly banned = computed(() => this.$banned());
     public readonly activeMute = computed(() => this.$user()?.activeMute ?? null);
 
     private readonly authToken = inject(AuthTokenService);
@@ -45,6 +50,7 @@ export class UsersStore {
 
     private readonly $loading = signal<boolean>(false);
     private readonly $user = signal<User | null>(null);
+    private readonly $banned = signal(false);
     private readonly $sessionResolved = signal(false);
     private nicknameDialogRef: ReturnType<NbDialogService["open"]> | null = null;
     private pendingLoad: { accountId: string; request: Observable<void> } | null = null;
@@ -76,7 +82,9 @@ export class UsersStore {
         if (
             !this.rolesEqual(current.siteRoles, refreshed.siteRoles) ||
             !this.gameRolesEqual(current.gameRoles, refreshed.gameRoles) ||
-            !this.activeMuteEqual(current.activeMute, refreshed.activeMute)
+            !this.activeMuteEqual(current.activeMute, refreshed.activeMute) ||
+            current.termsRequired !== refreshed.termsRequired ||
+            current.ageRequired !== refreshed.ageRequired
         ) {
             this.setSession(
                 new User(
@@ -91,6 +99,8 @@ export class UsersStore {
                     refreshed.siteRoles,
                     refreshed.gameRoles,
                     refreshed.activeMute,
+                    refreshed.termsRequired,
+                    refreshed.ageRequired,
                 ),
             );
             return;
@@ -110,12 +120,15 @@ export class UsersStore {
                     current.siteRoles,
                     current.gameRoles,
                     current.activeMute,
+                    current.termsRequired,
+                    current.ageRequired,
                 ),
             );
         }
     }
 
     public closeSession(): void {
+        this.$banned.set(false);
         this.setSession(null);
         this.authToken
             .logout()
@@ -134,7 +147,7 @@ export class UsersStore {
         } catch (err: unknown) {
             const code = (err as { error?: { Code?: string } })?.error?.Code;
             if (code === "BANNED") {
-                this.closeSession();
+                this.enterBan();
             }
         }
     }
@@ -143,12 +156,17 @@ export class UsersStore {
         return this.signIn(this.authToken.login(email, password));
     }
 
-    public signup(email: string, password: string): Observable<void> {
-        return this.signIn(this.authToken.register(email, password));
+    public signup(email: string, password: string, terms: TermsAcceptance): Observable<void> {
+        return this.signIn(this.authToken.register(email, password, terms));
     }
 
-    public loginWithGoogle(credential: string, password?: string): Observable<void> {
-        return this.signIn(this.authToken.loginWithGoogle(credential, password));
+    public loginWithGoogle(credential: string, extra?: GoogleSignInExtra): Observable<void> {
+        return this.signIn(this.authToken.loginWithGoogle(credential, extra));
+    }
+
+    /** Accepts the terms shown on screen, with the birth date when the age was never confirmed. */
+    public acceptTerms(birthDate: string | null): Observable<void> {
+        return this.usersService.acceptTerms(LEGAL_VERSION, birthDate).pipe(map((user) => this.setSession(user)));
     }
 
     public logout(): void {
@@ -166,7 +184,12 @@ export class UsersStore {
     }
 
     public deleteAccount(confirmation: AccountConfirmation): Observable<void> {
-        return this.authToken.deleteAccount(confirmation).pipe(tap(() => this.setSession(null)));
+        return this.authToken.deleteAccount(confirmation).pipe(
+            tap(() => {
+                this.$banned.set(false);
+                this.setSession(null);
+            }),
+        );
     }
 
     public updateUser(data: UpdateUserRequestDto): Observable<User> {
@@ -209,13 +232,15 @@ export class UsersStore {
         return ids;
     }
 
-    /** Opens a session then its profile. Without a profile (nickname refused, ban), the session is closed. */
+    /** Opens a session then its profile. Without a profile (nickname refused), the session is closed. */
     private signIn(request: Observable<Session>): Observable<void> {
         return request.pipe(
             switchMap((session) =>
                 this.loadProfile(session.accountId).pipe(
                     catchError((err: unknown) => {
-                        this.closeSession();
+                        if (!this.$banned()) {
+                            this.closeSession();
+                        }
                         return throwError(() => err);
                     }),
                 ),
@@ -260,7 +285,7 @@ export class UsersStore {
                     },
                     error: async (err) => {
                         if (err.error?.Code === "BANNED") {
-                            this.closeSession();
+                            this.enterBan();
                             sub.error(err);
                             sub.complete();
                             return;
@@ -317,7 +342,18 @@ export class UsersStore {
         );
     }
 
+    /** Keeps the session, which still gives access to the ban and to the data of the player. */
+    private enterBan(): void {
+        this.setSession(null);
+        this.$banned.set(true);
+        void this.router.navigate(["/users/banned"]);
+    }
+
     private syncUser(session: Session | null): void {
+        if (session && this.$banned()) {
+            return;
+        }
+
         // The same account with a fresher token keeps its profile.
         if (session && this.$user()?.idKeycloak !== session.accountId) {
             this.loadProfile(session.accountId).subscribe({
@@ -328,6 +364,7 @@ export class UsersStore {
         }
 
         if (!session) {
+            this.$banned.set(false);
             this.setSession(null);
         }
         this.$sessionResolved.set(true);

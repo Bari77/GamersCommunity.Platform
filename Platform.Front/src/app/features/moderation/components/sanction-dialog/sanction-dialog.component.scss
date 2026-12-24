@@ -1,6 +1,6 @@
 nb-card {
     max-width: 28rem;
-    min-width: 22rem;
+    width: min(28rem, 92vw);
 }
 
 .field-label {
@@ -20,4 +20,10 @@ nb-card-footer {
     display: flex;
     justify-content: flex-end;
     gap: 0.5rem;
+}
+
+.field-hint {
+    margin: 0.35rem 0 0;
+    color: rgb(180 190 220 / 80%);
+    font-size: 0.85rem;
 }

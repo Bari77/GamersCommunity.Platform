@@ -25,6 +25,7 @@ Reuse `Banned` (`BeginDate`, `EndDate`, `Entitled`, `IdModo`, `IdUserBan`). Add:
 - [x] `RevokedAt` to lift a sanction without deleting history
 - [x] Mute: moderator + admin, duration required
 - [x] Ban: admin only, temporary or permanent
+- [x] `Rule`: the broken rule of the terms of use, required and shown to the player with the reason
 
 ## E3 — Staff user directory
 
@@ -45,6 +46,7 @@ Reuse `Banned` (`BeginDate`, `EndDate`, `Entitled`, `IdModo`, `IdUserBan`). Add:
 - [x] From staff profile or a report: temporary (`EndDate`) or permanent (`EndDate` null)
 - [x] Banned account: `Users.Load` → `BANNED` + session cut
 - [x] Lift ban = set `RevokedAt`
+- [x] Screen `/users/banned`: reason, rule, dates (`AccountData.GetBan`), how to contest, data export and account deletion
 
 ## E6 — Ranks (admin only)
 
@@ -59,6 +61,9 @@ Reuse `Banned` (`BeginDate`, `EndDate`, `Entitled`, `IdModo`, `IdUserBan`). Add:
 - [x] “Report” on public profile (DM entry later)
 - [x] “Report” on a public chat message of a game: the game quotes the message (`IPlatformReportsClient`); one open report per reporter and message
 - [x] Queue `/moderation/reports` → mute or ban
+- [x] Every report names the broken rule and gives details (8 to 1000 characters)
+- [x] The reporter is notified on receipt, then of the decision
+- [x] `/legal/report`: anyone reports a content without an account (`Reports.Submit`, rate limited). The page shows a reference; no email is sent, staff answers from a prefilled email
 
 ## Site permission matrix
 
@@ -79,8 +84,9 @@ Staff checks run in the Consumer (Gateway has no role notion today): Private + `
 | Resource                      | Public            | Private (auth) | Staff                         |
 | ----------------------------- | ----------------- | -------------- | ----------------------------- |
 | Users                         | Load, Search, Get | Update, Touch  | StaffList                     |
-| Reports                       | —                 | Create         | List, Update                  |
+| Reports                       | Submit            | Create         | List, Update                  |
 | Sanctions (`Banned`)          | —                 | —              | List, Create, Update (revoke) |
+| AccountData                   | —                 | GetBan         | —                             |
 | UserSiteRoles / UserGameRoles | —                 | —              | Update (admin)                |
 
 ## Out of scope

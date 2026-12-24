@@ -7,8 +7,11 @@
             "signup": "S'inscrire"
         },
         "anyAccount": "Pas encore de compte ?",
+        "birthDate": "Date de naissance",
+        "birthDateHint": "Sert seulement à vérifier que vous avez 15 ans. Elle n'est pas conservée.",
         "email": "E-mail",
         "error": {
+            "birthDate": "Indiquez votre date de naissance.",
             "credentials": "E-mail ou mot de passe incorrect.",
             "email": "Cet e-mail n'est pas valide.",
             "emailBanned": "Cet e-mail est celui d'un joueur banni.",
@@ -16,7 +19,12 @@
             "google": "Google n'a pas confirmé ce compte. Réessayez.",
             "locked": "Trop de tentatives. Réessayez dans quelques minutes.",
             "password": "Le mot de passe doit contenir au moins 8 caractères.",
+            "terms": "Acceptez les conditions d'utilisation pour créer votre compte.",
+            "underAge": "Vous devez avoir au moins 15 ans pour créer un compte. Le compte n'est pas créé et rien n'est enregistré.",
             "unknown": "La connexion n'a pas abouti. Réessayez."
+        },
+        "google": {
+            "signup": "Il manque deux réponses pour créer votre compte avec Google."
         },
         "hasAccount": "Déjà un compte ?",
         "link": {
@@ -25,6 +33,12 @@
         "or": "ou",
         "password": "Mot de passe",
         "signupTitle": "Créer un compte",
+        "terms": {
+            "accept": "J'accepte les",
+            "privacy": "politique de confidentialité",
+            "read": "et j'ai lu la",
+            "terms": "conditions d'utilisation"
+        },
         "title": "Connexion"
     }
 }

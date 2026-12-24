@@ -38,6 +38,7 @@
         },
         "mute": {
             "bannerTitle": "A moderator muted you",
+            "contest": "Contest this decision",
             "until": "Until {$INTERPOLATION}"
         },
         "nav": {
@@ -47,21 +48,28 @@
             "users": " Users "
         },
         "report": {
-            "reason": "Why are you reporting this player?",
             "sent": "Thanks, the staff will review it.",
-            "sentTitle": "Report sent",
-            "submit": " Send report ",
-            "title": "Report {$INTERPOLATION}"
+            "sentTitle": "Report sent"
         },
         "reports": {
             "actioned": "Actioned",
+            "answer": {
+                "actioned": "Hello, a person examined your report {$reference} and we acted on the content. Thank you. You can contest this decision by answering this message, or go to court.",
+                "dismissed": "Hello, a person examined your report {$reference}. We did not find a breach of our rules or of the law, so the content stays online. You can contest this decision by answering this message, or go to court.",
+                "subject": "Your report {$reference}"
+            },
             "by": "Reported by",
+            "details": " Details from the reporter: ",
             "dismiss": " Dismiss ",
             "dismissed": "Dismissed",
             "empty": "No reports in this queue.",
             "lead": "Review player reports, then mute, ban, or dismiss.",
+            "markActioned": " Content dealt with ",
             "open": "Open",
-            "title": "Reports"
+            "page": "Page of the site",
+            "sendDecision": " Send the decision by email ",
+            "title": "Reports",
+            "visitor": "(visitor without an account)"
         },
         "role": {
             "admin": "Admin",
@@ -78,7 +86,10 @@
             "none": "None",
             "permanent": "Permanent",
             "permanentShort": "permanent",
-            "reason": "Reason"
+            "reason": "Reason",
+            "reasonHint": " The player will read this text. Do not name the person who reported them. ",
+            "rule": "Broken rule",
+            "rulePlaceholder": "Pick a rule"
         },
         "stats": {
             "active30Days": "Active over 30 days",

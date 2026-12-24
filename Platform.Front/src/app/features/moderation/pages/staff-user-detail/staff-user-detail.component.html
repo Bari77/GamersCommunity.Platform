@@ -122,7 +122,12 @@
                                 @if (row.active) {
                                     <span class="pill" i18n="@@moderation.sanction.active">active</span>
                                 }
-                                <p>{{ row.entitled }}</p>
+                                <p>
+                                    @if (ruleLabel(row.rule); as rule) {
+                                        <strong>{{ rule }}.</strong>
+                                    }
+                                    {{ row.entitled }}
+                                </p>
                                 <p class="friend-row__status">
                                     {{ row.beginDate | date: "medium" }}
                                     @if (row.endDate) {

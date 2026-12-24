@@ -38,18 +38,42 @@
             @for (report of store.rows(); track report.publicId) {
                 <li class="report-card">
                     <div class="report-card__head">
-                        <button type="button" class="report-card__target" (click)="openUser(report.targetPublicId)">
-                            <app-user-handle
-                                [nickname]="report.targetNickname"
-                                [discriminator]="report.targetDiscriminator"
-                            />
-                        </button>
+                        @if (report.hasTarget) {
+                            <button type="button" class="report-card__target" (click)="openUser(report.targetPublicId)">
+                                <app-user-handle
+                                    [nickname]="report.targetNickname"
+                                    [discriminator]="report.targetDiscriminator"
+                                />
+                            </button>
+                        } @else {
+                            <strong i18n="@@moderation.reports.page">Page of the site</strong>
+                        }
                         <span>{{ report.creationDate | date: "medium" }}</span>
                     </div>
+                    @if (ruleLabel(report); as rule) {
+                        <p>
+                            <strong>{{ rule }}</strong>
+                        </p>
+                    }
                     <p>{{ report.reason }}</p>
+                    @if (report.details) {
+                        <p>
+                            <span class="report-card__meta" i18n="@@moderation.reports.details">
+                                Details from the reporter:
+                            </span>
+                            {{ report.details }}
+                        </p>
+                    }
                     <p class="report-card__meta">
                         <span i18n="@@moderation.reports.by">Reported by</span>
-                        {{ report.reporterLabel }}
+                        @if (report.isFromVisitor) {
+                            @if (report.visitorName) {
+                                {{ report.visitorName }}
+                            }
+                            <span i18n="@@moderation.reports.visitor">(visitor without an account)</span>
+                        } @else {
+                            {{ report.reporterLabel }}
+                        }
                         @if (report.linkUrl) {
                             ·
                             <a [href]="report.linkUrl">{{ report.linkUrl }}</a>
@@ -57,26 +81,39 @@
                     </p>
                     @if (report.status === "open") {
                         <div class="detail-actions">
-                            <button
-                                type="button"
-                                nbButton
-                                size="small"
-                                status="warning"
-                                (click)="sanction(report, 'mute')"
-                                i18n="@@moderation.action.mute"
-                            >
-                                Mute
-                            </button>
-                            @if (permissions.canBan()) {
+                            @if (report.hasTarget) {
                                 <button
                                     type="button"
                                     nbButton
                                     size="small"
-                                    status="danger"
-                                    (click)="sanction(report, 'ban')"
-                                    i18n="@@moderation.action.ban"
+                                    status="warning"
+                                    (click)="sanction(report, 'mute')"
+                                    i18n="@@moderation.action.mute"
                                 >
-                                    Ban
+                                    Mute
+                                </button>
+                                @if (permissions.canBan()) {
+                                    <button
+                                        type="button"
+                                        nbButton
+                                        size="small"
+                                        status="danger"
+                                        (click)="sanction(report, 'ban')"
+                                        i18n="@@moderation.action.ban"
+                                    >
+                                        Ban
+                                    </button>
+                                }
+                            } @else {
+                                <button
+                                    type="button"
+                                    nbButton
+                                    size="small"
+                                    status="primary"
+                                    (click)="markActioned(report)"
+                                    i18n="@@moderation.reports.markActioned"
+                                >
+                                    Content dealt with
                                 </button>
                             }
                             <button
@@ -90,6 +127,18 @@
                             >
                                 Dismiss
                             </button>
+                        </div>
+                    } @else if (report.visitorEmail) {
+                        <div class="detail-actions">
+                            <a
+                                nbButton
+                                size="small"
+                                status="primary"
+                                [href]="answerLink(report)"
+                                i18n="@@moderation.reports.sendDecision"
+                            >
+                                Send the decision by email
+                            </a>
                         </div>
                     }
                 </li>

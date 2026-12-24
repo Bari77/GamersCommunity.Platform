@@ -3,7 +3,7 @@ import { Component, effect, inject } from "@angular/core";
 import { Router } from "@angular/router";
 import { PermissionsService } from "@core/services/permissions.service";
 import { NbButtonModule, NbDialogService, NbSelectModule, NbSpinnerModule } from "@nebular/theme";
-import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
+import { CONDUCT_LABELS, ConductRule, SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
 import { UserHandleComponent } from "@shared/components/user-handle/user-handle.component";
 import { firstValueFrom } from "rxjs";
 import { SanctionDialogComponent } from "../../components/sanction-dialog/sanction-dialog.component";
@@ -36,6 +36,7 @@ export class StaffReportsComponent {
 
     public status = this.store.status();
 
+    private readonly labels = inject(CONDUCT_LABELS);
     private readonly reportsBadge = inject(ModerationReportsBadgeStore);
     private readonly router = inject(Router);
     private readonly dialogs = inject(NbDialogService);
@@ -64,8 +65,27 @@ export class StaffReportsComponent {
         void this.store.reload();
     }
 
+    public ruleLabel(report: ModerationReport): string | null {
+        return this.labels.rules[report.rule as ConductRule] ?? null;
+    }
+
+    /** The site sends no email: the moderator answers from their own mailbox, with the text ready. */
+    public answerLink(report: ModerationReport): string {
+        const subject = $localize`:@@moderation.reports.answer.subject:Your report ${report.reference}:reference:`;
+        const body =
+            report.status === "dismissed"
+                ? $localize`:@@moderation.reports.answer.dismissed:Hello, a person examined your report ${report.reference}:reference:. We did not find a breach of our rules or of the law, so the content stays online. You can contest this decision by answering this message, or go to court.`
+                : $localize`:@@moderation.reports.answer.actioned:Hello, a person examined your report ${report.reference}:reference: and we acted on the content. Thank you. You can contest this decision by answering this message, or go to court.`;
+        return `mailto:${report.visitorEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }
+
     public openUser(publicId: string): void {
         void this.router.navigate(["/moderation/users", publicId]);
+    }
+
+    /** For a page: the content is dealt with where it is, then the report is closed. */
+    public async markActioned(report: ModerationReport): Promise<void> {
+        await this.store.updateStatus(report.publicId, "actioned");
     }
 
     public async dismiss(report: ModerationReport): Promise<void> {
@@ -87,6 +107,7 @@ export class StaffReportsComponent {
             this.sanctions.create({
                 targetPublicId: report.targetPublicId,
                 kind,
+                rule: result.rule,
                 entitled: result.reason,
                 endDate: result.endDate?.toISOString() ?? null,
             }),

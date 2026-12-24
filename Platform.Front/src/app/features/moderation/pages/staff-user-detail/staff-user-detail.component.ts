@@ -6,7 +6,7 @@ import { PermissionsService } from "@core/services/permissions.service";
 import { GamesStore } from "@features/games/stores/games.store";
 import { UsersStore } from "@features/users/stores/users.store";
 import { NbButtonModule, NbDialogService, NbSelectModule, NbSpinnerModule } from "@nebular/theme";
-import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
+import { CONDUCT_LABELS, ConductRule, SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
 import { UserHandleComponent } from "@shared/components/user-handle/user-handle.component";
 import { firstValueFrom } from "rxjs";
 import { SanctionDialogComponent } from "../../components/sanction-dialog/sanction-dialog.component";
@@ -40,6 +40,7 @@ export class StaffUserDetailComponent {
 
     public readonly games = computed(() => (this.gamesStore.gameTypes.value() ?? []).flatMap((type) => type.games));
 
+    private readonly labels = inject(CONDUCT_LABELS);
     private readonly dialogs = inject(NbDialogService);
 
     public constructor() {
@@ -74,6 +75,10 @@ export class StaffUserDetailComponent {
         await this.store.setGameRole(urlValue, code || null);
     }
 
+    public ruleLabel(rule: string | null): string | null {
+        return this.labels.rules[rule as ConductRule] ?? null;
+    }
+
     public async openSanction(kind: "mute" | "ban"): Promise<void> {
         const user = this.store.detail();
         if (!user || this.isSelf()) {
@@ -91,9 +96,9 @@ export class StaffUserDetailComponent {
             return;
         }
         if (kind === "mute") {
-            await this.store.mute(result.reason, result.endDate ?? new Date(Date.now() + 86_400_000));
+            await this.store.mute(result.rule, result.reason, result.endDate ?? new Date(Date.now() + 86_400_000));
         } else {
-            await this.store.ban(result.reason, result.endDate);
+            await this.store.ban(result.rule, result.reason, result.endDate);
         }
     }
 

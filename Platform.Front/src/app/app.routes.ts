@@ -31,6 +31,10 @@ export const appRoutes: Routes = [
         loadChildren: () => import("./features/moderation/moderation.routes").then((r) => r.moderationRoutes),
     },
     {
+        path: "legal",
+        loadChildren: () => import("./features/legal/legal.routes").then((r) => r.legalRoutes),
+    },
+    {
         path: "offline",
         loadComponent: () =>
             import("@core/layout/splash/components/offline/offline.component").then((m) => m.OfflineComponent),

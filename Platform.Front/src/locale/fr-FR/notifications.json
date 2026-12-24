@@ -1,5 +1,21 @@
 {
     "notifications": {
+        "contentRemoved": {
+            "body": "{$game} : {$explanation}",
+            "title": "Un modérateur a supprimé un de vos contenus"
+        },
+        "decision": {
+            "content": "Votre contenu",
+            "contest": "Pas d'accord ? Écrivez à {$INTERPOLATION} : une personne réexamine la décision. Vous pouvez aussi saisir un tribunal.",
+            "date": "Date",
+            "explanation": "Explication",
+            "moderator": "Un modérateur, de sa propre initiative",
+            "origin": "Origine",
+            "reference": "Référence",
+            "reported": "Un signalement, examiné par une personne",
+            "rule": "Règle",
+            "until": "Jusqu'au"
+        },
         "empty": "Aucune notification pour le moment.",
         "friendAccepted": {
             "body": "{$name} a accepté votre demande",
@@ -18,6 +34,20 @@
             "intro": " Choisissez ce qui arrive dans votre cloche. Les messages de modération arrivent toujours. ",
             "platform": "Communauté",
             "title": "Réglages des notifications"
+        },
+        "report": {
+            "actioned": {
+                "body": "Une personne l'a examiné et a pris une mesure. Merci.",
+                "title": "Nous avons agi sur votre signalement"
+            },
+            "dismissed": {
+                "body": "Une personne l'a examiné et n'a pas constaté de manquement aux règles.",
+                "title": "Votre signalement est clos"
+            },
+            "received": {
+                "body": "Un modérateur va l'examiner. Vous recevrez la décision ici.",
+                "title": "Signalement reçu"
+            }
         },
         "sanction": {
             "mute": {

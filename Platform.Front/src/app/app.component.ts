@@ -8,6 +8,7 @@ import { AuthTokenService } from "@core/services/auth-token.service";
 import { MuteBannerComponent } from "@features/moderation/components/mute-banner/mute-banner.component";
 import { MessengerDockComponent } from "@features/social/components/messenger-dock/messenger-dock.component";
 import { MessengerRealtimeService } from "@features/social/services/messenger-realtime.service";
+import { TermsGateComponent } from "@features/users/components/terms-gate/terms-gate.component";
 import { PresenceHeartbeatService } from "@features/users/services/presence-heartbeat.service";
 import { NbLayoutModule } from "@nebular/theme";
 import { exhaustMap, interval } from "rxjs";
@@ -24,6 +25,7 @@ import { exhaustMap, interval } from "rxjs";
         MuteBannerComponent,
         ContextBarComponent,
         NavDrawerComponent,
+        TermsGateComponent,
     ],
     templateUrl: "./app.component.html",
     styleUrl: "./app.component.scss",

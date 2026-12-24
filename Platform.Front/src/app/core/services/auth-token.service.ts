@@ -2,7 +2,9 @@ import { HttpClient } from "@angular/common/http";
 import { computed, inject, Injectable, signal } from "@angular/core";
 import { AccessTokenDto } from "@core/dto/access-token.dto";
 import { AccountConfirmation } from "@core/models/account-confirmation.model";
+import { TermsAcceptance } from "@core/models/terms-acceptance.model";
 import { Session } from "@core/models/session.model";
+import { GoogleSignInExtra } from "@core/models/google-sign-in-extra.model";
 import { environment } from "environments/environment";
 import { catchError, finalize, map, Observable, of, shareReplay, tap } from "rxjs";
 
@@ -26,13 +28,16 @@ export class AuthTokenService {
         return this.open("login", { email, password });
     }
 
-    public register(email: string, password: string): Observable<Session> {
-        return this.open("register", { email, password });
+    public register(email: string, password: string, terms: TermsAcceptance): Observable<Session> {
+        return this.open("register", { email, password, ...terms });
     }
 
-    /** The password is only needed to link Google to an account that already uses the same email. */
-    public loginWithGoogle(credential: string, password?: string): Observable<Session> {
-        return this.open("google", { credential, password });
+    /**
+     * The password is only needed to link Google to an account that already uses the same email, and the terms to
+     * create an account.
+     */
+    public loginWithGoogle(credential: string, extra: GoogleSignInExtra = {}): Observable<Session> {
+        return this.open("google", { credential, ...extra });
     }
 
     public logout(): Observable<void> {

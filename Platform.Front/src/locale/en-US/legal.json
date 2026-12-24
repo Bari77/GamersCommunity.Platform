@@ -1,0 +1,274 @@
+{
+    "legal": {
+        "nav": {
+            "label": "Legal pages",
+            "notice": "Legal notice",
+            "privacy": "Privacy",
+            "report": "Report a content",
+            "terms": "Terms"
+        },
+        "notice": {
+            "brands": {
+                "fan": " GamersCommunity is an unofficial fan site. It is not affiliated with, endorsed or sponsored by the publishers of the games it presents. The notice of each publisher is at the bottom of the pages of its game. ",
+                "owners": " Trademarks and images belong to their owners. A rights holder can ask for a removal at the contact address. ",
+                "title": "Games and trademarks"
+            },
+            "contact": {
+                "report": " To report a content, use the “Report” button or the report form, open to everyone, even without an account. ",
+                "title": "Contact point",
+                "who": " The address {$INTERPOLATION} is the single contact point of the site, for players and for authorities (articles 11 and 12 of Regulation (EU) 2022/2065). A person reads the messages. You can write in French or in English. "
+            },
+            "host": {
+                "title": "Host",
+                "who": " OVH SAS, 2 rue Kellermann, 59100 Roubaix, France. RCS Lille Métropole 424 761 419. "
+            },
+            "publisher": {
+                "contact": "Contact: {$INTERPOLATION}",
+                "law": " In accordance with article 1-1 of French law no. 2004-575 of 21 June 2004, the publisher's identity has been given to the host. ",
+                "title": "Publisher",
+                "who": " GamersCommunity is a free site, published by a private individual on a non-professional basis. "
+            },
+            "title": "Legal notice"
+        },
+        "privacy": {
+            "automatic": {
+                "filter": " Public chats refuse on their own the forbidden words, some links and repeated messages. No sanction is automatic: a person always decides. ",
+                "title": "Automatic decisions"
+            },
+            "changes": {
+                "notice": "An important change is announced on the site before it applies.",
+                "title": "Changes"
+            },
+            "controller": {
+                "title": "Who is responsible",
+                "who": "{$INTERPOLATION}, publisher of GamersCommunity. Contact: {$INTERPOLATION_1}."
+            },
+            "data": {
+                "required": " The email and the password are needed to create an account without Google. The rest of your sheets is optional. Your date of birth is used to work out your age when you sign up and is not kept. ",
+                "table": {
+                    "activity1": "Days on which you signed in",
+                    "activity2": "Usage figures",
+                    "activity3": " Legitimate interest: knowing whether the site is used ",
+                    "age1": " Confirmation of the minimum age, version of the terms you accepted and date ",
+                    "age2": "Checking the sign-up conditions",
+                    "age3": "Legitimate interest",
+                    "google1": " Google identifier and email, if you use this button ",
+                    "google2": "Signing you in",
+                    "google3": "Contract",
+                    "head1": "Data",
+                    "head2": "What it is for",
+                    "head3": "Legal basis",
+                    "ip1": "IP address",
+                    "ip2": "Limiting abuse",
+                    "ip3": "Legitimate interest: security",
+                    "login1": " Email, password (hashed, unreadable to us), open sessions ",
+                    "login2": "Signing you in",
+                    "login3": "Contract",
+                    "moderation1": "Reports, sanctions and their reasons",
+                    "moderation2": "Moderating the site",
+                    "moderation3": "Legitimate interest: protecting players",
+                    "notifications1": "Notifications and preferences",
+                    "notifications2": "Letting you know",
+                    "notifications3": "Contract",
+                    "profile1": "Nickname, avatar, last connection",
+                    "profile2": "Your public profile",
+                    "profile3": "Contract",
+                    "sheets1": " Game sheets: characters, in-game names, ranks, presentation, links, photos, videos ",
+                    "sheets2": "Your public sheets",
+                    "sheets3": "Contract",
+                    "social1": " Friends, private and group messages, chats, posts, applications, answers to events ",
+                    "social2": "Your exchanges",
+                    "social3": "Contract",
+                    "visitor1": " Name and email of a visitor who reports a content without an account ",
+                    "visitor2": "Answering the report",
+                    "visitor3": "Legitimate interest: handling reports"
+                },
+                "title": "The data and its use"
+            },
+            "recipients": {
+                "authorities": "when the law requires it.",
+                "authoritiesLead": "The authorities,",
+                "google": "if you choose “Continue with Google”.",
+                "googleLead": "Google,",
+                "host": ", which hosts the server, located in France.",
+                "hostLead": "OVH SAS",
+                "images": " Some images come from other sites: the image libraries of some games, and the image addresses added by players. Your browser connects to them directly, and these sites receive your IP address. Some may be outside the European Union. ",
+                "leaders": "for the applications and posts of their group.",
+                "leadersLead": "The leaders of a guild or a team,",
+                "staff": "of the site and of the games, for moderation.",
+                "staffLead": "The moderators and administrators",
+                "title": "Who receives data",
+                "videos": " Videos and live streams from Twitch, YouTube, Vimeo and Dailymotion only load after your click, or if you chose to always load them. These services may then set their own trackers, under their own rules. "
+            },
+            "retention": {
+                "table": {
+                    "account1": " Account, sheets, posts, chats, notifications ",
+                    "account2": " Until the account is deleted, or until you erase them ",
+                    "ban1": " Fingerprint of the email of an account banned then deleted ",
+                    "ban2": " Until the ban ends. It does not reveal the address ",
+                    "head1": "Data",
+                    "head2": "Duration",
+                    "ip1": "IP address used to limit abuse",
+                    "ip2": "In memory, a few minutes",
+                    "logs1": "Web server logs",
+                    "logs2": "No log of IP addresses is kept",
+                    "messages1": " Private and group messages after the account is deleted ",
+                    "messages2": " Kept for the other members, under the name “Deleted account” ",
+                    "moderation1": "Sanctions and reports",
+                    "moderation2": " While the account exists, then 12 months without your name or email ",
+                    "session1": "Sign-in session",
+                    "session2": "30 days after your last visit",
+                    "visitor1": " Name and email of a visitor who reported a content ",
+                    "visitor2": "12 months after the decision"
+                },
+                "title": "For how long"
+            },
+            "rights": {
+                "banned": "both buttons are on the screen shown when you sign in.",
+                "bannedLead": "Banned account:",
+                "cnil": " If the answer does not suit you, you can refer to the CNIL, the French data protection authority. ",
+                "list": " You can access your data, correct it, erase it, get it back, limit its use or object to it. ",
+                "other": " {$INTERPOLATION}. Answer within one month at most. You may be asked to prove that the account is yours. ",
+                "otherLead": "Other request, or account out of reach:",
+                "parents": " you can ask for the deletion of your child's account at the same address. ",
+                "parentsLead": "Parents:",
+                "self": " Profile, “My data and my account”. The deletion is immediate and final. ",
+                "selfLead": "Download or delete:",
+                "title": "Your rights"
+            },
+            "storage": {
+                "consent": " These items are needed by the site or by a setting you chose. They do not require consent. The site uses no ads and no external audience measurement. ",
+                "table": {
+                    "cookie1": "gc_refresh (cookie)",
+                    "cookie2": "Keeping you signed in",
+                    "cookie3": "30 days, renewed at each visit",
+                    "head1": "Name",
+                    "head2": "Role",
+                    "head3": "Duration",
+                    "preferences1": "Preferences in your browser",
+                    "preferences2": " Position of the messenger button, welcome message of a game already closed, video sites to always load ",
+                    "preferences3": "Until you erase them"
+                },
+                "title": "Cookies and storage"
+            },
+            "summary": " The site keeps what it needs to run your account, your sheets and your exchanges. It shows no ads, sells no data and does not follow you elsewhere. You can download your data or delete your account from your profile. ",
+            "summaryLead": "In short.",
+            "title": "Privacy policy",
+            "visible": {
+                "advice": " Do not write in your presentation what you do not want to make public: name, address, health, opinions. ",
+                "public": " Your nickname, avatar, last connection and game sheets are visible to everyone, even without an account. Your email is never shown. Your private messages are visible to the members of the conversation and encrypted in the database. Moderators have no screen to read them. ",
+                "title": "What others see"
+            }
+        },
+        "report": {
+            "email": "Your email",
+            "emailHint": " Name and email are optional if the content shows the exploitation of a minor. They are erased 12 months after the decision. ",
+            "emergency": "Immediate danger: call 17 or 112.",
+            "error": {
+                "email": "This email is not valid.",
+                "goodFaith": " Tick this box to send the report. ",
+                "link": " Give the full address of the page. ",
+                "name": "Give your name.",
+                "reason": " Explain in 8 to 1000 characters. ",
+                "rule": "Pick a reason."
+            },
+            "goodFaith": " I believe in good faith that this information is accurate and complete. ",
+            "intro": " Open to everyone, without an account. You receive a reference as soon as it is sent, then the decision. ",
+            "link": "Address of the page",
+            "name": "Your name",
+            "reason": "Why is this content illegal?",
+            "receipt": {
+                "again": " Send another report ",
+                "anonymous": " A moderator reads it. Without an email, we cannot send you the decision. ",
+                "member": "A moderator reads it. The decision will reach your bell.",
+                "reference": " Reference {$INTERPOLATION}, {$INTERPOLATION_1}. ",
+                "title": "Report received",
+                "visitor": " A moderator reads it and answers you by email. Note the reference: no automatic message is sent. "
+            },
+            "rule": "What is the problem?",
+            "rulePlaceholder": "Pick a reason",
+            "submit": " Send the report ",
+            "title": "Report a content"
+        },
+        "terms": {
+            "account": {
+                "text": " You must be at least 15. An account is personal. Keep your password secret and give a valid email. An account opened by someone younger will be deleted. ",
+                "title": "2. Your account"
+            },
+            "changes": {
+                "text": " An important change is presented to you when you sign in. You must accept it to keep using your account. Otherwise, you can download your data and delete your account. ",
+                "title": "10. Changes to the terms"
+            },
+            "conduct": {
+                "also": " It is also forbidden to get around a sanction, to attack the site or to extract its data in bulk. ",
+                "cheating": " cheats, and sales of accounts or services forbidden by the publisher of the game; ",
+                "harassment": "insults, threats or harassment;",
+                "hate": " hateful or discriminatory statements, or the glorification of crimes or terrorism; ",
+                "illegal": "any other illegal content.",
+                "intro": "It is forbidden to publish or send:",
+                "privacy": "private information about someone without their consent;",
+                "rights": "content you have no rights to, or the identity of someone else;",
+                "sexual": "sexual content, and any content that exploits or endangers a minor;",
+                "spam": "spam, scams or advertising;",
+                "title": "3. The rules of conduct"
+            },
+            "content": {
+                "text": " Your content remains yours. You allow the site to store and display it, free of charge, worldwide, as long as it is published there and only to run the service. You are responsible for what you publish. ",
+                "title": "4. Your content"
+            },
+            "contest": {
+                "text": " Write to {$INTERPOLATION} with your nickname and the decision concerned. A person reviews it and answers you with their reasons. You can also go to court. ",
+                "title": "7. Contesting a decision"
+            },
+            "law": {
+                "text": " French law applies, without depriving you of the protections of your country of residence. Before any legal action, write to {$INTERPOLATION} to look for an agreement. ",
+                "title": "11. Applicable law"
+            },
+            "leaving": {
+                "text": " You can delete your account at any time from your profile. The deletion is immediate and final. The privacy policy says what remains. ",
+                "title": "8. Leaving the site"
+            },
+            "liability": {
+                "text": " The site is provided as is, without a guarantee of availability. The publisher is not the source of the players' content and acts when an illegal content is reported. Nothing here limits the rights the law gives you. ",
+                "title": "9. Liability"
+            },
+            "moderation": {
+                "filter": " Public chats refuse forbidden words, links outside a list of sites and an identical message published less than an hour ago. The message is not published and the reason is shown. ",
+                "filterLead": "Automatic filter.",
+                "measures": "according to severity and repetition:",
+                "measuresLead": "Possible measures,",
+                "notice": " Each time, you receive the measure, its duration, the facts, the rule concerned and the way to contest it. ",
+                "people": " Human moderators handle the reports and can act on their own. The leaders of a guild or a team approve, refuse or delete the posts of their wall. ",
+                "peopleLead": "Moderators.",
+                "table": {
+                    "ban1": "Ban",
+                    "ban2": " You no longer have access to the site, for a set time or without limit ",
+                    "ban3": "Administrator",
+                    "head1": "Measure",
+                    "head2": "Effect",
+                    "head3": "Who decides",
+                    "mute1": "Mute",
+                    "mute2": " You can read but not publish, from 1 hour to 30 days ",
+                    "mute3": "Moderator or administrator",
+                    "removal1": "Removal",
+                    "removal2": "The content disappears",
+                    "removal3": "Moderator or administrator"
+                },
+                "title": "5. Moderation"
+            },
+            "reporting": {
+                "emergency": " In case of immediate danger, call 17 or 112. Illegal content can also be reported to the French authorities. ",
+                "text": " Use “Report” on the content or the profile, or the form open to everyone. Give the exact place and the reason. You receive an acknowledgement, then the decision. Your name is not given to the reported person. Repeated abuse of reports may be sanctioned. ",
+                "title": "6. Reporting a content"
+            },
+            "service": {
+                "text": " GamersCommunity lets players create sheets, find partners, join guilds and teams, and talk. The site is free and run by a private individual. It may be interrupted, changed or stopped. If it stops for good, you will be told on the site so that you can download your data. ",
+                "title": "1. The service"
+            },
+            "summary": " The site is free and reserved for people aged 15 and over. Respect others. If a moderator removes a message or sanctions you, you receive the reason and you can contest it. ",
+            "summaryLead": "In short.",
+            "title": "Terms of use"
+        },
+        "version": " Version {$INTERPOLATION}, applicable from the opening of the site. "
+    }
+}

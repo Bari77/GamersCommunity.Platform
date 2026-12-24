@@ -1,0 +1,274 @@
+{
+    "legal": {
+        "nav": {
+            "label": "Pages légales",
+            "notice": "Mentions légales",
+            "privacy": "Confidentialité",
+            "report": "Signaler un contenu",
+            "terms": "Conditions"
+        },
+        "notice": {
+            "brands": {
+                "fan": "GamersCommunity est un site de fans non officiel. Il n'est ni affilié aux éditeurs des jeux présentés, ni approuvé ou sponsorisé par eux. La mention de chaque éditeur figure en bas des pages de son jeu.",
+                "owners": "Les marques et les images appartiennent à leurs propriétaires. Un ayant droit peut demander un retrait à l'adresse de contact.",
+                "title": "Jeux et marques"
+            },
+            "contact": {
+                "report": "Pour signaler un contenu, utilisez le bouton « Signaler » ou le formulaire de signalement, ouvert à tous, même sans compte.",
+                "title": "Point de contact",
+                "who": "L'adresse {$INTERPOLATION} est le point de contact unique du site, pour les joueurs comme pour les autorités (articles 11 et 12 du règlement européen 2022/2065). Une personne lit les messages. Vous pouvez écrire en français ou en anglais."
+            },
+            "host": {
+                "title": "Hébergeur",
+                "who": "OVH SAS, 2 rue Kellermann, 59100 Roubaix, France. RCS Lille Métropole 424 761 419."
+            },
+            "publisher": {
+                "contact": "Contact : {$INTERPOLATION}",
+                "law": "Conformément à l'article 1-1 de la loi n° 2004-575 du 21 juin 2004, les éléments d'identification de l'éditeur ont été communiqués à l'hébergeur.",
+                "title": "Éditeur",
+                "who": "GamersCommunity est un site gratuit, édité par un particulier à titre non professionnel."
+            },
+            "title": "Mentions légales"
+        },
+        "privacy": {
+            "automatic": {
+                "filter": "Les tchats publics refusent seuls les mots interdits, certains liens et les messages répétés. Aucune sanction n'est automatique : une personne décide toujours.",
+                "title": "Décisions automatiques"
+            },
+            "changes": {
+                "notice": "Un changement important est annoncé sur le site avant de s'appliquer.",
+                "title": "Changements"
+            },
+            "controller": {
+                "title": "Qui est responsable",
+                "who": "{$INTERPOLATION}, éditeur de GamersCommunity. Contact : {$INTERPOLATION_1}."
+            },
+            "data": {
+                "required": "L'e-mail et le mot de passe sont nécessaires pour créer un compte sans Google. Le reste de vos fiches est facultatif. Votre date de naissance sert à calculer votre âge à l'inscription et n'est pas conservée.",
+                "table": {
+                    "activity1": "Jours où vous vous êtes connecté",
+                    "activity2": "Statistiques de fréquentation",
+                    "activity3": "Intérêt légitime : savoir si le site est utilisé",
+                    "age1": "Confirmation de l'âge minimum, version des conditions acceptée et date",
+                    "age2": "Vérifier les conditions d'inscription",
+                    "age3": "Intérêt légitime",
+                    "google1": "Identifiant et e-mail Google, si vous utilisez ce bouton",
+                    "google2": "Vous connecter",
+                    "google3": "Contrat",
+                    "head1": "Données",
+                    "head2": "À quoi elles servent",
+                    "head3": "Base légale",
+                    "ip1": "Adresse IP",
+                    "ip2": "Limiter les abus",
+                    "ip3": "Intérêt légitime : sécurité",
+                    "login1": "E-mail, mot de passe (haché, illisible pour nous), sessions ouvertes",
+                    "login2": "Vous connecter",
+                    "login3": "Contrat",
+                    "moderation1": "Signalements, sanctions et leurs motifs",
+                    "moderation2": "Modérer le site",
+                    "moderation3": "Intérêt légitime : protéger les joueurs",
+                    "notifications1": "Notifications et préférences",
+                    "notifications2": "Vous prévenir",
+                    "notifications3": "Contrat",
+                    "profile1": "Pseudo, avatar, dernière connexion",
+                    "profile2": "Votre profil public",
+                    "profile3": "Contrat",
+                    "sheets1": "Fiches de jeu : personnages, identifiants de jeu, rangs, présentation, liens, photos, vidéos",
+                    "sheets2": "Vos fiches publiques",
+                    "sheets3": "Contrat",
+                    "social1": "Amis, messages privés et de groupe, tchats, publications, candidatures, réponses aux événements",
+                    "social2": "Vos échanges",
+                    "social3": "Contrat",
+                    "visitor1": "Nom et e-mail d'un visiteur qui signale un contenu sans compte",
+                    "visitor2": "Répondre au signalement",
+                    "visitor3": "Intérêt légitime : traiter les signalements"
+                },
+                "title": "Les données et leur usage"
+            },
+            "recipients": {
+                "authorities": "quand la loi l'impose.",
+                "authoritiesLead": "Les autorités,",
+                "google": "si vous choisissez « Continuer avec Google ».",
+                "googleLead": "Google,",
+                "host": ", qui héberge le serveur, situé en France.",
+                "hostLead": "OVH SAS",
+                "images": "Certaines images viennent d'autres sites : les banques d'images de certains jeux, et les adresses d'images ajoutées par les joueurs. Votre navigateur s'y connecte directement, et ces sites reçoivent votre adresse IP. Certains peuvent se trouver hors de l'Union européenne.",
+                "leaders": "pour les candidatures et publications de leur groupe.",
+                "leadersLead": "Les responsables de guilde ou d'équipe,",
+                "staff": "du site et des jeux, pour la modération.",
+                "staffLead": "Les modérateurs et administrateurs",
+                "title": "Qui reçoit des données",
+                "videos": "Les vidéos et directs de Twitch, YouTube, Vimeo et Dailymotion ne se chargent qu'après votre clic, ou si vous avez choisi de toujours les charger. Ces services peuvent alors déposer leurs propres traceurs, selon leurs règles."
+            },
+            "retention": {
+                "table": {
+                    "account1": "Compte, fiches, publications, tchats, notifications",
+                    "account2": "Jusqu'à la suppression du compte, ou la vôtre si vous les effacez avant",
+                    "ban1": "Empreinte de l'e-mail d'un compte banni puis supprimé",
+                    "ban2": "Jusqu'à la fin du bannissement. Elle ne permet pas de retrouver l'adresse",
+                    "head1": "Données",
+                    "head2": "Durée",
+                    "ip1": "Adresse IP pour limiter les abus",
+                    "ip2": "En mémoire, quelques minutes",
+                    "logs1": "Journaux du serveur web",
+                    "logs2": "Aucun journal des adresses IP n'est gardé",
+                    "messages1": "Messages privés et de groupe après suppression du compte",
+                    "messages2": "Gardés pour les autres membres, sous le nom « Compte supprimé »",
+                    "moderation1": "Sanctions et signalements",
+                    "moderation2": "Pendant la vie du compte, puis 12 mois sans votre nom ni votre e-mail",
+                    "session1": "Session de connexion",
+                    "session2": "30 jours après votre dernière visite",
+                    "visitor1": "Nom et e-mail d'un visiteur qui a signalé un contenu",
+                    "visitor2": "12 mois après la décision"
+                },
+                "title": "Combien de temps"
+            },
+            "rights": {
+                "banned": "les deux boutons sont sur l'écran qui s'affiche à la connexion.",
+                "bannedLead": "Compte banni :",
+                "cnil": "Si la réponse ne vous convient pas, vous pouvez saisir la CNIL.",
+                "list": "Vous pouvez accéder à vos données, les corriger, les effacer, les récupérer, limiter leur usage ou vous y opposer.",
+                "other": "{$INTERPOLATION}. Réponse en un mois au plus. Une preuve que le compte est à vous peut être demandée.",
+                "otherLead": "Autre demande, ou compte inaccessible :",
+                "parents": "vous pouvez demander la suppression du compte de votre enfant à la même adresse.",
+                "parentsLead": "Parents :",
+                "self": "Profil, « Mes données et mon compte ». La suppression est immédiate et définitive.",
+                "selfLead": "Télécharger ou supprimer :",
+                "title": "Vos droits"
+            },
+            "storage": {
+                "consent": "Ces éléments sont nécessaires au site ou à un réglage que vous avez choisi. Ils ne demandent pas d'accord. Le site n'utilise ni publicité ni outil de mesure d'audience externe.",
+                "table": {
+                    "cookie1": "gc_refresh (cookie)",
+                    "cookie2": "Vous garder connecté",
+                    "cookie3": "30 jours, renouvelés à chaque visite",
+                    "head1": "Nom",
+                    "head2": "Rôle",
+                    "head3": "Durée",
+                    "preferences1": "Préférences dans votre navigateur",
+                    "preferences2": "Position du bouton de messagerie, message d'accueil d'un jeu déjà fermé, sites de vidéos à toujours charger",
+                    "preferences3": "Jusqu'à ce que vous les effaciez"
+                },
+                "title": "Cookies et stockage"
+            },
+            "summary": "Le site garde ce qu'il faut pour faire vivre votre compte, vos fiches et vos échanges. Il n'affiche pas de publicité, ne vend aucune donnée et ne vous suit pas ailleurs. Vous pouvez télécharger vos données ou supprimer votre compte depuis votre profil.",
+            "summaryLead": "En bref.",
+            "title": "Politique de confidentialité",
+            "visible": {
+                "advice": "N'écrivez pas dans votre présentation ce que vous ne voulez pas rendre public : nom, adresse, santé, opinions.",
+                "public": "Votre pseudo, votre avatar, votre dernière connexion et vos fiches de jeu sont visibles par tous, même sans compte. Votre e-mail n'est jamais affiché. Vos messages privés sont visibles par les membres de la conversation et chiffrés dans la base de données. Les modérateurs n'ont pas d'écran pour les lire.",
+                "title": "Ce que les autres voient"
+            }
+        },
+        "report": {
+            "email": "Votre e-mail",
+            "emailHint": "Nom et e-mail sont facultatifs si le contenu montre l'exploitation d'un mineur. Ils sont effacés 12 mois après la décision.",
+            "emergency": "Danger immédiat : appelez le 17 ou le 112.",
+            "error": {
+                "email": "Cet e-mail n'est pas valide.",
+                "goodFaith": "Cochez cette case pour envoyer le signalement.",
+                "link": "Donnez l'adresse complète de la page.",
+                "name": "Donnez votre nom.",
+                "reason": "Expliquez en 8 à 1000 caractères.",
+                "rule": "Choisissez un motif."
+            },
+            "goodFaith": "Je pense de bonne foi que ces informations sont exactes et complètes.",
+            "intro": "Ouvert à tous, sans compte. Vous recevez une référence dès l'envoi, puis la décision.",
+            "link": "Adresse de la page",
+            "name": "Votre nom",
+            "reason": "Pourquoi ce contenu est-il illégal ?",
+            "receipt": {
+                "again": "Envoyer un autre signalement",
+                "anonymous": "Un modérateur va le lire. Sans e-mail, nous ne pourrons pas vous envoyer la décision.",
+                "member": "Un modérateur va le lire. La décision arrivera dans vos notifications.",
+                "reference": "Référence {$INTERPOLATION}, {$INTERPOLATION_1}.",
+                "title": "Signalement reçu",
+                "visitor": "Un modérateur va le lire et vous répondra par e-mail. Notez la référence : aucun message automatique n'est envoyé."
+            },
+            "rule": "Quel est le problème ?",
+            "rulePlaceholder": "Choisissez un motif",
+            "submit": "Envoyer le signalement",
+            "title": "Signaler un contenu"
+        },
+        "terms": {
+            "account": {
+                "text": "Il faut avoir au moins 15 ans. Un compte est personnel. Gardez votre mot de passe secret et donnez un e-mail valide. Un compte ouvert par une personne plus jeune sera supprimé.",
+                "title": "2. Votre compte"
+            },
+            "changes": {
+                "text": "Un changement important vous est présenté à la connexion. Il faut l'accepter pour continuer à utiliser votre compte. Sinon, vous pouvez télécharger vos données et supprimer votre compte.",
+                "title": "10. Changement des conditions"
+            },
+            "conduct": {
+                "also": "Il est aussi interdit de contourner une sanction, d'attaquer le site ou d'en extraire les données en masse.",
+                "cheating": "des triches, des ventes de comptes ou de services interdits par l'éditeur du jeu ;",
+                "harassment": "des insultes, menaces ou du harcèlement ;",
+                "hate": "des propos haineux ou discriminatoires, ou l'apologie de crimes ou du terrorisme ;",
+                "illegal": "tout autre contenu illégal.",
+                "intro": "Il est interdit de publier ou d'envoyer :",
+                "privacy": "des informations privées sur quelqu'un sans son accord ;",
+                "rights": "des contenus dont vous n'avez pas les droits, ou l'identité d'un autre ;",
+                "sexual": "des contenus sexuels, et tout contenu qui exploite ou met en danger un mineur ;",
+                "spam": "du spam, des arnaques ou de la publicité ;",
+                "title": "3. Les règles de conduite"
+            },
+            "content": {
+                "text": "Vos contenus restent à vous. Vous autorisez le site à les stocker et à les afficher, gratuitement, dans le monde entier, tant qu'ils y sont publiés et seulement pour faire fonctionner le service. Vous êtes responsable de ce que vous publiez.",
+                "title": "4. Vos contenus"
+            },
+            "contest": {
+                "text": "Écrivez à {$INTERPOLATION} avec votre pseudo et la décision concernée. Une personne la réexamine et vous répond avec ses raisons. Vous pouvez aussi saisir un tribunal.",
+                "title": "7. Contester une décision"
+            },
+            "law": {
+                "text": "Le droit français s'applique, sans vous priver des protections de votre pays de résidence. Avant toute action, écrivez à {$INTERPOLATION} pour chercher un accord.",
+                "title": "11. Droit applicable"
+            },
+            "leaving": {
+                "text": "Vous pouvez supprimer votre compte à tout moment depuis votre profil. La suppression est immédiate et définitive. La politique de confidentialité dit ce qui reste.",
+                "title": "8. Quitter le site"
+            },
+            "liability": {
+                "text": "Le site est fourni en l'état, sans garantie de disponibilité. L'éditeur n'est pas à l'origine des contenus des joueurs et agit lorsqu'un contenu illégal lui est signalé. Rien ici ne limite les droits que la loi vous donne.",
+                "title": "9. Responsabilité"
+            },
+            "moderation": {
+                "filter": "Les tchats publics refusent les mots interdits, les liens hors d'une liste de sites et un message identique publié il y a moins d'une heure. Le message n'est pas publié et la raison s'affiche.",
+                "filterLead": "Filtre automatique.",
+                "measures": "selon la gravité et la répétition :",
+                "measuresLead": "Mesures possibles,",
+                "notice": "Vous recevez à chaque fois la mesure, sa durée, les faits, la règle concernée et la façon de contester.",
+                "people": "Des modérateurs humains traitent les signalements et peuvent agir d'eux-mêmes. Les responsables d'une guilde ou d'une équipe valident, refusent ou suppriment les publications de leur mur.",
+                "peopleLead": "Modérateurs.",
+                "table": {
+                    "ban1": "Bannissement",
+                    "ban2": "Vous n'accédez plus au site, pour une durée fixée ou sans limite",
+                    "ban3": "Administrateur",
+                    "head1": "Mesure",
+                    "head2": "Effet",
+                    "head3": "Qui décide",
+                    "mute1": "Sourdine",
+                    "mute2": "Vous lisez sans pouvoir publier, de 1 heure à 30 jours",
+                    "mute3": "Modérateur ou administrateur",
+                    "removal1": "Suppression",
+                    "removal2": "Le contenu disparaît",
+                    "removal3": "Modérateur ou administrateur"
+                },
+                "title": "5. La modération"
+            },
+            "reporting": {
+                "emergency": "En cas de danger immédiat, appelez le 17 ou le 112. Les contenus illégaux peuvent aussi être signalés aux autorités.",
+                "text": "Utilisez « Signaler » sur le contenu ou le profil, ou le formulaire ouvert à tous. Indiquez l'endroit exact et la raison. Vous recevez un accusé de réception, puis la décision. Votre nom n'est pas donné à la personne signalée. Un abus répété de signalements peut être sanctionné.",
+                "title": "6. Signaler un contenu"
+            },
+            "service": {
+                "text": "GamersCommunity permet aux joueurs de créer des fiches, de trouver des partenaires, de rejoindre des guildes et des équipes, et de discuter. Le site est gratuit et tenu par un particulier. Il peut être interrompu, modifié ou arrêté. En cas d'arrêt définitif, vous serez prévenu sur le site pour pouvoir télécharger vos données.",
+                "title": "1. Le service"
+            },
+            "summary": "Le site est gratuit et réservé aux 15 ans et plus. Respectez les autres. Si un modérateur retire un message ou vous sanctionne, vous recevez le motif et vous pouvez contester.",
+            "summaryLead": "En bref.",
+            "title": "Conditions d'utilisation"
+        },
+        "version": "Version {$INTERPOLATION}, applicable dès l'ouverture du site."
+    }
+}

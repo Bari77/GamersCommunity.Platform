@@ -30,6 +30,11 @@ export class UsersService extends BaseService {
         return this.postList(PublicUser, "actions/Search", { query });
     }
 
+    /** The birth date is only sent when the age was never confirmed. */
+    public acceptTerms(termsVersion: number, birthDate: string | null): Observable<User> {
+        return this.post<UserDto, User>(User, "actions/AcceptTerms", { termsVersion, birthDate });
+    }
+
     public touch(): Observable<User> {
         return this.post<UserDto, User>(User, "actions/Touch", {});
     }

@@ -13,6 +13,21 @@
             "exportedTitle": "Données téléchargées",
             "title": "Mes données et mon compte"
         },
+        "banned": {
+            "contest": "Contester la décision",
+            "contestAction": "Écrire un e-mail",
+            "contestHint": "Écrivez à {$INTERPOLATION} avec votre pseudo, {$INTERPOLATION_1}. Une personne réexamine la décision et vous répond. Vous pouvez aussi saisir un tribunal.",
+            "contestSubject": "Bannissement de {$handle}",
+            "deletionHint": "Si vous supprimez votre compte, le bannissement continue pour cet e-mail.",
+            "leave": "Se déconnecter",
+            "permanent": "Sans date de fin",
+            "reason": "Motif",
+            "rule": "Règle",
+            "since": "Depuis le",
+            "terms": "(conditions, article 3)",
+            "title": "Votre compte est banni",
+            "until": "Jusqu'au"
+        },
         "deleted": {
             "home": "Retour à l'accueil",
             "message": " Vos données sont effacées du site et de vos jeux, et vous êtes déconnecté de tous vos appareils. Merci d'avoir joué avec nous. ",
@@ -93,6 +108,22 @@
             "openProfile": "Voir le profil",
             "resultsFor": "Résultats pour",
             "title": "Recherche de joueurs"
+        },
+        "terms": {
+            "accept": "Accepter et continuer",
+            "change": {
+                "age": "Le site est réservé aux 15 ans et plus.",
+                "conduct": "Les règles de conduite sont écrites. Si un modérateur intervient, vous recevez le motif et vous pouvez contester.",
+                "data": "La politique de confidentialité dit quelles données sont gardées, et combien de temps."
+            },
+            "failed": "Votre réponse n'a pas été enregistrée. Réessayez.",
+            "intro": "Lisez-les et acceptez-les pour continuer à utiliser votre compte.",
+            "read": "Lire les conditions",
+            "readPrivacy": "Lire la politique de confidentialité",
+            "refusal": "Sans votre accord, votre compte n'est plus utilisable. Vous pouvez récupérer vos données et supprimer votre compte, ou vous déconnecter et décider plus tard.",
+            "refuse": "Refuser",
+            "title": "Les conditions du site ont changé",
+            "underAge": "Vous devez avoir au moins 15 ans pour utiliser un compte. Vous pouvez récupérer vos données et supprimer votre compte ci-dessous."
         }
     }
 }

@@ -16,9 +16,37 @@
             },
             "profile": "My profile",
             "users": {
+                "banned": "Account banned",
                 "deleted": "Account deleted",
                 "profile": "Profile",
                 "search": "Player search"
+            }
+        },
+        "conduct": {
+            "cancel": "Cancel",
+            "removal": {
+                "heading": "Delete this content",
+                "ruleLegend": "Broken rule",
+                "submit": "Delete and tell the author",
+                "textHint": "The author will read this text. Do not name the person who reported the content.",
+                "textLabel": "Explanation for the author"
+            },
+            "report": {
+                "heading": "Report this player",
+                "ruleLegend": "What is the problem?",
+                "submit": "Send the report",
+                "textHint": "By sending this, you confirm in good faith that it is accurate. The reported person is not told who you are.",
+                "textLabel": "Details, at least 8 characters"
+            },
+            "rules": {
+                "cheating": "Cheating or account selling",
+                "harassment": "Insults, threats or harassment",
+                "hate": "Hateful or discriminatory content",
+                "illegal": "Other illegal content",
+                "privacy": "Private information",
+                "rights": "Stolen content or identity",
+                "sexual": "Sexual content or danger for a minor",
+                "spam": "Spam, scam or advertising"
             }
         },
         "contextBar": {

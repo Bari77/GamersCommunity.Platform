@@ -1,8 +1,6 @@
 import { DatePipe } from "@angular/common";
-import { Component, computed, effect, inject, input, resource } from "@angular/core";
+import { Component, computed, effect, inject, input, resource, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
-import { ReportDialogComponent } from "@features/moderation/components/report-dialog/report-dialog.component";
-import { ReportDialogResult } from "@features/moderation/components/report-dialog/report-dialog-result.model";
 import { ReportsService } from "@features/moderation/services/reports.service";
 import { Game } from "@features/games/models/game.model";
 import { GamePlayerSheet } from "@features/games/models/game-player-sheet.model";
@@ -13,9 +11,9 @@ import { FriendRelationKind, FriendsStore } from "@features/social/stores/friend
 import { MessengerStore } from "@features/social/stores/messenger.store";
 import { UsersStore } from "@features/users/stores/users.store";
 import { isUserOnline } from "@features/users/utils/presence.util";
-import { NbButtonModule, NbDialogService, NbIconModule, NbSpinnerModule, NbToastrService } from "@nebular/theme";
+import { NbButtonModule, NbIconModule, NbSpinnerModule, NbToastrService } from "@nebular/theme";
 import { GameTileComponent } from "@shared/components/game-tile/game-tile.component";
-import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
+import { ConductDialogComponent, ConductReason, SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
 import { UserHandleComponent } from "@shared/components/user-handle/user-handle.component";
 import { ResourceUtils } from "@shared/utils/resource.utils";
 import { firstValueFrom } from "rxjs";
@@ -31,6 +29,7 @@ import { UserDirectoryStore } from "../../stores/user-directory.store";
         NbSpinnerModule,
         DatePipe,
         RouterLink,
+        ConductDialogComponent,
         GameTileComponent,
         SkeletonComponent,
         UserHandleComponent,
@@ -62,7 +61,9 @@ export class UserProfileComponent {
     public readonly gamesSectionLoading = computed(
         () => ResourceUtils.isPending(this.gameSheets) || this.gamesStore.loading(),
     );
-    private readonly dialogs = inject(NbDialogService);
+    public readonly reporting = signal(false);
+    public readonly sendingReport = signal(false);
+
     private readonly reports = inject(ReportsService);
     private readonly gamePlayersService = inject(GamePlayersService);
     private readonly toastr = inject(NbToastrService);
@@ -135,21 +136,24 @@ export class UserProfileComponent {
         this.messengerStore.openThread(user.id);
     }
 
-    public async report(user: PublicUser): Promise<void> {
-        const ref = this.dialogs.open(ReportDialogComponent, {
-            context: { nickname: user.fullNickname },
-        });
-        const result = (await firstValueFrom(ref.onClose)) as ReportDialogResult | null;
-        if (!result) {
+    public async report(user: PublicUser, answer: ConductReason): Promise<void> {
+        this.sendingReport.set(true);
+        try {
+            await firstValueFrom(
+                this.reports.create({
+                    targetPublicId: user.publicId,
+                    reason: answer.text,
+                    rule: answer.rule,
+                    linkUrl: `/users/${user.publicId}`,
+                }),
+            );
+        } catch {
+            // The interceptor already told the player; the dialog keeps what they wrote.
             return;
+        } finally {
+            this.sendingReport.set(false);
         }
-        await firstValueFrom(
-            this.reports.create({
-                targetPublicId: user.publicId,
-                reason: result.reason,
-                linkUrl: `/users/${user.publicId}`,
-            }),
-        );
+        this.reporting.set(false);
         this.toastr.success(
             $localize`:@@moderation.report.sent:Thanks, the staff will review it.`,
             $localize`:@@moderation.report.sentTitle:Report sent`,

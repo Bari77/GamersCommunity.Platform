@@ -38,6 +38,7 @@
         },
         "mute": {
             "bannerTitle": "Un modérateur vous a rendu muet",
+            "contest": "Contester cette décision",
             "until": "Jusqu'au {$INTERPOLATION}"
         },
         "nav": {
@@ -47,21 +48,28 @@
             "users": " Utilisateurs "
         },
         "report": {
-            "reason": "Pourquoi signalez-vous ce joueur ?",
             "sent": "Merci, le staff va l'examiner.",
-            "sentTitle": "Signalement envoyé",
-            "submit": " Envoyer le signalement ",
-            "title": "Signaler {$INTERPOLATION}"
+            "sentTitle": "Signalement envoyé"
         },
         "reports": {
             "actioned": "Traités",
+            "answer": {
+                "actioned": "Bonjour, une personne a examiné votre signalement {$reference} et nous avons agi sur le contenu. Merci. Vous pouvez contester cette décision en répondant à ce message, ou saisir un tribunal.",
+                "dismissed": "Bonjour, une personne a examiné votre signalement {$reference}. Nous n'avons pas constaté de manquement à nos règles ou à la loi : le contenu reste en ligne. Vous pouvez contester cette décision en répondant à ce message, ou saisir un tribunal.",
+                "subject": "Votre signalement {$reference}"
+            },
             "by": "Signalé par",
+            "details": "Précisions de la personne qui signale :",
             "dismiss": " Rejeter ",
             "dismissed": "Rejetés",
             "empty": "Aucun signalement dans cette file.",
             "lead": "Examinez les signalements, puis rendez muet, bannissez ou rejetez.",
+            "markActioned": "Contenu traité",
             "open": "Ouverts",
-            "title": "Signalements"
+            "page": "Page du site",
+            "sendDecision": "Envoyer la décision par e-mail",
+            "title": "Signalements",
+            "visitor": "(visiteur sans compte)"
         },
         "role": {
             "admin": "Admin",
@@ -78,7 +86,10 @@
             "none": "Aucune",
             "permanent": "Permanent",
             "permanentShort": "permanente",
-            "reason": "Motif"
+            "reason": "Motif",
+            "reasonHint": "Le joueur lira ce texte. Ne nommez pas la personne qui l'a signalé.",
+            "rule": "Règle non respectée",
+            "rulePlaceholder": "Choisissez une règle"
         },
         "stats": {
             "active30Days": "Actifs sur 30 jours",

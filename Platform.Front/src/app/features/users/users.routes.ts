@@ -26,6 +26,12 @@ export const usersRoutes: Routes = [
             import("./pages/account-deleted/account-deleted.component").then((m) => m.AccountDeletedComponent),
     },
     {
+        path: "banned",
+        data: { breadcrumb: $localize`:@@core.breadcrumb.users.banned:Account banned` },
+        loadComponent: () => import("./pages/banned/banned.component").then((m) => m.BannedComponent),
+        canActivate: [AuthGuard],
+    },
+    {
         path: "search",
         data: { breadcrumb: $localize`:@@core.breadcrumb.users.search:Player search` },
         loadComponent: () => import("./pages/user-search/user-search.component").then((m) => m.UserSearchComponent),

@@ -1,9 +1,10 @@
 import { Component, computed } from "@angular/core";
+import { RouterLink } from "@angular/router";
 
 @Component({
     standalone: true,
     selector: "app-footer",
-    imports: [],
+    imports: [RouterLink],
     templateUrl: "./footer.component.html",
     styleUrl: "./footer.component.scss",
 })

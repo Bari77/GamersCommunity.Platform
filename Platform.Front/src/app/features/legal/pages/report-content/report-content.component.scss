@@ -1,0 +1,46 @@
+.report-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.1rem;
+    max-width: 34rem;
+}
+
+.report-content__field {
+    width: 100%;
+}
+
+.report-content__field label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+}
+
+.report-content__hint,
+.report-content__error {
+    margin: 0.4rem 0 0;
+    font-size: 0.88rem;
+}
+
+.report-content__hint {
+    color: #b9bfdd;
+}
+
+.report-content__error {
+    color: #ff9db3;
+}
+
+.report-content__check {
+    display: flex;
+    gap: 0.65rem;
+    align-items: flex-start;
+    cursor: pointer;
+}
+
+.report-content__check input {
+    flex-shrink: 0;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0.2rem 0 0;
+    accent-color: var(--color-primary-500, #a16eff);
+}

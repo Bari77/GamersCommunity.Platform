@@ -1,2 +1,10 @@
-<span i18n="@@core.copyright">© {{ year() }}</span>
-<span i18n="@@core.title" class="ml-sm">Gamers Community</span>
+<span class="footer__title">
+    <span i18n="@@core.copyright">© {{ year() }}</span>
+    <span i18n="@@core.title" class="ml-sm">Gamers Community</span>
+</span>
+<nav class="footer__links" aria-label="Legal pages" i18n-aria-label="@@legal.nav.label">
+    <a routerLink="/legal/notice" i18n="@@legal.nav.notice">Legal notice</a>
+    <a routerLink="/legal/privacy" i18n="@@legal.nav.privacy">Privacy</a>
+    <a routerLink="/legal/terms" i18n="@@legal.nav.terms">Terms</a>
+    <a routerLink="/legal/report" i18n="@@legal.nav.report">Report a content</a>
+</nav>

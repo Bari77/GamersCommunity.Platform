@@ -240,12 +240,22 @@
                     nbButton
                     ghost
                     status="warning"
-                    (click)="report(user)"
+                    (click)="reporting.set(true)"
                     i18n="@@users.profilePublic.action.report"
                 >
                     Report
                 </button>
             </div>
+
+            <gc-conduct-dialog
+                [open]="reporting()"
+                [quote]="user.fullNickname"
+                [minLength]="8"
+                [maxLength]="1000"
+                [busy]="sendingReport()"
+                (confirmed)="report(user, $event)"
+                (dismissed)="reporting.set(false)"
+            />
         } @else if (!isOwnProfile()) {
             <a routerLink="/users/login" nbButton status="primary" i18n="@@users.profilePublic.loginToAdd">
                 Log in to add this player

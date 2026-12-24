@@ -16,6 +16,10 @@ export class User {
         public siteRoles: string[] = [],
         public gameRoles: GameRoleAssignment[] = [],
         public activeMute: ActiveMute | null = null,
+        /** The current terms were never accepted. */
+        public termsRequired = false,
+        /** The age was never confirmed. */
+        public ageRequired = false,
     ) {}
 
     public static fromDto(dto: UserDto): User {
@@ -30,7 +34,15 @@ export class User {
             dto.idKeycloak,
             dto.siteRoles ?? [],
             dto.gameRoles ?? [],
-            dto.activeMute ? new ActiveMute(dto.activeMute.reason, parseUtcDate(dto.activeMute.endDate)) : null,
+            dto.activeMute
+                ? new ActiveMute(
+                      dto.activeMute.reason,
+                      parseUtcDate(dto.activeMute.endDate),
+                      dto.activeMute.rule ?? null,
+                  )
+                : null,
+            dto.termsRequired ?? false,
+            dto.ageRequired ?? false,
         );
     }
 }

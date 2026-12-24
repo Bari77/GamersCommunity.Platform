@@ -1,0 +1,49 @@
+<nb-card>
+    <nb-card-header>
+        <h1 class="banned__title" i18n="@@users.banned.title">Your account is banned</h1>
+    </nb-card-header>
+    <nb-card-body>
+        @if (ban(); as current) {
+            <dl class="banned__facts">
+                <dt i18n="@@users.banned.reason">Reason</dt>
+                <dd>{{ current.reason }}</dd>
+                @if (ruleLabel(); as rule) {
+                    <dt i18n="@@users.banned.rule">Rule</dt>
+                    <dd>
+                        {{ rule }}
+                        <a routerLink="/legal/terms" target="_blank" i18n="@@users.banned.terms">(terms, article 3)</a>
+                    </dd>
+                }
+                <dt i18n="@@users.banned.since">Since</dt>
+                <dd>{{ current.beginDate | date: "longDate" }}</dd>
+                <dt i18n="@@users.banned.until">Until</dt>
+                <dd>
+                    @if (current.endDate) {
+                        {{ current.endDate | date: "medium" }}
+                    } @else {
+                        <span i18n="@@users.banned.permanent">No end date</span>
+                    }
+                </dd>
+            </dl>
+
+            <h3 class="banned__section" i18n="@@users.banned.contest">Contest the decision</h3>
+            <p i18n="@@users.banned.contestHint">
+                Write to {{ contact }} with your nickname, {{ current.handle }}. A person reviews the decision and
+                answers you. You can also go to court.
+            </p>
+            <a nbButton status="primary" [href]="contestLink()" i18n="@@users.banned.contestAction">Write an email</a>
+
+            <app-account-section />
+            <p class="banned__hint" i18n="@@users.banned.deletionHint">
+                If you delete your account, the ban goes on for this email.
+            </p>
+        } @else {
+            <div aria-busy="true">
+                <gc-skeleton-text [lines]="4" />
+            </div>
+        }
+    </nb-card-body>
+    <nb-card-footer>
+        <button type="button" nbButton ghost (click)="leave()" i18n="@@users.banned.leave">Log out</button>
+    </nb-card-footer>
+</nb-card>

@@ -1,0 +1,74 @@
+<gc-modal [open]="open()" [dismissible]="false" [ariaLabel]="heading">
+    <form class="terms-gate" [formGroup]="form" (ngSubmit)="accept()">
+        <h2 class="terms-gate__title">{{ heading }}</h2>
+        <p i18n="@@users.terms.intro">Please read and accept them to keep using your account.</p>
+        <ul>
+            <li i18n="@@users.terms.change.age">The site is reserved for people aged 15 and over.</li>
+            <li i18n="@@users.terms.change.conduct">
+                The rules of conduct are written down. If a moderator acts, you receive the reason and you can contest
+                it.
+            </li>
+            <li i18n="@@users.terms.change.data">The privacy policy says which data is kept, and for how long.</li>
+        </ul>
+        <p class="terms-gate__links">
+            <a routerLink="/legal/terms" target="_blank" i18n="@@users.terms.read">Read the terms</a>
+            <a routerLink="/legal/privacy" target="_blank" i18n="@@users.terms.readPrivacy">Read the privacy policy</a>
+        </p>
+
+        @if (error(); as message) {
+            <nb-alert status="danger" role="alert">{{ message }}</nb-alert>
+        }
+
+        @if (ageRequired()) {
+            <div>
+                <label class="terms-gate__label" for="terms-birth" i18n="@@login.birthDate">Date of birth</label>
+                <input
+                    id="terms-birth"
+                    type="date"
+                    nbInput
+                    fullWidth
+                    autocomplete="bday"
+                    formControlName="birthDate"
+                    [max]="today"
+                    aria-describedby="terms-birth-hint"
+                />
+                <p id="terms-birth-hint" class="terms-gate__hint" i18n="@@login.birthDateHint">
+                    Only used to check that you are 15. It is not kept.
+                </p>
+            </div>
+        }
+
+        <div class="terms-gate__actions">
+            <button
+                type="button"
+                nbButton
+                ghost
+                [disabled]="saving()"
+                (click)="refused.set(true)"
+                i18n="@@users.terms.refuse"
+            >
+                Refuse
+            </button>
+            <button
+                type="submit"
+                nbButton
+                status="primary"
+                [disabled]="saving() || !ready()"
+                i18n="@@users.terms.accept"
+            >
+                Accept and continue
+            </button>
+        </div>
+
+        @if (refused()) {
+            <section class="terms-gate__refusal">
+                <p i18n="@@users.terms.refusal">
+                    Without your agreement, your account can no longer be used. You can take your data and delete your
+                    account, or log out and decide later.
+                </p>
+                <app-account-section />
+                <button type="button" nbButton ghost (click)="leave()" i18n="@@users.banned.leave">Log out</button>
+            </section>
+        }
+    </form>
+</gc-modal>

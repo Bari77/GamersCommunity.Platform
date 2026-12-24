@@ -1,5 +1,21 @@
 {
     "notifications": {
+        "contentRemoved": {
+            "body": "{$game}: {$explanation}",
+            "title": "A moderator deleted one of your contents"
+        },
+        "decision": {
+            "content": "Your content",
+            "contest": " You disagree? Write to {$INTERPOLATION}: a person reviews the decision. You can also go to court. ",
+            "date": "Date",
+            "explanation": "Explanation",
+            "moderator": "A moderator, on their own initiative",
+            "origin": "Origin",
+            "reference": "Reference",
+            "reported": "A report, examined by a person",
+            "rule": "Rule",
+            "until": "Until"
+        },
         "empty": "No notifications yet.",
         "friendAccepted": {
             "body": "{$name} accepted your request",
@@ -18,6 +34,20 @@
             "intro": " Choose what reaches your bell. Moderation messages always do. ",
             "platform": "Community",
             "title": "Notification settings"
+        },
+        "report": {
+            "actioned": {
+                "body": "A person examined it and took action. Thank you.",
+                "title": "We acted on your report"
+            },
+            "dismissed": {
+                "body": "A person examined it and found no breach of the rules.",
+                "title": "Your report is closed"
+            },
+            "received": {
+                "body": "A moderator will examine it. You will receive the decision here.",
+                "title": "Report received"
+            }
         },
         "sanction": {
             "mute": {

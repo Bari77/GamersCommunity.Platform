@@ -26,9 +26,7 @@ describe("errorInterceptor", () => {
         TestBed.inject(HttpClient)
             .post(url, {})
             .subscribe({ error: () => undefined });
-        TestBed.inject(HttpTestingController)
-            .expectOne(url)
-            .flush({ Code: code }, { status, statusText: "Refused" });
+        TestBed.inject(HttpTestingController).expectOne(url).flush({ Code: code }, { status, statusText: "Refused" });
     }
 
     it("tells why the chat rules refused a message", () => {
@@ -46,7 +44,10 @@ describe("errorInterceptor", () => {
 
     it("shows a refusal as a warning and stays on the page", () => {
         refuse("FORBIDDEN", 403);
-        expect(toastr.warning).toHaveBeenCalledOnceWith("You do not have the necessary authorizations.", "Access denied");
+        expect(toastr.warning).toHaveBeenCalledOnceWith(
+            "You do not have the necessary authorizations.",
+            "Access denied",
+        );
         expect(TestBed.inject(Router).navigate).not.toHaveBeenCalled();
     });
 

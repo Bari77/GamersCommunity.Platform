@@ -5,6 +5,9 @@ import { NbToastrService } from "@nebular/theme";
 import { environment } from "environments/environment";
 import { catchError, throwError } from "rxjs";
 
+/** Refusals of the session calls that open their own screen. */
+const HANDLED_BY_SESSION = ["BANNED", "UNDER_AGE", "BIRTH_DATE_MANDATORY"];
+
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     const router = inject(Router);
     const toastr = inject(NbToastrService);
@@ -22,8 +25,12 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                 return throwError(() => error);
             }
 
-            // The profile store opens the nickname prompt.
-            if (error.error?.Code === "NICKNAME_MANDATORY") {
+            // The profile store opens the nickname prompt or the screen of a banned player, the terms explain a refusal.
+            if (
+                error.error?.Code === "NICKNAME_MANDATORY" ||
+                (req.url.startsWith(`${environment.apiUrl}/platform/users/actions/`) &&
+                    HANDLED_BY_SESSION.includes(error.error?.Code))
+            ) {
                 return throwError(() => error);
             }
 

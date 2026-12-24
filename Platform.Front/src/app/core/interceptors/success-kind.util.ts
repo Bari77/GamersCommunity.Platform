@@ -19,6 +19,9 @@ const VISIBLE_CHANGES = [
     /^notificationpreferences\//,
     /^eventsusersinterests\//,
     /\/reorder$/,
+    // The form gives way to a receipt, the terms close and the site opens.
+    /^reports\/submit$/,
+    /^users\/acceptterms$/,
 ];
 
 const METHOD_ACTIONS: Record<string, string> = { POST: "create", PUT: "update", PATCH: "update", DELETE: "delete" };

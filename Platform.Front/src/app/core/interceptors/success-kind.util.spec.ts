@@ -35,6 +35,9 @@ describe("successKindOf", () => {
         ["POST", "/platform/notificationpreferences/actions/Set", null],
         ["POST", "/platform/eventsUsersInterests", null],
         ["POST", "/anygame/GuildLinks/actions/Reorder", null],
+        ["POST", "/platform/reports", "created"],
+        ["POST", "/platform/reports/actions/Submit", null],
+        ["POST", "/platform/users/actions/AcceptTerms", null],
     ];
 
     for (const [method, path, expected] of cases) {

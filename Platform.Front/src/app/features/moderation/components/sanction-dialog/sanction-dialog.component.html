@@ -7,8 +7,25 @@
         }
     </nb-card-header>
     <nb-card-body [formGroup]="form">
+        <label class="field-label" for="rule" i18n="@@moderation.sanction.rule">Broken rule</label>
+        <nb-select id="rule" formControlName="rule" fullWidth [placeholder]="rulePlaceholder">
+            @for (rule of rules; track rule) {
+                <nb-option [value]="rule">{{ labels.rules[rule] }}</nb-option>
+            }
+        </nb-select>
+
         <label class="field-label" for="reason" i18n="@@moderation.sanction.reason">Reason</label>
-        <textarea id="reason" nbInput fullWidth formControlName="reason" rows="3"></textarea>
+        <textarea
+            id="reason"
+            nbInput
+            fullWidth
+            formControlName="reason"
+            rows="3"
+            aria-describedby="reason-hint"
+        ></textarea>
+        <p id="reason-hint" class="field-hint" i18n="@@moderation.sanction.reasonHint">
+            The player will read this text. Do not name the person who reported them.
+        </p>
 
         @if (kind === "ban") {
             <label class="field-check">

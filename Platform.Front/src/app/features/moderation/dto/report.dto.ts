@@ -8,6 +8,10 @@ export interface ReportDto {
     targetDiscriminator: string;
     targetAvatarUrl: string;
     reason: string;
+    rule?: string | null;
+    details?: string | null;
+    visitorName?: string | null;
+    visitorEmail?: string | null;
     status: string;
     linkUrl?: string | null;
     creationDate: string;

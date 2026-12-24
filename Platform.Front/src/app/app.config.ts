@@ -10,6 +10,7 @@ import { provideRouter, withComponentInputBinding } from "@angular/router";
 
 import { provideHttpClient, withInterceptors } from "@angular/common/http";
 import { provideAnimations } from "@angular/platform-browser/animations";
+import { conductLabels } from "@core/constants/conduct-labels";
 import { AuthGuard } from "@core/guards/auth.guard";
 import { UnauthGuard } from "@core/guards/unauth.guard";
 import { authTokenInterceptor } from "@core/interceptors/auth-token.interceptor";
@@ -39,6 +40,7 @@ import {
     NbCheckboxModule,
 } from "@nebular/theme";
 import { GC_ENVIRONMENT } from "@gamerscommunity-dev/gc-sdk";
+import { CONDUCT_LABELS } from "@gamerscommunity-dev/gc-ui";
 import { environment } from "environments/environment";
 import { catchError, firstValueFrom, of, timeout } from "rxjs";
 import { appRoutes } from "./app.routes";
@@ -90,6 +92,7 @@ export const appConfig: ApplicationConfig = {
 
         // The games inject this one too, so their own toasts are counted.
         { provide: NbToastrService, useExisting: ShellToastrService },
+        { provide: CONDUCT_LABELS, useFactory: conductLabels },
         { provide: NbRoleProvider, useClass: RoleService },
         PermissionsService,
         AuthGuard,

@@ -1,0 +1,62 @@
+.terms-gate {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    line-height: 1.55;
+}
+
+.terms-gate p,
+.terms-gate ul {
+    margin: 0;
+}
+
+.terms-gate ul {
+    padding-left: 1.2rem;
+}
+
+.terms-gate__title {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.terms-gate__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.25rem;
+}
+
+.terms-gate__links a {
+    color: #a9b4ff;
+}
+
+.terms-gate__label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+}
+
+.terms-gate .terms-gate__hint {
+    margin-top: 0.4rem;
+    color: #b9bfdd;
+    font-size: 0.88rem;
+}
+
+.terms-gate__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.terms-gate__refusal {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgb(255 255 255 / 12%);
+}
+
+.terms-gate__refusal app-account-section {
+    width: 100%;
+}

@@ -1,7 +1,7 @@
 <nb-card>
     <nb-card-header>
         <nb-icon icon="lock-outline" />
-        @if (isSignup()) {
+        @if (isSignup() || isGoogleSignup()) {
             <span i18n="@@login.signupTitle">Create an account</span>
         } @else {
             <span i18n="@@login.title">Login</span>
@@ -18,8 +18,12 @@
             </p>
         }
 
+        @if (isGoogleSignup()) {
+            <p i18n="@@login.google.signup">Two answers are missing to create your account with Google.</p>
+        }
+
         <form class="login-actions" [formGroup]="form" (ngSubmit)="submit()">
-            @if (!isLinking()) {
+            @if (!isLinking() && !isGoogleSignup()) {
                 <input
                     i18n-placeholder="@@login.email"
                     i18n-aria-label="@@login.email"
@@ -32,21 +36,55 @@
                     fullWidth
                 />
             }
-            <input
-                [attr.autocomplete]="isSignup() ? 'new-password' : 'current-password'"
-                i18n-placeholder="@@login.password"
-                i18n-aria-label="@@login.password"
-                type="password"
-                formControlName="password"
-                placeholder="Password"
-                aria-label="Password"
-                nbInput
-                fullWidth
-            />
+            @if (!isGoogleSignup()) {
+                <input
+                    [attr.autocomplete]="isSignup() ? 'new-password' : 'current-password'"
+                    i18n-placeholder="@@login.password"
+                    i18n-aria-label="@@login.password"
+                    type="password"
+                    formControlName="password"
+                    placeholder="Password"
+                    aria-label="Password"
+                    nbInput
+                    fullWidth
+                />
+            }
+            @if (isSignup() || isGoogleSignup()) {
+                <div class="login-terms">
+                    <label for="signup-birth" i18n="@@login.birthDate">Date of birth</label>
+                    <input
+                        id="signup-birth"
+                        type="date"
+                        nbInput
+                        fullWidth
+                        autocomplete="bday"
+                        formControlName="birthDate"
+                        [max]="today"
+                        aria-describedby="signup-birth-hint"
+                    />
+                    <p id="signup-birth-hint" class="login-terms__hint" i18n="@@login.birthDateHint">
+                        Only used to check that you are 15. It is not kept.
+                    </p>
+                    <div class="login-terms__check">
+                        <input id="signup-terms" type="checkbox" formControlName="terms" />
+                        <label for="signup-terms">
+                            <span i18n="@@login.terms.accept">I accept the</span>
+                            &ngsp;
+                            <a routerLink="/legal/terms" target="_blank" i18n="@@login.terms.terms">terms of use</a>
+                            &ngsp;
+                            <span i18n="@@login.terms.read">and I have read the</span>
+                            &ngsp;
+                            <a routerLink="/legal/privacy" target="_blank" i18n="@@login.terms.privacy">
+                                privacy policy
+                            </a>
+                        </label>
+                    </div>
+                </div>
+            }
             <button [disabled]="loading()" type="submit" status="primary" nbButton fullWidth>
                 @if (isLinking()) {
                     <span i18n="@@login.action.link">Link to Google</span>
-                } @else if (isSignup()) {
+                } @else if (isSignup() || isGoogleSignup()) {
                     <span i18n="@@login.action.signup">Sign up</span>
                 } @else {
                     <span i18n="@@login.action.login">Log in</span>
@@ -54,15 +92,15 @@
             </button>
         </form>
 
-        @if (googleEnabled && !isLinking()) {
+        @if (googleEnabled && !isLinking() && !isGoogleSignup()) {
             <p class="separator" i18n="@@login.or">or</p>
             <app-google-button (signedIn)="loginWithGoogle($event)" />
         }
     </nb-card-body>
 
     <nb-card-footer>
-        @if (isLinking()) {
-            <button (click)="cancelLinking()" type="button" i18n="@@login.action.cancel" nbButton ghost>Cancel</button>
+        @if (isLinking() || isGoogleSignup()) {
+            <button (click)="cancelGoogle()" type="button" i18n="@@login.action.cancel" nbButton ghost>Cancel</button>
         } @else if (isSignup()) {
             <span i18n="@@login.hasAccount">Already have an account?</span>
             <button (click)="toggleSignup()" type="button" status="primary" nbButton ghost>

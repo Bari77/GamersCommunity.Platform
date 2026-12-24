@@ -1,0 +1,53 @@
+<nb-card>
+    <nb-card-header>{{ title }}</nb-card-header>
+    <nb-card-body>
+        <p>{{ body }}</p>
+        <dl class="decision">
+            @if (payload.excerpt) {
+                <dt i18n="@@notifications.decision.content">Your content</dt>
+                <dd>
+                    <blockquote>{{ payload.excerpt }}</blockquote>
+                </dd>
+            }
+            @if (rule) {
+                <dt i18n="@@notifications.decision.rule">Rule</dt>
+                <dd>
+                    {{ rule }}
+                    <a routerLink="/legal/terms" (click)="close()" i18n="@@users.banned.terms">(terms, article 3)</a>
+                </dd>
+            }
+            @if (explanation) {
+                <dt i18n="@@notifications.decision.explanation">Explanation</dt>
+                <dd>{{ explanation }}</dd>
+            }
+            @if (payload.endDate) {
+                <dt i18n="@@notifications.decision.until">Until</dt>
+                <dd>{{ payload.endDate | date: "medium" }}</dd>
+            }
+            @if (payload.excerpt) {
+                <dt i18n="@@notifications.decision.origin">Origin</dt>
+                <dd>
+                    @if (payload.reported) {
+                        <span i18n="@@notifications.decision.reported">A report, examined by a person</span>
+                    } @else {
+                        <span i18n="@@notifications.decision.moderator">A moderator, on their own initiative</span>
+                    }
+                </dd>
+            }
+            @if (reference) {
+                <dt i18n="@@notifications.decision.reference">Reference</dt>
+                <dd>{{ reference }}</dd>
+            }
+            <dt i18n="@@notifications.decision.date">Date</dt>
+            <dd>{{ item.creationDate | date: "medium" }}</dd>
+        </dl>
+        @if (contestable) {
+            <p i18n="@@notifications.decision.contest">
+                You disagree? Write to {{ contact }}: a person reviews the decision. You can also go to court.
+            </p>
+        }
+    </nb-card-body>
+    <nb-card-footer>
+        <button type="button" nbButton ghost (click)="close()" i18n="@@notifications.preferences.close">Close</button>
+    </nb-card-footer>
+</nb-card>

@@ -1,0 +1,15 @@
+<article class="legal gc-enter">
+    <h1>{{ heading() }}</h1>
+    <nav class="legal__nav" aria-label="Legal pages" i18n-aria-label="@@legal.nav.label">
+        <a routerLink="/legal/notice" routerLinkActive="is-active" i18n="@@legal.nav.notice">Legal notice</a>
+        <a routerLink="/legal/privacy" routerLinkActive="is-active" i18n="@@legal.nav.privacy">Privacy</a>
+        <a routerLink="/legal/terms" routerLinkActive="is-active" i18n="@@legal.nav.terms">Terms</a>
+        <a routerLink="/legal/report" routerLinkActive="is-active" i18n="@@legal.nav.report">Report a content</a>
+    </nav>
+    @if (versioned()) {
+        <p class="legal__version" i18n="@@legal.version">
+            Version {{ version }}, applicable from the opening of the site.
+        </p>
+    }
+    <ng-content />
+</article>

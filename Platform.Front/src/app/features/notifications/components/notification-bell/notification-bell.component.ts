@@ -1,6 +1,7 @@
 import { Component, computed, ElementRef, HostListener, inject, LOCALE_ID, signal } from "@angular/core";
 import { Router } from "@angular/router";
 import { GamesStore } from "@features/games/stores/games.store";
+import { DecisionDialogComponent } from "@features/notifications/components/decision-dialog/decision-dialog.component";
 import { NotificationPreferencesDialogComponent } from "@features/notifications/components/notification-preferences-dialog/notification-preferences-dialog.component";
 import { AppNotification } from "@features/notifications/models/notification.model";
 import { NotificationsStore } from "@features/notifications/stores/notifications.store";
@@ -99,6 +100,10 @@ export class NotificationBellComponent {
             await this.notificationsStore.markRead(item.publicId);
         }
         this.isOpen.set(false);
+        if (DecisionDialogComponent.handles(item)) {
+            this.dialogService.open(DecisionDialogComponent, { context: { item }, autoFocus: false });
+            return;
+        }
         if (item.linkUrl) {
             const path = item.linkUrl.startsWith("/") ? item.linkUrl : `/${item.linkUrl}`;
             void this.router.navigateByUrl(path);

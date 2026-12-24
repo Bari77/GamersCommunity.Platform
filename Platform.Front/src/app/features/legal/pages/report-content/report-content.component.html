@@ -1,0 +1,125 @@
+<app-legal-document heading="Report a content" i18n-heading="@@legal.report.title">
+    @if (receipt(); as sent) {
+        <section class="report-content__receipt" role="status">
+            <h2 i18n="@@legal.report.receipt.title">Report received</h2>
+            <p i18n="@@legal.report.receipt.reference">
+                Reference {{ sent.reference }}, {{ sent.creationDate | date: "medium" }}.
+            </p>
+            @if (signedIn()) {
+                <p i18n="@@legal.report.receipt.member">A moderator reads it. The decision will reach your bell.</p>
+            } @else if (sentEmail()) {
+                <p i18n="@@legal.report.receipt.visitor">
+                    A moderator reads it and answers you by email. Note the reference: no automatic message is sent.
+                </p>
+            } @else {
+                <p i18n="@@legal.report.receipt.anonymous">
+                    A moderator reads it. Without an email, we cannot send you the decision.
+                </p>
+            }
+            <button type="button" nbButton ghost (click)="again()" i18n="@@legal.report.receipt.again">
+                Send another report
+            </button>
+        </section>
+    } @else {
+        <p i18n="@@legal.report.intro">
+            Open to everyone, without an account. You receive a reference as soon as it is sent, then the decision.
+        </p>
+        <form class="report-content" [formGroup]="form" (ngSubmit)="submit()">
+            <div class="report-content__field">
+                <label for="report-link" i18n="@@legal.report.link">Address of the page</label>
+                <input
+                    id="report-link"
+                    type="url"
+                    nbInput
+                    fullWidth
+                    formControlName="linkUrl"
+                    placeholder="https://"
+                    [attr.aria-invalid]="invalid('linkUrl')"
+                />
+                @if (invalid("linkUrl")) {
+                    <p class="report-content__error" i18n="@@legal.report.error.link">
+                        Give the full address of the page.
+                    </p>
+                }
+            </div>
+            <div class="report-content__field">
+                <label for="report-rule" i18n="@@legal.report.rule">What is the problem?</label>
+                <nb-select id="report-rule" formControlName="rule" fullWidth [placeholder]="rulePlaceholder">
+                    @for (rule of rules; track rule) {
+                        <nb-option [value]="rule">{{ labels.rules[rule] }}</nb-option>
+                    }
+                </nb-select>
+                @if (invalid("rule")) {
+                    <p class="report-content__error" i18n="@@legal.report.error.rule">Pick a reason.</p>
+                }
+            </div>
+            <div class="report-content__field">
+                <label for="report-reason" i18n="@@legal.report.reason">Why is this content illegal?</label>
+                <textarea
+                    id="report-reason"
+                    rows="4"
+                    nbInput
+                    fullWidth
+                    formControlName="reason"
+                    [attr.aria-invalid]="invalid('reason')"
+                ></textarea>
+                @if (invalid("reason")) {
+                    <p class="report-content__error" i18n="@@legal.report.error.reason">
+                        Explain in 8 to 1000 characters.
+                    </p>
+                }
+            </div>
+            @if (!signedIn()) {
+                <div class="report-content__field">
+                    <label for="report-name" i18n="@@legal.report.name">Your name</label>
+                    <input
+                        id="report-name"
+                        nbInput
+                        fullWidth
+                        formControlName="name"
+                        autocomplete="name"
+                        [attr.aria-invalid]="invalid('name')"
+                    />
+                    @if (invalid("name")) {
+                        <p class="report-content__error" i18n="@@legal.report.error.name">Give your name.</p>
+                    }
+                </div>
+                <div class="report-content__field">
+                    <label for="report-email" i18n="@@legal.report.email">Your email</label>
+                    <input
+                        id="report-email"
+                        type="email"
+                        nbInput
+                        fullWidth
+                        formControlName="email"
+                        autocomplete="email"
+                        aria-describedby="report-email-hint"
+                        [attr.aria-invalid]="invalid('email')"
+                    />
+                    @if (invalid("email")) {
+                        <p class="report-content__error" i18n="@@legal.report.error.email">This email is not valid.</p>
+                    }
+                    <p id="report-email-hint" class="report-content__hint" i18n="@@legal.report.emailHint">
+                        Name and email are optional if the content shows the exploitation of a minor. They are erased 12
+                        months after the decision.
+                    </p>
+                </div>
+            }
+            <label class="report-content__check">
+                <input type="checkbox" formControlName="goodFaith" />
+                <span i18n="@@legal.report.goodFaith">
+                    I believe in good faith that this information is accurate and complete.
+                </span>
+            </label>
+            @if (invalid("goodFaith")) {
+                <p class="report-content__error" i18n="@@legal.report.error.goodFaith">
+                    Tick this box to send the report.
+                </p>
+            }
+            <button type="submit" nbButton status="warning" [disabled]="sending()" i18n="@@legal.report.submit">
+                Send the report
+            </button>
+            <p class="report-content__hint" i18n="@@legal.report.emergency">Immediate danger: call 17 or 112.</p>
+        </form>
+    }
+</app-legal-document>

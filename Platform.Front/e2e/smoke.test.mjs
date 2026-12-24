@@ -13,6 +13,7 @@ const GATEWAY = "http://localhost:5000";
 const GAME = "http://localhost:4300";
 // SignalR ends each JSON frame with this character.
 const FRAME_END = "\u001e";
+const REFUSED = Symbol("refused");
 const NOW = new Date().toISOString();
 
 const ME = {
@@ -84,7 +85,7 @@ before(async () => {
     origin = `http://localhost:${server.address().port}`;
     browser = await chromium.launch({
         executablePath: process.env.CHROME_BIN,
-        // Nothing but this test answers: avatars and fonts hosted elsewhere must not decide the result.
+        // Nothing but this test answers: avatars hosted elsewhere must not decide the result.
         args: ["--no-sandbox", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost"],
     });
 });
@@ -123,7 +124,11 @@ async function open(t, path, { api = { ...API }, signedIn = false } = {}) {
         if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
 
         const key = `${request.method()} ${new URL(request.url()).pathname}`;
-        page.requests.push({ key, authorization: await request.headerValue("authorization") });
+        page.requests.push({
+            key,
+            authorization: await request.headerValue("authorization"),
+            body: request.postData()?.startsWith("{") ? request.postDataJSON() : null,
+        });
         if (key === "POST /hubs/messenger/negotiate") {
             const transports = [{ transport: "WebSockets", transferFormats: ["Text"] }];
             const json = {
@@ -135,12 +140,11 @@ async function open(t, path, { api = { ...API }, signedIn = false } = {}) {
             return route.fulfill({ headers, json });
         }
         if (!(key in api)) page.errors.push(`Unexpected call: ${key}`);
-        return route.fulfill({ headers, json: api[key] ?? null });
+        const answer = api[key] ?? null;
+        return route.fulfill(
+            answer?.[REFUSED] ? { headers, status: answer.status, json: answer.json } : { headers, json: answer },
+        );
     });
-    // The stylesheet imports this font and stays off until it answers.
-    await page.route("https://fonts.googleapis.com/**", (route) =>
-        route.fulfill({ contentType: "text/css", body: "" }),
-    );
     // Games answer nothing unless the test plays one.
     await page.route(`${GAME}/**`, (route) => route.abort());
 
@@ -457,5 +461,258 @@ test("An administrator closes a game and it leaves the site", async (t) => {
     await page.getByRole("link", { name: "Home" }).first().click();
     await page.getByRole("heading", { name: "Games" }).waitFor();
     assert.equal(await page.getByText("Middle-earth").count(), 0);
+    assert.deepEqual(page.errors, []);
+});
+
+/** A refusal of the Gateway, for the `api` of a page. */
+const refused = (status, code) => ({ [REFUSED]: true, status, json: { Code: code } });
+
+test("The legal pages are readable without an account, in both languages", async (t) => {
+    for (const [locale, titles] of Object.entries({
+        "en-US": ["Legal notice", "Privacy policy", "Terms of use"],
+        "fr-FR": ["Mentions légales", "Politique de confidentialité", "Conditions d'utilisation"],
+    })) {
+        const page = await open(t, `${locale}/legal/notice`);
+        await page.start();
+        for (const [index, title] of titles.entries()) {
+            await page.locator("app-footer a").nth(index).click();
+            await page.getByRole("heading", { name: title, level: 1 }).waitFor();
+        }
+        assert.equal(await page.locator(".legal ol li").count(), 8);
+        assert.deepEqual(page.errors, []);
+    }
+});
+
+test("A visitor reports a content without an account", async (t) => {
+    const api = {
+        ...API,
+        "POST /api/platform/reports/actions/Submit": {
+            publicId: "99999999-9999-9999-9999-999999999999",
+            creationDate: NOW,
+        },
+    };
+    const page = await open(t, "en-US/legal/report", { api });
+    await page.start();
+    const send = page.getByRole("button", { name: "Send the report" });
+
+    await send.click();
+    await page.getByText("Give the full address of the page.").waitFor();
+    assert.equal(page.requests.filter((request) => request.key.endsWith("/Submit")).length, 0);
+
+    await page.getByLabel("Address of the page").fill("https://gc.example.test/en-US/home");
+    await page.locator("#report-rule button").click();
+    await page.locator("nb-option", { hasText: "Private information" }).click();
+    await page.getByLabel("Why is this content illegal?").fill("Shares my phone number");
+    await page.getByLabel("Your name").fill("Bilbo");
+    await page.getByLabel("Your email").fill("bilbo@example.test");
+    await page.getByRole("checkbox").check();
+    await send.click();
+
+    await page.getByText("Reference 99999999").waitFor();
+    const { body } = page.requests.find((request) => request.key.endsWith("/Submit"));
+    assert.equal(body.rule, "privacy");
+    assert.equal(body.goodFaith, true);
+    assert.deepEqual(page.errors, []);
+});
+
+test("Signing up asks for the age and the terms", async (t) => {
+    const api = { ...API, "POST /api/auth/register": SESSION };
+    const page = await open(t, "en-US/users/login", { api });
+    await page.routeWebSocket(/hubs\/messenger/, () => {});
+    await page.start();
+    await page.getByRole("button", { name: "Sign up" }).click();
+    const submit = page.locator("form").getByRole("button", { name: "Sign up" });
+
+    await page.getByLabel("Email").fill(ME.mail);
+    await page.getByLabel("Password").fill("my-precious");
+    await page.getByLabel("Date of birth").fill(`${new Date().getFullYear() - 10}-01-31`);
+    await page.getByRole("checkbox").check();
+    await submit.click();
+    await page.getByText("You must be at least 15 to create an account.").waitFor();
+    assert.equal(page.requests.filter((request) => request.key.endsWith("/register")).length, 0);
+
+    await page.getByLabel("Date of birth").fill("1990-01-31");
+    await submit.click();
+    await page.waitForURL((url) => url.pathname.endsWith("/home"));
+    const { body } = page.requests.find((request) => request.key.endsWith("/register"));
+    assert.equal(body.birthDate, "1990-01-31");
+    assert.equal(body.termsVersion, 1);
+    assert.deepEqual(page.errors, []);
+});
+
+test("A player who never accepted the terms answers before going on", async (t) => {
+    const pending = { ...ME, termsRequired: true, ageRequired: true };
+    const api = {
+        ...API,
+        "POST /api/platform/users/actions/Load": pending,
+        "POST /api/platform/users/actions/Touch": pending,
+        "POST /api/platform/users/actions/AcceptTerms": ME,
+    };
+    const page = await open(t, "en-US/home", { api, signedIn: true });
+    await page.routeWebSocket(/hubs\/messenger/, () => {});
+    await page.start();
+
+    const gate = page.getByRole("dialog", { name: "The terms of the site have changed" });
+    const accept = gate.getByRole("button", { name: "Accept and continue" });
+    assert.equal(await accept.isDisabled(), true);
+    await gate.getByRole("button", { name: "Refuse" }).click();
+    await gate.getByRole("button", { name: "Delete…" }).waitFor();
+    await gate.getByLabel("Date of birth").fill("1990-01-31");
+    api["POST /api/platform/users/actions/Touch"] = ME;
+    await accept.click();
+    await gate.waitFor({ state: "detached" });
+    const { body } = page.requests.find((request) => request.key.endsWith("/AcceptTerms"));
+    assert.deepEqual(body, { termsVersion: 1, birthDate: "1990-01-31" });
+    assert.deepEqual(page.errors, []);
+});
+
+test("A banned player reads why, and can still take or erase their data", async (t) => {
+    const api = {
+        ...API,
+        "POST /api/auth/login": SESSION,
+        "POST /api/auth/logout": null,
+        "POST /api/platform/users/actions/Load": refused(400, "BANNED"),
+        "POST /api/platform/accountdata/actions/GetBan": {
+            nickname: "Frodo",
+            discriminator: "0001",
+            reason: "Repeated insults after two mutes.",
+            rule: "harassment",
+            beginDate: NOW,
+            endDate: null,
+        },
+    };
+    const page = await open(t, "en-US/users/login", { api });
+    await page.start();
+    await page.getByLabel("Email").fill(ME.mail);
+    await page.getByLabel("Password").fill("my-precious");
+    await page.getByRole("button", { name: "Log in" }).click();
+
+    await page.getByRole("heading", { name: "Your account is banned" }).waitFor();
+    await page.getByText("Repeated insults after two mutes.").waitFor();
+    await page.getByText("Insults, threats or harassment").waitFor();
+    await page.getByText("No end date").waitFor();
+    await page.getByRole("button", { name: "Download", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Delete…" }).waitFor();
+
+    await page.getByRole("button", { name: "Log out" }).click();
+    await page.waitForURL((url) => url.pathname.endsWith("/home"));
+    assert.ok(page.requests.some((request) => request.key === "POST /api/auth/logout"));
+    assert.deepEqual(page.errors, []);
+});
+
+test("The bell explains a removal in full", async (t) => {
+    const api = {
+        ...API,
+        "PUT /api/platform/notifications/55555555-5555-5555-5555-555555555555": true,
+        "GET /api/platform/notifications": [
+            {
+                id: 5,
+                publicId: "55555555-5555-5555-5555-555555555555",
+                idUser: 1,
+                kind: "content_removed",
+                title: "notifications.contentRemoved.title",
+                body: "notifications.contentRemoved.body",
+                linkUrl: null,
+                isRead: false,
+                payloadJson: JSON.stringify({
+                    gameTitle: "Middle-earth",
+                    excerpt: "Orcs are stupid",
+                    rule: "harassment",
+                    explanation: "Insults another player.",
+                    reported: true,
+                }),
+                creationDate: NOW,
+            },
+        ],
+    };
+    const page = await open(t, "fr-FR/home", { api, signedIn: true });
+    await page.routeWebSocket(/hubs\/messenger/, () => {});
+    await page.start();
+
+    await page.locator(".notification-bell__trigger").click();
+    await page.getByText("Un modérateur a supprimé un de vos contenus").click();
+    const dialog = page.locator("app-decision-dialog");
+    for (const text of [
+        "Orcs are stupid",
+        "Insultes, menaces ou harcèlement",
+        "Insults another player.",
+        "Un signalement",
+    ]) {
+        await dialog.getByText(text).waitFor();
+    }
+    await dialog.getByText("contact-gc@bariserv.net").waitFor();
+    assert.deepEqual(page.errors, []);
+});
+
+test("Staff names the rule of a sanction and answers a visitor", async (t) => {
+    const nobody = "00000000-0000-0000-0000-000000000000";
+    const report = {
+        publicId: "99999999-9999-9999-9999-999999999999",
+        reporterPublicId: nobody,
+        reporterNickname: "",
+        reporterDiscriminator: "",
+        targetPublicId: nobody,
+        targetNickname: "",
+        targetDiscriminator: "",
+        targetAvatarUrl: "",
+        reason: "Shares my phone number",
+        rule: "privacy",
+        visitorName: "Bilbo",
+        visitorEmail: "bilbo@example.test",
+        status: "open",
+        linkUrl: "https://gc.example.test/en-US/home",
+        creationDate: NOW,
+    };
+    const player = {
+        ...report,
+        publicId: "88888888-8888-8888-8888-888888888888",
+        targetPublicId: "77777777-7777-7777-7777-777777777777",
+        targetNickname: "Gollum",
+        targetDiscriminator: "0003",
+        rule: "spam",
+        reason: "Sells rings everywhere",
+        visitorName: null,
+        visitorEmail: null,
+    };
+    const staff = { ...ME, siteRoles: ["admin"] };
+    const api = {
+        ...API,
+        "POST /api/platform/users/actions/Load": staff,
+        "POST /api/platform/users/actions/Touch": staff,
+        "POST /api/platform/reports/actions/Count": { openCount: 2 },
+        "POST /api/platform/reports/actions/List": [report, player],
+        [`PUT /api/platform/reports/${player.publicId}`]: { ...player, status: "actioned" },
+        [`PUT /api/platform/reports/${report.publicId}`]: { ...report, status: "actioned" },
+        "POST /api/platform/banned": {
+            publicId: "66666666-6666-6666-6666-666666666666",
+            kind: "ban",
+            entitled: "Sells rings",
+            beginDate: NOW,
+            modoPublicId: ME.publicId,
+            modoNickname: ME.nickname,
+            active: true,
+        },
+    };
+    const page = await open(t, "en-US/moderation/reports", { api, signedIn: true });
+    await page.routeWebSocket(/hubs\/messenger/, () => {});
+    await page.start();
+
+    await page.locator(".report-card", { hasText: "Gollum" }).getByRole("button", { name: "Ban" }).click();
+    const dialog = page.locator("app-sanction-dialog");
+    await dialog.locator("#reason").fill("Sells rings");
+    assert.equal(await dialog.getByRole("button", { name: "Confirm" }).isDisabled(), true);
+    await dialog.locator("#rule button").click();
+    await page.locator("nb-option", { hasText: "Spam, scam or advertising" }).click();
+    await dialog.getByRole("button", { name: "Confirm" }).click();
+    await dialog.waitFor({ state: "detached" });
+    const { body } = page.requests.find((request) => request.key === "POST /api/platform/banned");
+    assert.equal(body.rule, "spam");
+
+    const visitor = page.locator(".report-card", { hasText: "Bilbo" });
+    assert.equal(await visitor.getByRole("button", { name: "Ban" }).count(), 0);
+    api["POST /api/platform/reports/actions/List"] = [{ ...report, status: "actioned" }];
+    await visitor.getByRole("button", { name: "Content dealt with" }).click();
+    const answer = await visitor.getByRole("link", { name: "Send the decision by email" }).getAttribute("href");
+    assert.match(answer, /^mailto:bilbo@example\.test\?subject=.*99999999/);
     assert.deepEqual(page.errors, []);
 });

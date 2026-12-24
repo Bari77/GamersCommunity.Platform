@@ -12,6 +12,7 @@ export class Sanction {
         public modoPublicId: string,
         public modoNickname: string,
         public active: boolean,
+        public rule: string | null = null,
     ) {}
 
     public static fromDto(dto: SanctionDto): Sanction {
@@ -25,6 +26,7 @@ export class Sanction {
             dto.modoPublicId,
             dto.modoNickname,
             dto.active,
+            dto.rule ?? null,
         );
     }
 }

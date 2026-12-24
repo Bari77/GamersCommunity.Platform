@@ -13,4 +13,6 @@ export interface UserDto {
     siteRoles?: string[];
     gameRoles?: GameRoleAssignmentDto[];
     activeMute?: ActiveMuteDto | null;
+    termsRequired?: boolean;
+    ageRequired?: boolean;
 }

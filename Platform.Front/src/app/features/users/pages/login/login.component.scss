@@ -18,3 +18,39 @@ nb-card {
 .separator {
     margin: 1rem 0;
 }
+
+.login-terms {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    text-align: left;
+}
+
+.login-terms label {
+    line-height: 1.45;
+}
+
+.login-terms__hint {
+    margin: 0;
+    color: #b9bfdd;
+    font-size: 0.88rem;
+}
+
+.login-terms__check {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    margin: 0.5rem 0;
+}
+
+.login-terms__check input {
+    flex-shrink: 0;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0.15rem 0 0;
+    accent-color: var(--color-primary-500, #a16eff);
+}
+
+.login-terms__check a {
+    color: #a9b4ff;
+}

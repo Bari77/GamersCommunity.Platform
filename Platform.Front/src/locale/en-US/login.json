@@ -7,8 +7,11 @@
             "signup": "Sign up"
         },
         "anyAccount": "No account yet?",
+        "birthDate": "Date of birth",
+        "birthDateHint": " Only used to check that you are 15. It is not kept. ",
         "email": "Email",
         "error": {
+            "birthDate": "Give your date of birth.",
             "credentials": "Wrong email or password.",
             "email": "This email is not valid.",
             "emailBanned": "This email belongs to a banned player.",
@@ -16,7 +19,12 @@
             "google": "Google did not confirm this account. Please try again.",
             "locked": "Too many attempts. Try again in a few minutes.",
             "password": "The password must have at least 8 characters.",
+            "terms": "Accept the terms of use to create your account.",
+            "underAge": "You must be at least 15 to create an account. The account is not created and nothing is saved.",
             "unknown": "The sign-in did not complete. Please try again."
+        },
+        "google": {
+            "signup": "Two answers are missing to create your account with Google."
         },
         "hasAccount": "Already have an account?",
         "link": {
@@ -25,6 +33,12 @@
         "or": "or",
         "password": "Password",
         "signupTitle": "Create an account",
+        "terms": {
+            "accept": "I accept the",
+            "privacy": " privacy policy ",
+            "read": "and I have read the",
+            "terms": "terms of use"
+        },
         "title": "Login"
     }
 }

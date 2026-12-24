@@ -1,7 +1,11 @@
 @if (mute(); as sanction) {
     <aside class="mute-banner" role="status">
         <strong i18n="@@moderation.mute.bannerTitle">A moderator muted you</strong>
+        @if (rule(); as label) {
+            <span>{{ label }}</span>
+        }
         <span>{{ sanction.reason }}</span>
         <span i18n="@@moderation.mute.until">Until {{ sanction.endDate | date: "medium" }}</span>
+        <a [href]="contestLink" i18n="@@moderation.mute.contest">Contest this decision</a>
     </aside>
 }

@@ -16,9 +16,37 @@
             },
             "profile": "Mon profil",
             "users": {
+                "banned": "Compte banni",
                 "deleted": "Compte supprimé",
                 "profile": "Profil",
                 "search": "Recherche de joueurs"
+            }
+        },
+        "conduct": {
+            "cancel": "Annuler",
+            "removal": {
+                "heading": "Supprimer ce contenu",
+                "ruleLegend": "Règle non respectée",
+                "submit": "Supprimer et prévenir l'auteur",
+                "textHint": "L'auteur lira ce texte. Ne nommez pas la personne qui a signalé.",
+                "textLabel": "Explication pour l'auteur"
+            },
+            "report": {
+                "heading": "Signaler ce joueur",
+                "ruleLegend": "Quel est le problème ?",
+                "submit": "Envoyer le signalement",
+                "textHint": "En envoyant, vous confirmez de bonne foi que ces informations sont exactes. Votre nom n'est pas donné à la personne signalée.",
+                "textLabel": "Précisions, 8 caractères au moins"
+            },
+            "rules": {
+                "cheating": "Triche ou vente de compte",
+                "harassment": "Insultes, menaces ou harcèlement",
+                "hate": "Propos haineux ou discriminatoires",
+                "illegal": "Autre contenu illégal",
+                "privacy": "Informations privées",
+                "rights": "Contenu ou identité volés",
+                "sexual": "Contenu sexuel ou danger pour un mineur",
+                "spam": "Spam, arnaque ou publicité"
             }
         },
         "contextBar": {
