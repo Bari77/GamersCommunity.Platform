@@ -80,6 +80,7 @@ public class Program
                 services.AddScoped<Platform.Consumer.Notifications.NotificationPreferenceReader>();
                 services.AddScoped<Platform.Consumer.Notifications.INotificationWriter, Platform.Consumer.Notifications.NotificationWriter>();
                 services.AddScoped<Platform.Consumer.Notifications.GameNotificationDispatcher>();
+                services.AddScoped<Platform.Consumer.Notifications.ContentRemovalNotifier>();
                 services.AddHostedService<GameNotificationsSubscriber>();
                 // Catalog-only services (Cities, FriendStatuses, EventsUsersStatuses) carry [BusInternal]
                 // and stay off the bus — seed/FK helpers, not Gateway resources.

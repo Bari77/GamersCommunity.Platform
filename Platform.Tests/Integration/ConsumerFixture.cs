@@ -7,6 +7,7 @@ using GamersCommunity.Core.Serialization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using Platform.Consumer.Security;
 using Platform.Database.Context;
 using Platform.Database.Seed;
 
@@ -91,7 +92,13 @@ public sealed class ConsumerFixture : IAsyncLifetime
     /// </summary>
     public async Task<SignedUpUser> SignUpAsync(string nickname)
     {
-        var account = await SendAsync("Accounts", "Register", new { email = $"{Guid.NewGuid():N}@example.test", password = Password });
+        var account = await SendAsync("Accounts", "Register", new
+        {
+            email = $"{Guid.NewGuid():N}@example.test",
+            password = Password,
+            birthDate = "2000-01-01",
+            termsVersion = TermsPolicy.CurrentVersion,
+        });
         var caller = account.GetProperty("accountId").GetGuid();
         var session = await SendAsync("Users", "Load", new { nickname }, caller);
         return new SignedUpUser(caller, session.GetProperty("id").GetInt32(), session.GetProperty("publicId").GetGuid());

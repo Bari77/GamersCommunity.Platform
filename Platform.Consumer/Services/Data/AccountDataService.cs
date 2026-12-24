@@ -29,9 +29,30 @@ public class AccountDataService(GamersCommunityDbContext context, IGameAccountDa
         return message.Action.ToUpperInvariant() switch
         {
             "GETEXPORT" => JsonSafe.Serialize(await ExportAsync(user, message.Caller!, ct)),
+            "GETBAN" => JsonSafe.Serialize((await BanAsync(user, ct))!),
             "GETDELETIONPREVIEW" => JsonSafe.Serialize(await PreviewAsync(user, message.Caller!, ct)),
             _ => throw new InternalServerErrorException("ACTION_NOT_IMPLEMENTED", $"Action {message.Action} not implemented"),
         };
+    }
+
+    /// <summary>
+    /// The ban in force, or null. Every other service turns a banned player away: this is where they read why.
+    /// </summary>
+    private async Task<BanDto?> BanAsync(User user, CancellationToken ct)
+    {
+        var bans = await CallerAuth.ActiveSanctions(context, user.Id, SanctionKinds.Ban).ToListAsync(ct);
+        var ban = bans.OrderByDescending(b => b.EndDate ?? DateTime.MaxValue).FirstOrDefault();
+        return ban is null
+            ? null
+            : new BanDto
+            {
+                Nickname = user.Nickname,
+                Discriminator = user.Discriminator,
+                Reason = ban.Entitled,
+                Rule = ban.Rule,
+                BeginDate = ban.BeginDate,
+                EndDate = ban.EndDate,
+            };
     }
 
     private async Task<AccountDeletionPreviewDto> PreviewAsync(User user, CallerIdentity caller, CancellationToken ct)
@@ -96,6 +117,8 @@ public class AccountDataService(GamersCommunityDbContext context, IGameAccountDa
                 SignedUpAt = user.CreationDate,
                 LastConnectionAt = user.LastConnection,
             },
+            Terms = await context.Accounts.AsNoTracking().Where(a => a.Id == user.IdKeycloak)
+                .Select(a => new { a.TermsVersion, a.TermsAcceptedAt, a.AgeConfirmedAt }).FirstOrDefaultAsync(ct),
             SignInMethods = await SignInMethodsAsync(user.IdKeycloak, ct),
             OpenSessions = await context.AccountSessions.AsNoTracking()
                 .Where(s => s.IdAccount == user.IdKeycloak)
@@ -128,15 +151,15 @@ public class AccountDataService(GamersCommunityDbContext context, IGameAccountDa
             Events = await context.EventsUsersInterests.AsNoTracking().Where(e => e.IdUser == id)
                 .Select(e => new { Event = e.IdEventNavigation.Title, Answer = e.IdStatusNavigation.Entitled, e.CreationDate }).ToListAsync(ct),
             Notifications = await context.Notifications.AsNoTracking().Where(n => n.IdUser == id)
-                .Select(n => new { n.CreationDate, n.Kind, n.Title, n.Body, n.IsRead }).ToListAsync(ct),
+                .Select(n => new { n.CreationDate, n.Kind, n.Title, n.Body, n.IsRead, Details = n.PayloadJson }).ToListAsync(ct),
             NotificationPreferences = await context.NotificationPreferences.AsNoTracking().Where(p => p.IdUser == id)
                 .Select(p => new { Game = p.IdGameNavigation != null ? p.IdGameNavigation.Title : null, p.Kind, p.IsEnabled }).ToListAsync(ct),
 
             // Neither the moderator nor the people who reported the player are named: that data is about them.
             Sanctions = await context.Banneds.AsNoTracking().Where(b => b.IdUserBan == id)
-                .Select(b => new { b.Kind, Reason = b.Entitled, b.BeginDate, b.EndDate, b.RevokedAt }).ToListAsync(ct),
+                .Select(b => new { b.Kind, b.Rule, Reason = b.Entitled, b.BeginDate, b.EndDate, b.RevokedAt }).ToListAsync(ct),
             ReportsSent = await context.Reports.AsNoTracking().Where(r => r.IdReporter == id)
-                .Select(r => new { r.CreationDate, r.Reason, r.Status }).ToListAsync(ct),
+                .Select(r => new { r.CreationDate, r.Rule, r.Reason, r.Details, r.Status, r.DecisionDate }).ToListAsync(ct),
         };
     }
 

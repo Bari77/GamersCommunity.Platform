@@ -13,4 +13,14 @@ public sealed class SessionUserDto
     public IReadOnlyList<string> SiteRoles { get; init; } = [];
     public IReadOnlyList<GameRoleAssignmentDto> GameRoles { get; init; } = [];
     public ActiveMuteDto? ActiveMute { get; init; }
+
+    /// <summary>
+    /// The terms changed since the player accepted them, or were never shown.
+    /// </summary>
+    public bool TermsRequired { get; init; }
+
+    /// <summary>
+    /// The account is older than the age check: the birth date is asked with the terms.
+    /// </summary>
+    public bool AgeRequired { get; init; }
 }

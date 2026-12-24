@@ -1,5 +1,6 @@
 using GamersCommunity.Core.Enums;
 using GamersCommunity.Core.Exceptions;
+using GamersCommunity.Core.Moderation;
 using GamersCommunity.Core.Rabbit;
 using Newtonsoft.Json;
 using Platform.Consumer.Models;
@@ -35,6 +36,7 @@ public class SanctionsAndRolesTests : IClassFixture<FakeDataset>
                 TargetPublicId = target.PublicId,
                 Kind = SanctionKinds.Mute,
                 Entitled = "spam in chat",
+                Rule = ConductRules.Spam,
                 EndDate = DateTime.UtcNow.AddHours(2),
             }),
             Caller = new CallerIdentity { Subject = modo.IdKeycloak.ToString("D") },
@@ -105,7 +107,7 @@ public class SanctionsAndRolesTests : IClassFixture<FakeDataset>
         ctx.UserSiteRoles.Add(new UserSiteRole { IdUser = reporter.Id, IdSiteRole = 2 });
         ctx.SaveChanges();
 
-        var service = new ReportsService(ctx, new NoopRealtimeEventPublisher());
+        var service = new ReportsService(ctx, new NoopRealtimeEventPublisher(), new NoopNotificationWriter());
         var createdJson = await service.HandleAsync(new BusMessage
         {
             Type = BusServiceTypeEnum.DATA,
@@ -143,7 +145,7 @@ public class SanctionsAndRolesTests : IClassFixture<FakeDataset>
         var ctx = _dataset.CreateFakeContext();
         var reporter = ctx.Users.First(u => u.Id == 1);
         var target = ctx.Users.First(u => u.Id == 2);
-        var service = new ReportsService(ctx, new NoopRealtimeEventPublisher());
+        var service = new ReportsService(ctx, new NoopRealtimeEventPublisher(), new NoopNotificationWriter());
 
         var first = await ReportAsync("[Chess chat] rude");
         Assert.Equal(first.PublicId, (await ReportAsync("[Chess chat] rude")).PublicId);

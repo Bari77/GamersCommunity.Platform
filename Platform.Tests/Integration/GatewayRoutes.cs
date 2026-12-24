@@ -9,9 +9,9 @@ internal static class GatewayRoutes
     public static readonly IReadOnlyList<(string Type, string Resource, string[] Actions)> All =
     [
         ("INFRA", "Health", ["Check"]),
-        ("DATA", "Users", ["Load", "Search", "Get", "Update", "Touch", "StaffList", "StaffGet", "Sanctions"]),
+        ("DATA", "Users", ["Load", "Search", "Get", "Update", "Touch", "StaffList", "StaffGet", "Sanctions", "AcceptTerms"]),
         ("DATA", "Accounts", ["Register", "Login", "Google", "Refresh", "Logout", "Delete"]),
-        ("DATA", "AccountData", ["GetExport", "GetDeletionPreview"]),
+        ("DATA", "AccountData", ["GetExport", "GetDeletionPreview", "GetBan"]),
         ("DATA", "Countries", ["List"]),
         ("DATA", "GameTypes", ["List"]),
         ("DATA", "Games", ["List", "StaffList", "Update"]),
@@ -29,7 +29,7 @@ internal static class GatewayRoutes
         ("DATA", "Notifications", ["List", "Update", "MarkAllRead"]),
         ("DATA", "NotificationPreferences", ["List", "Set"]),
         ("DATA", "Banned", ["List", "Create", "Update"]),
-        ("DATA", "Reports", ["Create", "List", "Count", "Update"]),
+        ("DATA", "Reports", ["Create", "Submit", "List", "Count", "Update"]),
         ("DATA", "UserSiteRoles", ["Update"]),
         ("DATA", "UserGameRoles", ["Update"]),
     ];

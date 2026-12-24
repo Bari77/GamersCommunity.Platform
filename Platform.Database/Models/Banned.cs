@@ -16,6 +16,9 @@ public partial class Banned : IKeyTable
 
     public string Kind { get; set; } = "ban";
 
+    /// <summary>One of <c>ConductRules</c>. Null on the sanctions given before the rule was asked.</summary>
+    public string? Rule { get; set; }
+
     public DateTime BeginDate { get; set; }
 
     public DateTime? EndDate { get; set; }

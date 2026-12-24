@@ -41,7 +41,7 @@ public class AccountsService(
         switch (message.Action.ToUpperInvariant())
         {
             case "REGISTER":
-                return JsonSafe.Serialize(await RegisterAsync(ConsumerParamParser.ToObject<AccountCredentialsRequest>(message.Data), ct));
+                return JsonSafe.Serialize(await RegisterAsync(ConsumerParamParser.ToObject<AccountRegisterRequest>(message.Data), ct));
             case "LOGIN":
                 return JsonSafe.Serialize(await LoginAsync(ConsumerParamParser.ToObject<AccountCredentialsRequest>(message.Data), ct));
             case "GOOGLE":
@@ -75,7 +75,7 @@ public class AccountsService(
         throw new BadRequestException(code, string.Join(" ", result.Errors.Select(e => e.Description)));
     }
 
-    private async Task<AccountSessionDto> RegisterAsync(AccountCredentialsRequest request, CancellationToken ct)
+    private async Task<AccountSessionDto> RegisterAsync(AccountRegisterRequest request, CancellationToken ct)
     {
         var email = RequireEmail(request.Email);
         if (string.IsNullOrEmpty(request.Password) || request.Password.Length > MaxPasswordLength)
@@ -83,6 +83,7 @@ public class AccountsService(
 
         await EnsureNotBannedAsync(email, ct);
         var account = new Account { Id = Guid.NewGuid(), UserName = email, Email = email };
+        TermsPolicy.Accept(account, request.TermsVersion, request.BirthDate);
         EnsureCreated(await accounts.CreateAsync(account, request.Password));
         return await OpenSessionAsync(account, ct);
     }
@@ -113,7 +114,13 @@ public class AccountsService(
         if (account is null)
         {
             await EnsureNotBannedAsync(email, ct);
+
+            // The Google button does not know beforehand that it creates an account: the front asks, then sends again.
+            if (request.BirthDate is null || request.TermsVersion is null)
+                throw new BadRequestException("SIGNUP_REQUIRED", "Birth date and terms are required to create the account.");
+
             account = new Account { Id = Guid.NewGuid(), UserName = email, Email = email, EmailConfirmed = true };
+            TermsPolicy.Accept(account, request.TermsVersion, request.BirthDate);
             EnsureCreated(await accounts.CreateAsync(account));
         }
         else

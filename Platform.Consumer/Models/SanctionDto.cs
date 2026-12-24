@@ -5,6 +5,8 @@ public sealed class SanctionDto
     public Guid PublicId { get; init; }
     public string Kind { get; init; } = "";
     public string Entitled { get; init; } = "";
+
+    public string? Rule { get; init; }
     public DateTime BeginDate { get; init; }
     public DateTime? EndDate { get; init; }
     public DateTime? RevokedAt { get; init; }

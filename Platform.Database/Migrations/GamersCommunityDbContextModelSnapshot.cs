@@ -139,6 +139,9 @@ namespace Platform.Database.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("AgeConfirmedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
@@ -176,6 +179,12 @@ namespace Platform.Database.Migrations
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("TermsAcceptedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("TermsVersion")
+                        .HasColumnType("int");
 
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("bit");
@@ -274,6 +283,10 @@ namespace Platform.Database.Migrations
 
                     b.Property<DateTime?>("RevokedAt")
                         .HasColumnType("datetime");
+
+                    b.Property<string>("Rule")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
 
                     b.HasKey("Id");
 
@@ -1084,10 +1097,17 @@ namespace Platform.Database.Migrations
                         .HasColumnType("datetime")
                         .HasDefaultValueSql("(getdate())");
 
-                    b.Property<int>("IdReporter")
+                    b.Property<DateTime?>("DecisionDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("Details")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int?>("IdReporter")
                         .HasColumnType("int");
 
-                    b.Property<int>("IdTarget")
+                    b.Property<int?>("IdTarget")
                         .HasColumnType("int");
 
                     b.Property<string>("LinkUrl")
@@ -1109,10 +1129,22 @@ namespace Platform.Database.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<string>("Rule")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(16)
                         .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("VisitorEmail")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("VisitorName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 
@@ -1567,13 +1599,11 @@ namespace Platform.Database.Migrations
                     b.HasOne("Platform.Database.Models.User", "IdReporterNavigation")
                         .WithMany("ReportIdReporterNavigations")
                         .HasForeignKey("IdReporter")
-                        .IsRequired()
                         .HasConstraintName("FK_Reports_Reporter");
 
                     b.HasOne("Platform.Database.Models.User", "IdTargetNavigation")
                         .WithMany("ReportIdTargetNavigations")
                         .HasForeignKey("IdTarget")
-                        .IsRequired()
                         .HasConstraintName("FK_Reports_Target");
 
                     b.Navigation("IdReporterNavigation");

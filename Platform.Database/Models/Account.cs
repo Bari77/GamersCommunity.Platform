@@ -8,4 +8,11 @@ namespace Platform.Database.Models;
 /// </summary>
 public class Account : IdentityUser<Guid>
 {
+    /// <summary>Version of the terms the player accepted last. Null before the site asked.</summary>
+    public int? TermsVersion { get; set; }
+
+    public DateTime? TermsAcceptedAt { get; set; }
+
+    /// <summary>When the player proved to be old enough. The birth date itself is never stored.</summary>
+    public DateTime? AgeConfirmedAt { get; set; }
 }

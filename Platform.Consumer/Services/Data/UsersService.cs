@@ -106,6 +106,9 @@ public class UsersService(
             case "StaffGet":
                 return JsonSafe.Serialize(await StaffGetAsync(message, ct));
 
+            case "AcceptTerms":
+                return JsonSafe.Serialize(await AcceptTermsAsync(message, ct));
+
             case "Sanctions":
                 return JsonSafe.Serialize(await CallerSanctionsAsync(message, ct));
 
@@ -153,6 +156,24 @@ public class UsersService(
             IsModerator = !await CallerAuth.HasActiveBanAsync(Context, user.Id, ct)
                 && await CallerAuth.ModeratesGameAsync(Context, user.Id, gameId, ct),
         };
+    }
+
+    /// <summary>
+    /// The player accepts the terms in force, and gives their age if the account is older than the check.
+    /// </summary>
+    private async Task<SessionUserDto> AcceptTermsAsync(BusMessage message, CancellationToken ct)
+    {
+        var user = await CallerAuth.RequireUserAsync(Context, message, ct);
+        if (string.IsNullOrEmpty(message.Data))
+            throw new BadRequestException("DATA_MANDATORY", "Data mandatory");
+
+        var request = ConsumerParamParser.ToObject<AcceptTermsRequest>(message.Data);
+        var account = await Context.Accounts.FirstOrDefaultAsync(a => a.Id == user.IdKeycloak, ct)
+            ?? throw new UnauthorizedException("SESSION_EXPIRED", "This account no longer exists");
+
+        TermsPolicy.Accept(account, request.TermsVersion, request.BirthDate);
+        await Context.SaveChangesAsync(ct);
+        return await OpenSessionAsync(user, rejectBan: true, ct);
     }
 
     private async Task<SessionUserDto> TouchPresenceAsync(BusMessage message, CancellationToken ct)
@@ -277,6 +298,7 @@ public class UsersService(
                     PublicId = s.PublicId,
                     Kind = s.Kind,
                     Entitled = s.Entitled,
+                    Rule = s.Rule,
                     BeginDate = s.BeginDate,
                     EndDate = s.EndDate,
                     RevokedAt = s.RevokedAt,
@@ -551,6 +573,7 @@ public class UsersService(
                 Code = r.IdGameRoleNavigation.Code,
             })
             .ToListAsync(ct);
+        var account = await Context.Accounts.AsNoTracking().FirstOrDefaultAsync(a => a.Id == user.IdKeycloak, ct);
 
         return new SessionUserDto
         {
@@ -565,8 +588,10 @@ public class UsersService(
             SiteRoles = siteRoles,
             GameRoles = gameRoles,
             ActiveMute = mute is { EndDate: { } end }
-                ? new ActiveMuteDto { Reason = mute.Entitled, EndDate = end }
+                ? new ActiveMuteDto { Reason = mute.Entitled, Rule = mute.Rule, EndDate = end }
                 : null,
+            TermsRequired = TermsPolicy.TermsRequired(account),
+            AgeRequired = TermsPolicy.AgeRequired(account),
         };
     }
 

@@ -69,6 +69,7 @@ public class BannedService(
                 PublicId = s.PublicId,
                 Kind = s.Kind,
                 Entitled = s.Entitled,
+                Rule = s.Rule,
                 BeginDate = s.BeginDate,
                 EndDate = s.EndDate,
                 RevokedAt = s.RevokedAt,
@@ -96,6 +97,7 @@ public class BannedService(
         if (entitled.Length is < 3 or > 255)
             throw new BadRequestException("REASON_MANDATORY", "Reason must be between 3 and 255 characters");
 
+        var rule = ConductRule.Require(request.Rule);
         if (kind == SanctionKinds.Mute)
         {
             if (request.EndDate is not { } muteEnd || muteEnd <= DateTime.UtcNow)
@@ -117,6 +119,7 @@ public class BannedService(
             PublicId = Guid.NewGuid(),
             Kind = kind,
             Entitled = entitled,
+            Rule = rule,
             BeginDate = now,
             EndDate = request.EndDate,
             IdUserBan = target.Id,
@@ -136,7 +139,7 @@ public class BannedService(
                 NotificationMessageIds.SanctionMuteTitle,
                 NotificationMessageIds.SanctionMuteBody,
                 null,
-                new { kind, entitled, endDate = end },
+                new { kind, entitled, rule, endDate = end },
                 ct);
         }
 
@@ -145,6 +148,7 @@ public class BannedService(
             PublicId = entity.PublicId,
             Kind = entity.Kind,
             Entitled = entity.Entitled,
+            Rule = entity.Rule,
             BeginDate = entity.BeginDate,
             EndDate = entity.EndDate,
             RevokedAt = entity.RevokedAt,
@@ -188,6 +192,7 @@ public class BannedService(
             PublicId = entity.PublicId,
             Kind = entity.Kind,
             Entitled = entity.Entitled,
+            Rule = entity.Rule,
             BeginDate = entity.BeginDate,
             EndDate = entity.EndDate,
             RevokedAt = entity.RevokedAt,

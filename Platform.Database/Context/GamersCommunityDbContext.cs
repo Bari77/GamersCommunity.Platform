@@ -73,6 +73,7 @@ public partial class GamersCommunityDbContext : DbContext
             entity.Property(e => e.EndDate).HasColumnType("datetime");
             entity.Property(e => e.Entitled).HasMaxLength(255);
             entity.Property(e => e.Kind).HasMaxLength(16).IsRequired();
+            entity.Property(e => e.Rule).HasMaxLength(32);
             entity.Property(e => e.RevokedAt).HasColumnType("datetime");
             entity.Property(e => e.ModificationDate)
                 .HasDefaultValueSql("(getdate())")
@@ -455,6 +456,11 @@ public partial class GamersCommunityDbContext : DbContext
             entity.Property(e => e.Reason).HasMaxLength(1000).IsRequired();
             entity.Property(e => e.Status).HasMaxLength(16).IsRequired();
             entity.Property(e => e.LinkUrl).HasMaxLength(500);
+            entity.Property(e => e.Rule).HasMaxLength(32);
+            entity.Property(e => e.Details).HasMaxLength(1000);
+            entity.Property(e => e.VisitorName).HasMaxLength(100);
+            entity.Property(e => e.VisitorEmail).HasMaxLength(255);
+            entity.Property(e => e.DecisionDate).HasColumnType("datetime");
 
             entity.HasIndex(e => e.Status);
             entity.HasIndex(e => e.IdTarget);

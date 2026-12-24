@@ -11,6 +11,19 @@ public sealed class ReportDto
     public string TargetDiscriminator { get; init; } = "";
     public string TargetAvatarUrl { get; init; } = "";
     public string Reason { get; init; } = "";
+
+    public string? Rule { get; init; }
+
+    public string? Details { get; init; }
+
+    /// <summary>
+    /// Set when the reporter has no account: the moderator answers by e-mail.
+    /// </summary>
+    public string? VisitorName { get; init; }
+
+    public string? VisitorEmail { get; init; }
+
+    public DateTime? DecisionDate { get; init; }
     public string Status { get; init; } = "";
     public string? LinkUrl { get; init; }
     public DateTime CreationDate { get; init; }

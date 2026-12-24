@@ -181,6 +181,38 @@ public sealed class GameNotificationsTests : IDisposable
         Assert.Equal(2, await _context.Notifications.CountAsync());
     }
 
+    [Fact]
+    public async Task Tells_the_author_once_why_a_content_was_removed_even_when_the_game_is_withdrawn()
+    {
+        _game.IsDisabled = true;
+        _context.Reports.Add(new Report { PublicId = Guid.NewGuid(), IdReporter = _bob.Id, IdTarget = _alice.Id, Reason = "[Chess chat] “You are a pawn”" });
+        await _context.SaveChangesAsync();
+        var removal = new GameContentRemovedEvent
+        {
+            Game = "chess-arena",
+            AuthorPlatformUserPublicId = _alice.PublicId,
+            Excerpt = "You are a pawn",
+            Rule = "harassment",
+            Explanation = "Insult",
+        };
+        var notifier = new ContentRemovalNotifier(_context, Writer(), Logger.None);
+
+        await notifier.NotifyAsync(removal);
+        await notifier.NotifyAsync(removal);
+        await notifier.NotifyAsync(removal with { EventId = Guid.NewGuid(), Excerpt = "Another one" });
+        Assert.Null(await notifier.NotifyAsync(removal with { EventId = Guid.NewGuid(), AuthorPlatformUserPublicId = Guid.NewGuid() }));
+
+        var stored = await _context.Notifications.AsNoTracking().OrderBy(n => n.Id).ToListAsync();
+        Assert.Equal(2, stored.Count);
+        Assert.All(stored, n => Assert.Equal((_alice.Id, NotificationKinds.ContentRemoved), (n.IdUser, n.Kind)));
+        var payload = JsonDocument.Parse(stored[0].PayloadJson!).RootElement;
+        Assert.Equal("harassment", payload.GetProperty("rule").GetString());
+        Assert.Equal("Insult", payload.GetProperty("explanation").GetString());
+        Assert.True(payload.GetProperty("reported").GetBoolean());
+        Assert.False(JsonDocument.Parse(stored[1].PayloadJson!).RootElement.GetProperty("reported").GetBoolean());
+        Assert.DoesNotContain(_bob.PublicId.ToString(), stored[0].PayloadJson!, StringComparison.Ordinal);
+    }
+
     private Task<int> DispatchAsync(GameNotification notification, string game = "chess-arena") =>
         new GameNotificationDispatcher(_context, Writer(), Logger.None)
             .DispatchAsync(new GameNotificationRequestedEvent { Game = game, Notification = notification }, default);
