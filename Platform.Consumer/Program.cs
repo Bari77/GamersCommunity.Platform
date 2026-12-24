@@ -2,6 +2,7 @@ using GamersCommunity.Core.Events;
 using GamersCommunity.Core.Games;
 using GamersCommunity.Core.Hosting;
 using GamersCommunity.Core.Logging;
+using GamersCommunity.Core.Outbox;
 using GamersCommunity.Core.Rabbit;
 using GamersCommunity.Core.Services;
 using Microsoft.AspNetCore.Identity;
@@ -13,6 +14,7 @@ using Microsoft.Extensions.Options;
 using Platform.Consumer.Configuration;
 using Platform.Consumer.Integration;
 using Platform.Consumer.Security;
+using Platform.Consumer.Services;
 using Platform.Consumer.Services.Infra;
 using Platform.Database.Context;
 using Platform.Database.Models;
@@ -66,6 +68,11 @@ public class Program
                     sp.GetRequiredService<Serilog.ILogger>(),
                     new RabbitRpcClientOptions { RequireActiveConsumer = true }));
                 services.AddSingleton<IGameStatsReader, GameStatsReader>();
+                services.AddScoped<IGameAccountDataReader, GameAccountDataReader>();
+                services.AddOutbox<GamersCommunityDbContext>();
+                services.AddSingleton<EmailFingerprint>();
+                services.AddScoped<AccountEraser>();
+                services.AddHostedService<DeletedAccountsCleaner>();
                 services.TryAddSingleton(TimeProvider.System);
                 services.AddGameDiscoveryResponder("platform");
                 services.AddHostedService<GameAnnouncementsSubscriber>();

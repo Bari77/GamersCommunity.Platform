@@ -24,6 +24,12 @@ public partial class User : IKeyTable
 
     public Guid IdKeycloak { get; set; }
 
+    /// <summary>
+    /// Set once the player deleted their account. The row then only signs the messages, sanctions and reports that
+    /// stay: it has no name, email or avatar, and no longer belongs to an account.
+    /// </summary>
+    public DateTime? DeletedAt { get; set; }
+
     public virtual ICollection<Banned> BannedIdModoNavigations { get; set; } = new List<Banned>();
 
     public virtual ICollection<Banned> BannedIdUserBanNavigations { get; set; } = new List<Banned>();

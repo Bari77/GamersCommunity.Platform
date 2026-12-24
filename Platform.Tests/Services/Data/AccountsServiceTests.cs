@@ -1,12 +1,18 @@
 using GamersCommunity.Core.Enums;
 using GamersCommunity.Core.Exceptions;
+using GamersCommunity.Core.Events;
+using GamersCommunity.Core.Outbox;
 using GamersCommunity.Core.Rabbit;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using Moq;
 using Newtonsoft.Json;
+using Platform.Consumer.Configuration;
 using Platform.Consumer.Models;
 using Platform.Consumer.Security;
+using Platform.Consumer.Services;
 using Platform.Consumer.Services.Data;
 using Platform.Database.Context;
 using Platform.Database.Models;
@@ -21,6 +27,7 @@ public sealed class AccountsServiceTests : IDisposable
     private readonly ServiceProvider _services;
     private readonly GamersCommunityDbContext _context;
     private readonly AccountsService _service;
+    private readonly Mock<IOutbox> _outbox = new();
 
     public AccountsServiceTests()
     {
@@ -31,7 +38,12 @@ public sealed class AccountsServiceTests : IDisposable
             .AddAccountIdentity()
             .BuildServiceProvider();
         _context = _services.GetRequiredService<GamersCommunityDbContext>();
-        _service = new AccountsService(_context, _services.GetRequiredService<UserManager<Account>>());
+        var fingerprints = new EmailFingerprint(Options.Create(new MessageEncryptionSettings { Key = Convert.ToBase64String(new byte[32]) }));
+        _service = new AccountsService(
+            _context,
+            _services.GetRequiredService<UserManager<Account>>(),
+            new AccountEraser(_context, _outbox.Object, fingerprints, TimeProvider.System),
+            fingerprints);
     }
 
     public void Dispose() => _services.Dispose();
@@ -159,6 +171,155 @@ public sealed class AccountsServiceTests : IDisposable
         Assert.Equal(registered.AccountId, linked.AccountId);
         Assert.Equal(registered.AccountId, signedIn.AccountId);
     }
+
+    [Fact]
+    public async Task Deletion_needs_the_password_and_tells_the_games()
+    {
+        var accountId = (await SendAsync("Register", new { Email, Password })).AccountId;
+        var user = AddUser(accountId, "Frodo");
+        await _context.SaveChangesAsync();
+
+        await RefusedAsync<UnauthorizedException>("INVALID_CREDENTIALS", "Delete", new { accountId, Password = "wrong-password" });
+        await RefusedAsync<UnauthorizedException>("INVALID_CREDENTIALS", "Delete", new { accountId });
+        await RefusedAsync<BadRequestException>("INVALID_GOOGLE_ACCOUNT", "Delete", new { accountId, GoogleSubject = "g-other" });
+        await HandleAsync("Delete", new { accountId, Password });
+
+        Assert.Empty(_context.Accounts);
+        Assert.Empty(_context.AccountSessions);
+        Assert.Equal(("", "", "", null), (user.Nickname, user.Discriminator, user.AvatarUrl, user.Mail));
+        Assert.NotNull(user.DeletedAt);
+        Assert.NotEqual(accountId, user.IdKeycloak);
+        _outbox.Verify(
+            o => o.Add(
+                IntegrationExchanges.PlatformEvents,
+                It.Is<UserDeletedEvent>(e => e.UserPublicId == user.PublicId && e.AccountId == accountId)),
+            Times.Once);
+        await SendAsync("Register", new { Email, Password });
+    }
+
+    [Fact]
+    public async Task Google_player_deletes_their_account_with_google()
+    {
+        var accountId = (await SendAsync("Google", new { Subject = "g-1", Email, EmailVerified = true })).AccountId;
+
+        await HandleAsync("Delete", new { accountId, GoogleSubject = "g-1" });
+
+        Assert.Empty(_context.Accounts);
+    }
+
+    [Fact]
+    public async Task Messages_stay_and_groups_change_hands()
+    {
+        var accountId = (await SendAsync("Register", new { Email, Password })).AccountId;
+        var frodo = AddUser(accountId, "Frodo");
+        var sam = AddUser(Guid.NewGuid(), "Sam");
+        var pippin = AddUser(Guid.NewGuid(), "Pippin");
+        await _context.SaveChangesAsync();
+        var dm = AddConversation(ConversationKind.Dm, null, frodo, sam);
+        var group = AddConversation(ConversationKind.Group, frodo, frodo, sam, pippin);
+        var alone = AddConversation(ConversationKind.Group, frodo, frodo);
+        var guild = AddConversation(ConversationKind.Guild, frodo, frodo, sam);
+        guild.ManagedKey = "game:guild:1";
+        AddMessage(dm, frodo, MessageKind.Text);
+        AddMessage(group, frodo, MessageKind.MemberJoined);
+        AddMessage(alone, frodo, MessageKind.Text);
+        await _context.SaveChangesAsync();
+
+        await HandleAsync("Delete", new { accountId, Password });
+
+        Assert.Equal([dm.Id, group.Id, guild.Id], _context.Conversations.Select(c => c.Id).OrderBy(i => i));
+        Assert.Equal(dm.Id, (await _context.Messages.SingleAsync()).IdConversation);
+        Assert.Equal(2, await _context.ConversationMembers.CountAsync(m => m.IdConversation == dm.Id));
+        Assert.Equal(sam.Id, group.IdOwner);
+        Assert.Equal(sam.Id, (await _context.ConversationMembers.SingleAsync(m => m.IdConversation == group.Id && m.IsOwner)).IdUser);
+        Assert.Null(guild.IdOwner);
+        Assert.Equal(sam.Id, (await _context.ConversationMembers.SingleAsync(m => m.IdConversation == guild.Id)).IdUser);
+    }
+
+    [Fact]
+    public async Task Last_administrator_cannot_leave()
+    {
+        var accountId = (await SendAsync("Register", new { Email, Password })).AccountId;
+        var admin = AddUser(accountId, "Frodo");
+        var role = new SiteRole { Code = SiteRoleCodes.Admin };
+        _context.UserSiteRoles.Add(new UserSiteRole { IdUserNavigation = admin, IdSiteRoleNavigation = role });
+        await _context.SaveChangesAsync();
+
+        await RefusedAsync<BadRequestException>("LAST_ADMIN", "Delete", new { accountId, Password });
+
+        Assert.Single(_context.Accounts);
+    }
+
+    [Fact]
+    public async Task Banned_player_cannot_come_back_with_the_same_email()
+    {
+        var accountId = (await SendAsync("Register", new { Email, Password })).AccountId;
+        var user = AddUser(accountId, "Frodo");
+        await _context.SaveChangesAsync();
+        _context.Banneds.Add(new Banned
+        {
+            Kind = SanctionKinds.Ban,
+            Entitled = "Spam",
+            BeginDate = DateTime.UtcNow.AddDays(-1),
+            EndDate = DateTime.UtcNow.AddDays(1),
+            IdUserBan = user.Id,
+            IdModo = user.Id,
+        });
+        await _context.SaveChangesAsync();
+        await HandleAsync("Delete", new { accountId, Password });
+
+        await RefusedAsync<ForbiddenException>("EMAIL_BANNED", "Register", new { Email = Email.ToUpperInvariant(), Password });
+        await RefusedAsync<ForbiddenException>("EMAIL_BANNED", "Google", new { Subject = "g-1", Email, EmailVerified = true });
+        Assert.DoesNotContain("frodo", (await _context.BannedEmails.SingleAsync()).Fingerprint, StringComparison.OrdinalIgnoreCase);
+
+        await DeletedAccountsCleaner.CleanAsync(_context, DateTime.UtcNow.AddMonths(11), CancellationToken.None);
+        Assert.Empty(_context.BannedEmails);
+        Assert.Single(_context.Banneds);
+        await DeletedAccountsCleaner.CleanAsync(_context, DateTime.UtcNow.AddMonths(13), CancellationToken.None);
+        Assert.Empty(_context.Banneds);
+        await SendAsync("Register", new { Email, Password });
+    }
+
+    private User AddUser(Guid accountId, string nickname)
+    {
+        var user = new User
+        {
+            PublicId = Guid.NewGuid(),
+            IdKeycloak = accountId,
+            Nickname = nickname,
+            Discriminator = "0001",
+            AvatarUrl = "1.png",
+            Mail = Email,
+        };
+        _context.Users.Add(user);
+        return user;
+    }
+
+    private Conversation AddConversation(string kind, User? owner, params User[] members)
+    {
+        var conversation = new Conversation { PublicId = Guid.NewGuid(), Kind = kind, IdOwner = owner?.Id };
+        for (var i = 0; i < members.Length; i++)
+        {
+            conversation.Members.Add(new ConversationMember
+            {
+                IdUser = members[i].Id,
+                JoinedAt = DateTime.UtcNow.AddMinutes(i),
+                IsOwner = members[i] == owner,
+            });
+        }
+
+        _context.Conversations.Add(conversation);
+        return conversation;
+    }
+
+    private void AddMessage(Conversation conversation, User sender, string kind) => _context.Messages.Add(new Message
+    {
+        PublicId = Guid.NewGuid(),
+        Content = "x",
+        Kind = kind,
+        IdConversationNavigation = conversation,
+        IdSender = sender.Id,
+    });
 
     private async Task<AccountSessionDto> SendAsync(string action, object data) =>
         JsonConvert.DeserializeObject<AccountSessionDto>(await HandleAsync(action, data))!;

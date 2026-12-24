@@ -319,7 +319,7 @@ public class ConversationsService(
         if (await IsBlockedAsync(me, peerId, ct))
             throw new ForbiddenException("BLOCKED", "Cannot message a blocked player");
 
-        var peer = await context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == peerId, ct)
+        var peer = await context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == peerId && u.DeletedAt == null, ct)
             ?? throw new NotFoundException("MEMBER_NOT_FOUND", "Contact not found");
 
         var existingId = await (
@@ -620,7 +620,7 @@ public class ConversationsService(
             throw new BadRequestException("USER_MANDATORY", "User public id is required");
 
         var id = await context.Users.AsNoTracking()
-            .Where(u => u.PublicId == publicId)
+            .Where(u => u.PublicId == publicId && u.DeletedAt == null)
             .Select(u => u.Id)
             .FirstOrDefaultAsync(ct);
 
@@ -716,9 +716,9 @@ public class ConversationsService(
         if (!string.IsNullOrWhiteSpace(title))
             return title.Trim();
 
-        var names = members.Where(m => m.IdUser != me).Select(m => m.Nickname).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
+        var names = members.Where(m => m.IdUser != me && m.Nickname.Length > 0).Select(m => m.Nickname).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
         if (names.Count == 0)
-            return members.FirstOrDefault()?.Nickname ?? "";
+            return members.Count > 1 ? "" : members.FirstOrDefault()?.Nickname ?? "";
 
         var joined = string.Join(", ", names);
         return joined.Length <= DisplayTitleMax ? joined : $"{joined[..(DisplayTitleMax - 1)].TrimEnd()}…";

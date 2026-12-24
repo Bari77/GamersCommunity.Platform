@@ -8,6 +8,7 @@ using GamersCommunity.Core.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Platform.Consumer.Models;
+using Platform.Consumer.Security;
 using Platform.Database.Context;
 using Platform.Database.Models;
 
@@ -17,7 +18,11 @@ namespace Platform.Consumer.Services.Data;
 /// Accounts, passwords and sessions. Bus-only: the Gateway calls it from <c>/api/auth/*</c> and signs the
 /// access tokens, so it must never be declared as a Gateway resource.
 /// </summary>
-public class AccountsService(GamersCommunityDbContext context, UserManager<Account> accounts) : IBusService
+public class AccountsService(
+    GamersCommunityDbContext context,
+    UserManager<Account> accounts,
+    AccountEraser eraser,
+    EmailFingerprint fingerprints) : IBusService
 {
     private const string GoogleProvider = "Google";
     private const int MaxEmailLength = 255;
@@ -45,6 +50,9 @@ public class AccountsService(GamersCommunityDbContext context, UserManager<Accou
                 return JsonSafe.Serialize(await RefreshAsync(ConsumerParamParser.ToObject<AccountSessionRequest>(message.Data), ct));
             case "LOGOUT":
                 return JsonSafe.Serialize(await LogoutAsync(ConsumerParamParser.ToObject<AccountSessionRequest>(message.Data), ct));
+            case "DELETE":
+                await DeleteAsync(ConsumerParamParser.ToObject<AccountDeleteRequest>(message.Data), ct);
+                return JsonSafe.Serialize(true);
             default:
                 throw new InternalServerErrorException("ACTION_NOT_IMPLEMENTED", $"Action {message.Action} not implemented");
         }
@@ -73,6 +81,7 @@ public class AccountsService(GamersCommunityDbContext context, UserManager<Accou
         if (string.IsNullOrEmpty(request.Password) || request.Password.Length > MaxPasswordLength)
             throw new BadRequestException("INVALID_PASSWORD", $"Password must have 1 to {MaxPasswordLength} characters.");
 
+        await EnsureNotBannedAsync(email, ct);
         var account = new Account { Id = Guid.NewGuid(), UserName = email, Email = email };
         EnsureCreated(await accounts.CreateAsync(account, request.Password));
         return await OpenSessionAsync(account, ct);
@@ -103,6 +112,7 @@ public class AccountsService(GamersCommunityDbContext context, UserManager<Accou
         account = await accounts.FindByEmailAsync(email);
         if (account is null)
         {
+            await EnsureNotBannedAsync(email, ct);
             account = new Account { Id = Guid.NewGuid(), UserName = email, Email = email, EmailConfirmed = true };
             EnsureCreated(await accounts.CreateAsync(account));
         }
@@ -144,6 +154,37 @@ public class AccountsService(GamersCommunityDbContext context, UserManager<Accou
         var hash = Hash(request.RefreshToken ?? "");
         context.AccountSessions.RemoveRange(await context.AccountSessions.Where(s => s.TokenHash == hash).ToListAsync(ct));
         return await context.SaveChangesAsync(ct) > 0;
+    }
+
+    /// <summary>
+    /// Deletes the account at once. An access token is not enough: it may be a tab left open on a shared computer.
+    /// </summary>
+    private async Task DeleteAsync(AccountDeleteRequest request, CancellationToken ct)
+    {
+        var account = await accounts.FindByIdAsync(request.AccountId.ToString())
+            ?? throw new UnauthorizedException("SESSION_EXPIRED", "The session has expired.");
+
+        if (string.IsNullOrEmpty(request.GoogleSubject))
+        {
+            await CheckPasswordAsync(account, request.Password);
+        }
+        else if ((await accounts.FindByLoginAsync(GoogleProvider, request.GoogleSubject))?.Id != account.Id)
+        {
+            throw new BadRequestException("INVALID_GOOGLE_ACCOUNT", "This Google account is not the one of this player.");
+        }
+
+        await eraser.EraseAsync(account, ct);
+    }
+
+    /// <summary>
+    /// Deleting a banned account does not lift the ban.
+    /// </summary>
+    private async Task EnsureNotBannedAsync(string email, CancellationToken ct)
+    {
+        var fingerprint = fingerprints.Of(email);
+        var now = DateTime.UtcNow;
+        if (await context.BannedEmails.AnyAsync(b => b.Fingerprint == fingerprint && (b.EndDate == null || b.EndDate > now), ct))
+            throw new ForbiddenException("EMAIL_BANNED", "This email belongs to a banned player.");
     }
 
     private async Task CheckPasswordAsync(Account account, string? password)

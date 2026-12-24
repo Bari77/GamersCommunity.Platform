@@ -125,6 +125,8 @@ public class MessagesService(
                 .FirstOrDefaultAsync(ct);
             if (peerId != 0 && await IsBlockedAsync(me, peerId, ct))
                 throw new ForbiddenException("BLOCKED", "Cannot message a blocked player");
+            if (await context.Users.AnyAsync(u => u.Id == peerId && u.DeletedAt != null, ct))
+                throw new BadRequestException("PEER_DELETED", "This player deleted their account");
         }
 
         var parent = await ResolveParentAsync(conversation.Id, request.ParentPublicId, ct);

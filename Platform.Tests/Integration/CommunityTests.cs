@@ -67,6 +67,67 @@ public class CommunityTests(ConsumerFixture consumer)
         Assert.Empty((await consumer.SendAsync("Conversations", "List", caller: pippin.Caller)).EnumerateArray());
     }
 
+    /// <summary>
+    /// Everything a player can leave behind, so that every foreign key of the site is met on SQL Server.
+    /// </summary>
+    [IntegrationFact]
+    public async Task Deleted_player_leaves_their_messages_only()
+    {
+        var frodo = await consumer.SignUpAsync("Frodeleted");
+        var sam = await consumer.SignUpAsync("Samwise");
+        var pippin = await consumer.SignUpAsync("Pippin");
+        await BefriendAsync(frodo, sam);
+        await BefriendAsync(frodo, pippin);
+        var dm = Id(await consumer.SendAsync("Conversations", "Create", new { memberIds = new[] { sam.Id } }, frodo.Caller));
+        var first = await SayAsync(dm, frodo, "Au revoir");
+        await SayAsync(dm, sam, "Adieu", first);
+        var group = Id(await consumer.SendAsync("Conversations", "Create", new { memberIds = new[] { sam.Id, pippin.Id } }, frodo.Caller));
+        var idEvent = (await consumer.SendAsync("Events", "List"))[0].GetProperty("id").GetInt32();
+        await using (var scope = consumer.Services.CreateAsyncScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<GamersCommunityDbContext>();
+            var status = await context.EventsUsersStatuses.Select(s => s.Id).FirstAsync();
+            context.EventsUsersInterests.Add(new() { IdEvent = idEvent, IdUser = frodo.Id, IdStatus = status });
+            context.Banneds.Add(new() { PublicId = Guid.NewGuid(), Entitled = "Spam", BeginDate = DateTime.UtcNow, IdUserBan = frodo.Id, IdModo = frodo.Id, EndDate = DateTime.UtcNow.AddHours(1) });
+            context.Reports.Add(new() { PublicId = Guid.NewGuid(), IdReporter = sam.Id, IdTarget = frodo.Id, Reason = "Spam" });
+            await context.SaveChangesAsync();
+        }
+
+        var export = await consumer.SendAsync("AccountData", "GetExport", caller: frodo.Caller);
+        Assert.Contains("Au revoir", export.GetRawText(), StringComparison.Ordinal);
+        Assert.DoesNotContain("Adieu", export.GetRawText(), StringComparison.Ordinal);
+        var preview = await consumer.SendAsync("AccountData", "GetDeletionPreview", caller: frodo.Caller);
+        Assert.True(preview.GetProperty("hasPassword").GetBoolean());
+
+        await consumer.SendAsync("Accounts", "Delete", new { accountId = frodo.Caller, password = ConsumerFixture.Password });
+
+        await Assert.ThrowsAnyAsync<AppException>(() => consumer.SendAsync("Users", "Load", new { nickname = "Frodeleted" }, frodo.Caller));
+        await Assert.ThrowsAnyAsync<AppException>(() => consumer.SendAsync("Users", "Get", publicId: frodo.PublicId));
+        Assert.Empty(Ids(await consumer.SendAsync("Users", "Search", new { query = "Frodeleted" })));
+        Assert.Empty((await consumer.SendAsync("Friends", "List", caller: sam.Caller)).EnumerateArray());
+        var thread = await consumer.SendAsync("Messages", "ListThread", new { conversationPublicId = dm }, sam.Caller);
+        Assert.Equal(2, thread.GetArrayLength());
+        Assert.DoesNotContain("Frodeleted", thread.GetRawText(), StringComparison.Ordinal);
+        await Assert.ThrowsAnyAsync<AppException>(() => SayAsync(dm, sam, "Encore là ?"));
+        var sheet = await consumer.SendAsync("Conversations", "Get", caller: pippin.Caller, publicId: group);
+        Assert.DoesNotContain("Frodeleted", sheet.GetRawText(), StringComparison.Ordinal);
+        Assert.Equal(2, sheet.GetProperty("members").GetArrayLength());
+
+        await using (var scope = consumer.Services.CreateAsyncScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<GamersCommunityDbContext>();
+            Assert.Equal(1, await context.Banneds.CountAsync(b => b.IdUserBan == frodo.Id));
+            Assert.Equal(1, await context.BannedEmails.CountAsync(b => b.IdUser == frodo.Id));
+        }
+
+        await consumer.SendAsync("Accounts", "Delete", new { accountId = sam.Caller, password = ConsumerFixture.Password });
+        await using (var scope = consumer.Services.CreateAsyncScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<GamersCommunityDbContext>();
+            Assert.False(await context.Conversations.AnyAsync(c => c.PublicId == dm));
+        }
+    }
+
     [IntegrationFact]
     public async Task Games_manage_their_roster_channel()
     {

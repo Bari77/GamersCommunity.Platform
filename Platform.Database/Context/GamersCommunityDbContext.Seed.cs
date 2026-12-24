@@ -9,6 +9,7 @@ public partial class GamersCommunityDbContext
         ConfigureAuthZ(modelBuilder);
         ConfigureAccounts(modelBuilder);
         ConfigureActivity(modelBuilder);
+        ConfigureDeletion(modelBuilder);
         PublicIdConvention.Apply(modelBuilder);
     }
 }

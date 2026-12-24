@@ -19,6 +19,8 @@ namespace Platform.Tests.Integration;
 public sealed class ConsumerFixture : IAsyncLifetime
 {
     private const string Queue = "platform_queue";
+    public const string Password = "throwaway-player";
+
     private const string AdminPassword = "throwaway-admin";
     private static readonly TimeSpan StartTimeout = TimeSpan.FromSeconds(90);
     private ConsumerProcess? _process;
@@ -89,7 +91,8 @@ public sealed class ConsumerFixture : IAsyncLifetime
     /// </summary>
     public async Task<SignedUpUser> SignUpAsync(string nickname)
     {
-        var caller = Guid.NewGuid();
+        var account = await SendAsync("Accounts", "Register", new { email = $"{Guid.NewGuid():N}@example.test", password = Password });
+        var caller = account.GetProperty("accountId").GetGuid();
         var session = await SendAsync("Users", "Load", new { nickname }, caller);
         return new SignedUpUser(caller, session.GetProperty("id").GetInt32(), session.GetProperty("publicId").GetGuid());
     }
