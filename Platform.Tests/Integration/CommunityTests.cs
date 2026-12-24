@@ -1,5 +1,6 @@
 using System.Text.Json;
 using GamersCommunity.Core.Exceptions;
+using GamersCommunity.Core.Moderation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Database.Context;
@@ -178,13 +179,15 @@ public class CommunityTests(ConsumerFixture consumer)
         await AssertRefusedAsync("FORBIDDEN", () => consumer.SendAsync("Users", "StaffList", caller: victim.Caller));
 
         // A player reports, a freshly promoted moderator mutes.
-        var report = Id(await consumer.SendAsync("Reports", "Create", new { targetPublicId = troll.PublicId, reason = "Insults in the chat" }, victim.Caller));
+        var report = Id(await consumer.SendAsync("Reports", "Create", new { targetPublicId = troll.PublicId, rule = ConductRules.Harassment, reason = "Insults in the chat" }, victim.Caller));
         await consumer.SendAsync("UserSiteRoles", "Update", new { targetPublicId = victim.PublicId, code = "moderator" }, consumer.Admin);
         Assert.True((await consumer.SendAsync("Reports", "Count", caller: victim.Caller)).GetProperty("openCount").GetInt32() > 0);
         var reports = await consumer.SendAsync("Reports", "List", new { status = "open", afterPublicId = Guid.NewGuid(), afterCreationDate = DateTime.UtcNow.AddMinutes(1) }, victim.Caller);
         Assert.Contains(report, Ids(reports));
         await consumer.SendAsync("Reports", "Update", new { status = "actioned" }, victim.Caller, report);
-        var mute = Id(await consumer.SendAsync("Banned", "Create", new { targetPublicId = troll.PublicId, kind = "mute", entitled = "Insults", endDate = DateTime.UtcNow.AddHours(1) }, victim.Caller));
+        var told = (await consumer.SendAsync("Notifications", "List", caller: victim.Caller)).EnumerateArray();
+        Assert.Contains(told, item => item.GetProperty("title").GetString() == "notifications.report.actioned.title");
+        var mute = Id(await consumer.SendAsync("Banned", "Create", new { targetPublicId = troll.PublicId, kind = "mute", rule = ConductRules.Harassment, entitled = "Insults", endDate = DateTime.UtcNow.AddHours(1) }, victim.Caller));
 
         // The games read the sanction, the player is notified, the staff find them.
         var sanctions = await consumer.SendAsync("Users", "Sanctions", caller: troll.Caller);
@@ -212,12 +215,35 @@ public class CommunityTests(ConsumerFixture consumer)
         Assert.Equal([mute], Ids(await consumer.SendAsync("Banned", "List", caller: victim.Caller, publicId: troll.PublicId)));
 
         // Only an admin bans, and a ban closes the door.
-        var ban = new { targetPublicId = troll.PublicId, kind = "ban", entitled = "Again" };
+        var ban = new { targetPublicId = troll.PublicId, kind = "ban", rule = ConductRules.Spam, entitled = "Again" };
         await AssertRefusedAsync("FORBIDDEN", () => consumer.SendAsync("Banned", "Create", ban, victim.Caller));
         var banned = Id(await consumer.SendAsync("Banned", "Create", ban, consumer.Admin));
         await AssertRefusedAsync("BANNED", () => consumer.SendAsync("Users", "Touch", caller: troll.Caller));
+        var read = await consumer.SendAsync("AccountData", "GetBan", caller: troll.Caller);
+        Assert.Equal(("Again", ConductRules.Spam), (read.GetProperty("reason").GetString(), read.GetProperty("rule").GetString()));
         await consumer.SendAsync("Banned", "Update", new { revoke = true }, consumer.Admin, banned);
         await consumer.SendAsync("Users", "Touch", caller: troll.Caller);
+    }
+
+    [IntegrationFact]
+    public async Task Visitor_reports_a_content_without_an_account()
+    {
+        var form = new
+        {
+            linkUrl = "https://gc.example.test/en-US/home",
+            rule = ConductRules.Privacy,
+            reason = "Shows my phone number",
+            name = "Bilbo",
+            email = "bilbo@example.test",
+            goodFaith = true,
+        };
+        var receipt = Id(await consumer.SendAsync("Reports", "Submit", form));
+        Assert.Equal(receipt, Id(await consumer.SendAsync("Reports", "Submit", form)));
+
+        var open = await consumer.SendAsync("Reports", "List", new { status = "open" }, consumer.Admin);
+        var report = Assert.Single(open.EnumerateArray(), item => Id(item) == receipt);
+        Assert.Equal("bilbo@example.test", report.GetProperty("visitorEmail").GetString());
+        await consumer.SendAsync("Reports", "Update", new { status = "actioned" }, consumer.Admin, receipt);
     }
 
     [IntegrationFact]

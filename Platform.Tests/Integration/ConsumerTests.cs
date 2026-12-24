@@ -6,6 +6,7 @@ using GamersCommunity.Core.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using Platform.Consumer.Security;
 using Platform.Database.Context;
 using Platform.Database.Seed;
 using RabbitMQ.Client;
@@ -82,7 +83,7 @@ public class ConsumerTests(ConsumerFixture consumer)
     [IntegrationFact]
     public async Task Account_session_lasts_until_the_logout()
     {
-        var credentials = new { email = "Arwen@example.test", password = "evenstar-1" };
+        var credentials = new { email = "Arwen@example.test", password = "evenstar-1", birthDate = "2000-01-01", termsVersion = TermsPolicy.CurrentVersion };
         var registered = await consumer.SendAsync("Accounts", "Register", credentials);
         var session = new { refreshToken = registered.GetProperty("refreshToken").GetString() };
 

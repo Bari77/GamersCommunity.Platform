@@ -1,6 +1,6 @@
 using GamersCommunity.Core.Enums;
-using GamersCommunity.Core.Exceptions;
 using GamersCommunity.Core.Events;
+using GamersCommunity.Core.Exceptions;
 using GamersCommunity.Core.Outbox;
 using GamersCommunity.Core.Rabbit;
 using Microsoft.AspNetCore.Identity;
