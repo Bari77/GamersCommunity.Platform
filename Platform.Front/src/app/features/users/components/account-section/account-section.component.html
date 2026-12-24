@@ -1,0 +1,31 @@
+<h3 class="account__title" i18n="@@users.account.title">My data and my account</h3>
+
+<div class="account__row">
+    <div class="account__text">
+        <strong i18n="@@users.account.export">Download my data</strong>
+        <p i18n="@@users.account.exportHint">
+            Your profile, messages, friends and the sheets of every game, in a single file.
+        </p>
+    </div>
+    <button
+        type="button"
+        nbButton
+        status="basic"
+        [disabled]="exporting()"
+        [nbSpinner]="exporting()"
+        (click)="download()"
+        i18n="@@users.account.exportAction"
+    >
+        Download
+    </button>
+</div>
+
+<div class="account__row">
+    <div class="account__text">
+        <strong i18n="@@users.account.delete">Delete my account</strong>
+        <p i18n="@@users.account.deleteHint">On the site and in every game, at once and for good.</p>
+    </div>
+    <button type="button" nbButton outline status="danger" (click)="openDeletion()" i18n="@@users.account.deleteAction">
+        Delete…
+    </button>
+</div>

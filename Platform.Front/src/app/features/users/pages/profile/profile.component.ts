@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from "@angular/core";
 import { Game } from "@features/games/models/game.model";
 import { GameSheetsStore } from "@features/games/stores/game-sheets.store";
 import { toGameRootPath } from "@features/games/utils/game-url.util";
+import { AccountSectionComponent } from "@features/users/components/account-section/account-section.component";
 import { UsersStore } from "@features/users/stores/users.store";
 import { NbButtonModule, NbCardModule, NbSpinnerModule } from "@nebular/theme";
 import { GameTileComponent } from "@shared/components/game-tile/game-tile.component";
@@ -11,7 +12,15 @@ import { UserHandleComponent } from "@shared/components/user-handle/user-handle.
 @Component({
     standalone: true,
     selector: "app-profile",
-    imports: [NbCardModule, NbButtonModule, NbSpinnerModule, GameTileComponent, SkeletonComponent, UserHandleComponent],
+    imports: [
+        NbCardModule,
+        NbButtonModule,
+        NbSpinnerModule,
+        GameTileComponent,
+        SkeletonComponent,
+        UserHandleComponent,
+        AccountSectionComponent,
+    ],
     templateUrl: "./profile.component.html",
     styleUrl: "./profile.component.scss",
 })

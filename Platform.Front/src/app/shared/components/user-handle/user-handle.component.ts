@@ -1,4 +1,5 @@
 import { booleanAttribute, Component, computed, input } from "@angular/core";
+import { nicknameOrDeleted } from "@features/users/utils/deleted-user.util";
 
 @Component({
     standalone: true,
@@ -11,5 +12,6 @@ export class UserHandleComponent {
     public readonly discriminator = input<string>("");
     public readonly stacked = input(false, { transform: booleanAttribute });
 
+    public readonly displayName = computed(() => nicknameOrDeleted(this.nickname()));
     public readonly normalizedDiscriminator = computed(() => (this.discriminator() ?? "").replace(/^#/, "").trim());
 }

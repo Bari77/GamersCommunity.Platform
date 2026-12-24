@@ -274,6 +274,89 @@ test("A visitor signs in with a password, then signs out", async (t) => {
     assert.deepEqual(page.errors, []);
 });
 
+test("A player downloads their data, then deletes their account", async (t) => {
+    const conversation = {
+        publicId: "66666666-6666-6666-6666-666666666666",
+        kind: "dm",
+        displayTitle: "",
+        isOwner: false,
+        creationDate: NOW,
+        lastMessage: "Farewell",
+        lastDate: NOW,
+        peerId: 9,
+        peerPublicId: "77777777-7777-7777-7777-777777777777",
+        peerNickname: "",
+        peerDiscriminator: "",
+        peerAvatarUrl: "",
+    };
+    const api = {
+        ...API,
+        "GET /api/platform/conversations": [conversation],
+        [`GET /api/platform/conversations/${conversation.publicId}`]: conversation,
+        "POST /api/middleearth/Players/actions/Resolve": null,
+        "POST /api/platform/messages/actions/ListThread": [
+            {
+                publicId: "88888888-8888-8888-8888-888888888888",
+                conversationPublicId: "66666666-6666-6666-6666-666666666666",
+                content: "Farewell",
+                idSender: 9,
+                senderPublicId: "77777777-7777-7777-7777-777777777777",
+                senderNickname: "",
+                creationDate: NOW,
+            },
+        ],
+        "POST /api/platform/messages/actions/MarkRead": true,
+        "POST /api/platform/accountdata/actions/GetExport": { site: { nickname: "Frodo" }, unavailableGames: [] },
+        "POST /api/platform/accountdata/actions/GetDeletionPreview": {
+            hasPassword: true,
+            leaderships: [
+                { game: "Middle-earth", group: "Fellowship", successor: "Aragorn" },
+                { game: "Middle-earth", group: "Bag End", successor: null },
+            ],
+            unavailableGames: [],
+        },
+        "POST /api/auth/delete": null,
+    };
+    const page = await open(t, "fr-FR/users/profile", { api, signedIn: true });
+    const shot = async (name) => {
+        if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/${name}.png` });
+    };
+    await page.routeWebSocket(/hubs\/messenger/, (socket) =>
+        socket.onMessage((frame) => String(frame).includes('"protocol"') && socket.send(`{}${FRAME_END}`)),
+    );
+    await page.start();
+
+    const downloading = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Télécharger" }).click();
+    const file = await downloading;
+    assert.match(file.suggestedFilename(), /^gamers-community-.*\.json$/);
+    assert.equal(JSON.parse(await readFile(await file.path(), "utf8")).site.nickname, "Frodo");
+    await page.getByText("Données téléchargées").waitFor();
+    await shot("profile");
+
+    // What the others see of a deleted account.
+    await page.locator(".messenger-dock__fab").click();
+    await page.getByRole("button", { name: /Compte supprimé/ }).click();
+    await page.getByText("Vous ne pouvez plus lui écrire.").waitFor();
+    assert.equal(await page.locator("nb-chat-form").count(), 0);
+    await shot("messenger");
+    await page.getByRole("button", { name: "Fermer" }).first().click();
+
+    await page.getByRole("button", { name: "Supprimer…" }).click();
+    const dialog = page.locator("app-delete-account-dialog");
+    await dialog.getByText("Aragorn").waitFor();
+    await shot("dialog");
+    await dialog.getByLabel("Votre mot de passe, pour confirmer").fill("my-precious");
+    await dialog.getByRole("button", { name: "Supprimer mon compte" }).click();
+
+    await page.getByText("Votre compte est supprimé").waitFor();
+    await shot("deleted");
+    const deletion = page.requests.find((request) => request.key === "POST /api/auth/delete");
+    assert.equal(deletion.authorization, `Bearer ${SESSION.accessToken}`);
+    await page.getByText("Frodo").first().waitFor({ state: "detached" });
+    assert.deepEqual(page.errors, []);
+});
+
 test("A page for members sends the visitor away", async (t) => {
     const page = await open(t, "en-US/social/friends");
     await page.start();

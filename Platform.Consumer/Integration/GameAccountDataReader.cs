@@ -12,6 +12,11 @@ namespace Platform.Consumer.Integration;
 
 public sealed class GameAccountDataReader(GamersCommunityDbContext context, IRabbitRpcClient rpc, ILogger logger) : IGameAccountDataReader
 {
+    /// <summary>
+    /// Shorter than the timeout of the Gateway, so that a game that hangs is left out instead of failing the whole answer.
+    /// </summary>
+    private static readonly TimeSpan GameTimeout = TimeSpan.FromSeconds(10);
+
     public Task<IReadOnlyList<GameAnswer<JToken>>> ExportAsync(CallerIdentity caller, CancellationToken ct = default) =>
         AskAsync(AccountDataBus.CreateExportRequest(caller), json => Token(json), ct);
 
@@ -35,7 +40,7 @@ public sealed class GameAccountDataReader(GamersCommunityDbContext context, IRab
             try
             {
                 var queue = IntegrationEventSerializer.Deserialize<GameManifest>(game.Manifest!)!.Queue;
-                return new GameAnswer<T>(game.Title, true, read(await rpc.CallAsync(queue, payload, ct)));
+                return new GameAnswer<T>(game.Title, true, read(await rpc.CallAsync(queue, payload, ct).WaitAsync(GameTimeout, ct)));
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

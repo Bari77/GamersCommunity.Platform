@@ -77,7 +77,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     );
 };
 
-/** Why the automatic rules of a public chat refused a message, whatever the game and the HTTP status. */
+/** Why a message was refused, whatever the chat and the HTTP status. */
 function messageRefusal(code: string | undefined): string | null {
     switch (code) {
         case "MESSAGE_BLOCKED_WORD":
@@ -86,6 +86,8 @@ function messageRefusal(code: string | undefined): string | null {
             return $localize`:@@error.message.link:Links to this site are not allowed here.`;
         case "MESSAGE_REPEATED":
             return $localize`:@@error.message.repeated:You already posted it recently.`;
+        case "PEER_DELETED":
+            return $localize`:@@social.messenger.peerDeleted:This player deleted their account. You can no longer write to them.`;
         default:
             return null;
     }

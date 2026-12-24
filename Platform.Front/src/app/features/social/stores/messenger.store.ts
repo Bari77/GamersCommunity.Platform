@@ -45,10 +45,13 @@ export class MessengerStore {
 
     public readonly selectedLabel = computed(() => this.selectedConversation()?.displayTitle ?? "");
     public readonly selectedNickname = computed(
-        () => this.selectedConversation()?.peerNickname ?? this.selectedLabel(),
+        () => this.selectedConversation()?.peerNickname || this.selectedLabel(),
     );
     public readonly selectedDiscriminator = computed(() => this.selectedConversation()?.peerDiscriminator ?? "");
-    public readonly selectedPeerPublicId = computed(() => this.selectedConversation()?.peerPublicId ?? "");
+    public readonly selectedPeerPublicId = computed(() => {
+        const conversation = this.selectedConversation();
+        return conversation && !conversation.isPeerDeleted ? conversation.peerPublicId : "";
+    });
     public readonly selectedPeerAvatarUrl = computed(() => {
         const conversation = this.selectedConversation();
         return conversation?.pictureUrl || conversation?.peerAvatarUrl || "";
@@ -81,10 +84,13 @@ export class MessengerStore {
     public readonly chatsBadgeCount = computed(() => this.unreadMessagesCount());
     public readonly totalBadgeCount = computed(() => this.contactsBadgeCount() + this.chatsBadgeCount());
 
-    public readonly threadBlockState = computed((): "none" | "blockedByMe" | "blockedByPeer" => {
+    public readonly threadBlockState = computed((): "none" | "blockedByMe" | "blockedByPeer" | "peerDeleted" => {
         const conversation = this.selectedConversation();
         if (!conversation || conversation.isGroup || conversation.peerId == null) {
             return "none";
+        }
+        if (conversation.isPeerDeleted) {
+            return "peerDeleted";
         }
         const kind = this.friendsStore.relationKindWith(conversation.peerId);
         if (kind === "blockedByMe") {

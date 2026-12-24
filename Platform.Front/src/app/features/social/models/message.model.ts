@@ -1,3 +1,4 @@
+import { deletedUserLabel } from "@features/users/utils/deleted-user.util";
 import { parseUtcDate } from "@shared/utils/utc-date.util";
 import { MessageDto } from "../dto/message.dto";
 
@@ -31,13 +32,17 @@ export class DirectMessage {
     public static fromDto(dto: MessageDto): DirectMessage {
         const parentPublicId = DirectMessage.text(dto.parentPublicId).trim();
         const parentContent = DirectMessage.text(dto.parentContent).trim();
+        const senderPublicId = DirectMessage.text(dto.senderPublicId);
+        const senderNickname = DirectMessage.text(dto.senderNickname);
+        const senderDeleted = !!senderPublicId && !senderNickname;
         return new DirectMessage(
             DirectMessage.text(dto.publicId),
             DirectMessage.text(dto.conversationPublicId),
             DirectMessage.text(dto.content),
             Number(dto.idSender),
-            DirectMessage.text(dto.senderPublicId),
-            DirectMessage.text(dto.senderNickname),
+            // No profile to open any more.
+            senderDeleted ? "" : senderPublicId,
+            senderDeleted ? deletedUserLabel() : senderNickname,
             DirectMessage.text(dto.senderDiscriminator),
             DirectMessage.text(dto.senderAvatarUrl),
             parseUtcDate(dto.creationDate),

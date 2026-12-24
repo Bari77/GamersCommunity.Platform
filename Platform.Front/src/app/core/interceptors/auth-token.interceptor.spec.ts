@@ -43,6 +43,13 @@ describe("authTokenInterceptor", () => {
         req.flush({});
     });
 
+    it("proves who deletes their account", () => {
+        http.post(`${environment.apiUrl}/auth/delete`, {}).subscribe();
+        const req = httpMock.expectOne(`${environment.apiUrl}/auth/delete`);
+        expect(req.request.headers.get("Authorization")).toBe("Bearer access-token");
+        req.flush(null);
+    });
+
     it("forwards anonymous API calls when there is no session", () => {
         bearerToken.and.returnValue(of(null));
         http.get(`${environment.apiUrl}/games`).subscribe();

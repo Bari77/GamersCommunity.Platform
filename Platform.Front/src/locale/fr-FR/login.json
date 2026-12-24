@@ -11,6 +11,7 @@
         "error": {
             "credentials": "E-mail ou mot de passe incorrect.",
             "email": "Cet e-mail n'est pas valide.",
+            "emailBanned": "Cet e-mail est celui d'un joueur banni.",
             "emailTaken": "Un compte utilise déjà cet e-mail.",
             "google": "Google n'a pas confirmé ce compte. Réessayez.",
             "locked": "Trop de tentatives. Réessayez dans quelques minutes.",

@@ -1,5 +1,5 @@
 <span class="user-handle" [class.user-handle--stacked]="stacked()">
-    <span class="user-handle__nickname">{{ nickname() }}</span>
+    <span class="user-handle__nickname">{{ displayName() }}</span>
     @if (normalizedDiscriminator()) {
         <span class="user-handle__discriminator">#{{ normalizedDiscriminator() }}</span>
     }
