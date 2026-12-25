@@ -703,8 +703,10 @@ test("Staff names the rule of a sanction and answers a visitor", async (t) => {
     assert.equal(await dialog.getByRole("button", { name: "Confirm" }).isDisabled(), true);
     await dialog.locator("#rule button").click();
     await page.locator("nb-option", { hasText: "Spam, scam or advertising" }).click();
+    api["POST /api/platform/reports/actions/List"] = [report];
     await dialog.getByRole("button", { name: "Confirm" }).click();
-    await dialog.waitFor({ state: "detached" });
+    // The queue reloads after the sanction: the next click must not land on a card about to be replaced.
+    await page.locator(".report-card", { hasText: "Gollum" }).waitFor({ state: "detached" });
     const { body } = page.requests.find((request) => request.key === "POST /api/platform/banned");
     assert.equal(body.rule, "spam");
 
